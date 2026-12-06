@@ -10,6 +10,8 @@ export const config = {
 type MiddlewareFn = (req: any, res: any, next: (err?: any) => void) => any;
 
 const stack: MiddlewareFn[] = [];
+let initError = '';
+
 const middlewareHost = {
   use(fn: MiddlewareFn) {
     stack.push(fn);
@@ -25,7 +27,7 @@ middlewareHost.use((req: any, _res: any, next: any) => {
       const cleaned = apiPath.replace(/^\/+/, '');
       const qs = urlObj.searchParams.toString();
       req.url = `/api/${cleaned}${qs ? `?${qs}` : ''}`;
-    } else if (urlObj.pathname === '/api/index') {
+    } else if (urlObj.pathname === '/api/index' || urlObj.pathname === '/api') {
       req.url = '/api/health';
     }
   } catch {}
@@ -37,16 +39,27 @@ middlewareHost.use((req: any, res: any, next: any) => {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.end(JSON.stringify({ ok: true, runtime: 'vercel-esm', now: Date.now() }));
+    res.end(
+      JSON.stringify({
+        ok: true,
+        runtime: 'vercel-cjs',
+        initError: initError || null,
+        now: Date.now(),
+      })
+    );
     return;
   }
   next();
 });
 
-registerAllApiMiddlewares(middlewareHost, { isServerless: true });
+try {
+  registerAllApiMiddlewares(middlewareHost, { isServerless: true });
+} catch (err: any) {
+  initError = err?.stack || err?.message || String(err);
+}
 
 middlewareHost.use((req: any, res: any) => {
-  if (!res.writableEnded) {
+  if (!res.writableEnded && !res.finished) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(JSON.stringify({ error: 'Not found', path: req.url }));
@@ -54,51 +67,78 @@ middlewareHost.use((req: any, res: any) => {
 });
 
 export default async function handler(req: any, res: any): Promise<void> {
-  let idx = 0;
-  const runNext = async (err?: any): Promise<void> => {
-    if (err) {
-      if (!res.writableEnded) {
-        res.statusCode = 500;
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(JSON.stringify({ error: 'Internal server error' }));
-      }
-      return;
-    }
-    if (res.writableEnded || idx >= stack.length) return;
-    const fn = stack[idx++];
-    let nextCalled = false;
-    await new Promise<void>((resolve) => {
-      const finish = () => resolve();
-      if (!res.writableEnded && typeof res.once === 'function') {
-        res.once('finish', finish);
-        res.once('close', finish);
-      }
-      const next = (nextErr?: any) => {
-        if (nextCalled) return;
-        nextCalled = true;
-        if (typeof res.off === 'function') {
-          res.off('finish', finish);
-          res.off('close', finish);
+  try {
+    let idx = 0;
+    const isDone = () => Boolean(res.writableEnded || res.finished);
+    const runNext = async (err?: any): Promise<void> => {
+      if (err) {
+        if (!isDone()) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ error: err?.message || 'Internal server error' }));
         }
-        void runNext(nextErr).then(resolve, resolve);
-      };
-      try {
-        const ret = fn(req, res, next);
-        if (ret && typeof ret.then === 'function') {
-          ret.then(() => {
-            if (!nextCalled && res.writableEnded) resolve();
-          }, (e: any) => {
-            if (!nextCalled) next(e);
-            else resolve();
-          });
-        } else if (!nextCalled && res.writableEnded) {
+        return;
+      }
+      if (isDone() || idx >= stack.length) return;
+      const fn = stack[idx++];
+      let nextCalled = false;
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          if (typeof res.off === 'function') {
+            res.off('finish', finish);
+            res.off('close', finish);
+          } else if (typeof res.removeListener === 'function') {
+            res.removeListener('finish', finish);
+            res.removeListener('close', finish);
+          }
           resolve();
+        };
+        if (!isDone() && typeof res.once === 'function') {
+          res.once('finish', finish);
+          res.once('close', finish);
         }
-      } catch (syncErr) {
-        if (!nextCalled) next(syncErr);
-        else resolve();
-      }
-    });
-  };
-  await runNext();
+        const next = (nextErr?: any) => {
+          if (nextCalled) return;
+          nextCalled = true;
+          if (typeof res.off === 'function') {
+            res.off('finish', finish);
+            res.off('close', finish);
+          } else if (typeof res.removeListener === 'function') {
+            res.removeListener('finish', finish);
+            res.removeListener('close', finish);
+          }
+          void runNext(nextErr).then(finish, finish);
+        };
+        try {
+          const ret = fn(req, res, next);
+          if (ret && typeof ret.then === 'function') {
+            ret.then(
+              () => {
+                if (!nextCalled && isDone()) finish();
+              },
+              (e: any) => {
+                if (!nextCalled) next(e);
+                else finish();
+              }
+            );
+          } else if (!nextCalled && isDone()) {
+            finish();
+          }
+        } catch (syncErr) {
+          if (!nextCalled) next(syncErr);
+          else finish();
+        }
+      });
+    };
+    await runNext();
+  } catch (fatalErr: any) {
+    if (!res.writableEnded && !res.finished) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: fatalErr?.message || 'Fatal handler error' }));
+    }
+  }
 }
