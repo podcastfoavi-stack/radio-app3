@@ -2998,20 +2998,32 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
   };
 
-  const parseScheduleFile = async (relativePath: string, appendWeekdayExtras: boolean): Promise<ScheduleEntry[]> => {
+  let scheduleLoadBaseOrigin = '';
+  const parseScheduleFile = async (relativePath: string, appendWeekdayExtras: boolean, baseOrigin?: string): Promise<ScheduleEntry[]> => {
     try {
       const fs = await import('fs');
       const pathMod = await import('path');
       let schedulePath = pathMod.resolve(process.cwd(), relativePath);
+      let rawText = '';
       if (!fs.existsSync(schedulePath)) {
         const distAlt = pathMod.resolve(process.cwd(), relativePath.replace(/^public\//, 'dist/'));
         if (fs.existsSync(distAlt)) {
           schedulePath = distAlt;
-        } else {
-          return [];
         }
       }
-      const rawText = fs.readFileSync(schedulePath, 'utf-8');
+      if (fs.existsSync(schedulePath)) {
+        rawText = fs.readFileSync(schedulePath, 'utf-8');
+      } else if (baseOrigin || scheduleLoadBaseOrigin) {
+        const origin = baseOrigin || scheduleLoadBaseOrigin;
+        const publicAssetPath = '/' + relativePath.replace(/^public\//, '');
+        const resp = await fetch(`${origin}${publicAssetPath}`, { signal: AbortSignal.timeout(4000) });
+        if (resp.ok) {
+          rawText = await resp.text();
+        }
+      }
+      if (!rawText) {
+        return [];
+      }
       const parsed: ScheduleEntry[] = [];
       for (const line of rawText.split(/\r?\n/)) {
         const t = line.trim();
@@ -3086,10 +3098,10 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
   };
 
-  const loadScheduleEntries = async () => {
+  const loadScheduleEntries = async (baseOrigin?: string) => {
     const [wdEntries, weEntries] = await Promise.all([
-      parseScheduleFile('public/assets/aistudio/Paste_December_02__2026_-_8_28AM_7d1ab852', false),
-      parseScheduleFile('public/assets/aistudio/Paste_November_29__2026_-_9_23AM_f006ecd6', false)
+      parseScheduleFile('public/assets/aistudio/Paste_December_02__2026_-_8_28AM_7d1ab852', false, baseOrigin),
+      parseScheduleFile('public/assets/aistudio/Paste_November_29__2026_-_9_23AM_f006ecd6', false, baseOrigin)
     ]);
     if (wdEntries.length > 0) WEEKDAY_SCHEDULE_ENTRIES = wdEntries;
     if (weEntries.length > 0) WEEKEND_SCHEDULE_ENTRIES = weEntries;
@@ -4377,6 +4389,13 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           res.setHeader('Pragma', 'no-cache');
           res.setHeader('Expires', '0');
 
+          if (!scheduleLoadBaseOrigin && req.headers?.host) {
+            const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+            scheduleLoadBaseOrigin = `${proto}://${req.headers.host}`;
+          }
+          if (SCHEDULE_ENTRIES.length === 0 && scheduleLoadBaseOrigin) {
+            await loadScheduleEntries(scheduleLoadBaseOrigin);
+          }
           if (dailyStore.songs.length === 0) {
             await loadServerDailyStore();
           }
