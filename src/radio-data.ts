@@ -3609,16 +3609,12 @@ export const CLICKBUS_PROMOCOES_DATA = [
 ];
 
 export const GRADE_PROGRAMACAO_HORARIOS = [
-  { startHour: 0, endHour: 6, horaTexto: '00h às 06h', nome: 'Madrugada Líder', locutor: 'Programação Musical', descricao: 'Grandes sucessos da MPB, pop e sertanejo na melhor companhia da sua madrugada.' },
-  { startHour: 6, endHour: 8, horaTexto: '06h às 08h', nome: 'Flash Dance', locutor: 'JR — Júnior Rocha', descricao: 'O melhor do flashback com os maiores clássicos dos anos 70, 80 e 90 para começar o dia com muita energia, nostalgia e as melhores lembranças musicais.' },
-  { startHour: 8, endHour: 10, horaTexto: '08h às 10h', nome: 'Manhã de Sucessos', locutor: 'Maria Silva', descricao: 'Os maiores hits nacionais e internacionais para animar o seu trajeto e trabalho.' },
-  { startHour: 10, endHour: 12, horaTexto: '10h às 12h', nome: 'Bom Dia Brasil Líder', locutor: 'Pedro Lima', descricao: 'Notícias atualizadas, prestação de serviço, trânsito e muita música de qualidade.' },
-  { startHour: 12, endHour: 14, horaTexto: '12h às 14h', nome: 'Brasil Líder Hits', locutor: 'Rafael Costa', descricao: 'As músicas mais pedidas pelos ouvintes com alto astral na hora do almoço.' },
-  { startHour: 14, endHour: 16, horaTexto: '14h às 16h', nome: 'Tarde Show', locutor: 'Carla Andrade', descricao: 'Mistura perfeita de ritmos, do pop ao sertanejo, com entretenimento e prêmios.' },
-  { startHour: 16, endHour: 18, horaTexto: '16h às 18h', nome: 'Tarde Esportiva', locutor: 'Tiago Mendes', descricao: 'Futebol ao vivo, notícias dos clubes, giro dos campeonatos e debate quente.' },
-  { startHour: 18, endHour: 20, horaTexto: '18h às 20h', nome: 'Flashback Líder', locutor: 'DJ Noturno', descricao: 'Os clássicos inesquecíveis dos anos 70, 80 e 90 que marcaram época no rádio.' },
-  { startHour: 20, endHour: 22, horaTexto: '20h às 22h', nome: 'Noite em Foco', locutor: 'Lucas Ferreira', descricao: 'O resumo completo dos fatos do dia com opinião, informação e boa música.' },
-  { startHour: 22, endHour: 24, horaTexto: '22h às 00h', nome: 'Conexão Love Songs', locutor: 'Equipe Líder', descricao: 'As baladas românticas mais pedidas para fechar a noite com chave de ouro.' }
+  { startHour: 0, endHour: 5, horaTexto: '00h às 05h', nome: 'Insônia & The Music Off Time', locutor: 'Programação da Madrugada', descricao: 'Clássicos românticos, R&B, Disco, 80s Pop, Insônia e The Music Off Time durante toda a madrugada.' },
+  { startHour: 5, endHour: 7, horaTexto: '05h às 07h', nome: 'Jornal Café com Notícias', locutor: 'Informação & Pop Internacional', descricao: 'Jornal Café com Notícias, Jornal Repórter Brasil News, Disco, 80s Pop e Pop Internacional para começar o dia informado.' },
+  { startHour: 7, endHour: 11, horaTexto: '07h às 11h', nome: 'Manhã Com Cristo', locutor: 'Louvor & Fé', descricao: 'Manhã Com Cristo, Diante do Altar, Gospel Retrô, Oro Por Você e mensagens diárias de fé e esperança.' },
+  { startHour: 11, endHour: 18, horaTexto: '11h às 18h', nome: 'Brasil Líder Mix', locutor: 'Sucessos ao Vivo', descricao: 'Sertanejo Classe A, Baú Sertanejo, Retrô Hits, Vibe Mix, Pop Play, Top Play, Music Pop e Nitro Music.' },
+  { startHour: 18, endHour: 22, horaTexto: '18h às 22h', nome: 'Jornal Repórter Brasil News', locutor: 'Jornalismo & Românticas', descricao: 'Resumo jornalístico no Jornal Repórter Brasil News seguido de Falando de Amor, Love Nejo e Cidade Love.' },
+  { startHour: 22, endHour: 24, horaTexto: '22h às 00h', nome: 'Falando de Amor & Love Songs', locutor: 'Clima Romântico', descricao: 'Falando de Amor, Love Music, Love Songs e R&B para encerrar a noite na melhor companhia.' }
 ];
 
 export interface DestaqueRedeCanaisItem {

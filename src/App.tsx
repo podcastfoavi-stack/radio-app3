@@ -70,10 +70,10 @@ export default function App() {
   return (
     <>
       {/* AUDIO ELEMENTS */}
-      <audio id="introAudio" playsInline preload="none" src="/vinheta.mp3" />
-      <audio id="vinheta10Audio" playsInline preload="none" src="/vinheta.mp3" />
-      <audio id="vinhetaTransicaoAudio" playsInline preload="none" src="/vinheta.mp3" />
-      <audio id="podcastVinhetaAudio" playsInline preload="none" src="/vinheta.mp3" />
+      <audio id="introAudio" playsInline preload="none" />
+      <audio id="vinheta10Audio" playsInline preload="none" />
+      <audio id="vinhetaTransicaoAudio" playsInline preload="none" />
+      <audio id="podcastVinhetaAudio" playsInline preload="none" />
       <audio id="top3IntroAudio" playsInline preload="none" />
       <audio id="radioAudio" playsInline preload="none" style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }} />
       <audio id="radioAudioNext" playsInline preload="none" style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }} />
@@ -310,6 +310,7 @@ export default function App() {
                   { topic: 'wgospel', label: 'WGospel' },
                   { topic: 'vigaristas', label: 'Os Vigaristas' },
                   { topic: 'curiosos', label: 'Guia dos Curiosos' },
+                  { topic: 'cidades_aniversario', label: 'Aniversário de Cidades' },
                   { topic: 'desenhos', label: 'Desenhos Antigos' },
                   { topic: 'receitas', label: 'Receita TudoGostoso' },
                   { topic: 'perdigao_receitas', label: 'Perdigão Receitas' },
@@ -833,77 +834,41 @@ export default function App() {
         <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(0, 39, 118, 0.03), transparent)' }}>
           <div className="app">
             <div className="prog-grid" id="gradeProgramacao">
-              <div className="prog-card" data-hour="06">
-                <div className="prog-time"><span className="prog-time-text">06h às 08h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Flash Dance</h3>
-                <div className="prog-host"><div className="avatar-mini">JR</div>Júnior Rocha</div>
-                <p className="prog-desc">O melhor do flashback com os maiores clássicos dos anos 70, 80 e 90 para começar o dia com muita energia, nostalgia e as melhores lembranças musicais.</p>
+              <div className="prog-card" data-start-hour="5" data-end-hour="7">
+                <div className="prog-time"><span className="prog-time-text">05h às 07h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Jornal Café com Notícias</h3>
+                <div className="prog-host"><div className="avatar-mini">JC</div>Informação &amp; Pop Internacional</div>
+                <p className="prog-desc">Jornal Café com Notícias, Jornal Repórter Brasil News, Disco, 80s Pop e Pop Internacional para começar o dia informado.</p>
               </div>
-              <div className="prog-card" data-hour="08">
-                <div className="prog-time"><span className="prog-time-text">08h às 10h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Manhã de Sucessos</h3>
-                <div className="prog-host"><div className="avatar-mini">MS</div>Maria Silva</div>
-                <p className="prog-desc">Os maiores hits do momento para animar o seu trajeto.</p>
+              <div className="prog-card" data-start-hour="7" data-end-hour="11">
+                <div className="prog-time"><span className="prog-time-text">07h às 11h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Manhã Com Cristo</h3>
+                <div className="prog-host"><div className="avatar-mini">MC</div>Louvor &amp; Fé</div>
+                <p className="prog-desc">Manhã Com Cristo, Diante do Altar, Gospel Retrô, Oro Por Você e mensagens diárias de fé e esperança.</p>
               </div>
-              <div className="prog-card" data-hour="10">
-                <div className="prog-time"><span className="prog-time-text">10h às 12h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Bom Dia Brasil Líder</h3>
-                <div className="prog-host"><div className="avatar-mini">PL</div>Pedro Lima</div>
-                <p className="prog-desc">Notícias atualizadas, prestação de serviço e muita música boa.</p>
+              <div className="prog-card" data-start-hour="11" data-end-hour="18">
+                <div className="prog-time"><span className="prog-time-text">11h às 18h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Brasil Líder Mix</h3>
+                <div className="prog-host"><div className="avatar-mini">BL</div>Sucessos ao Vivo</div>
+                <p className="prog-desc">Sertanejo Classe A, Baú Sertanejo, Retrô Hits, Vibe Mix, Pop Play, Top Play, Music Pop e Nitro Music.</p>
               </div>
-              <div className="prog-card" data-hour="12">
-                <div className="prog-time"><span className="prog-time-text">12h às 14h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Brasil Líder Hits</h3>
-                <div className="prog-host"><div className="avatar-mini">RC</div>Rafael Costa</div>
-                <p className="prog-desc">As músicas mais pedidas pelos ouvintes na nossa central.</p>
+              <div className="prog-card" data-start-hour="18" data-end-hour="22">
+                <div className="prog-time"><span className="prog-time-text">18h às 22h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Jornal Repórter Brasil News</h3>
+                <div className="prog-host"><div className="avatar-mini">JR</div>Jornalismo &amp; Românticas</div>
+                <p className="prog-desc">Resumo jornalístico no Jornal Repórter Brasil News seguido de Falando de Amor, Love Nejo e Cidade Love.</p>
               </div>
-              <div className="prog-card" data-hour="14">
-                <div className="prog-time"><span className="prog-time-text">14h às 16h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Tarde Show</h3>
-                <div className="prog-host"><div className="avatar-mini">CA</div>Carla Andrade</div>
-                <p className="prog-desc">Mistura perfeita de ritmos, do pop ao sertanejo.</p>
-              </div>
-              <div className="prog-card" data-hour="16">
-                <div className="prog-time"><span className="prog-time-text">16h às 18h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Tarde Esportiva</h3>
-                <div className="prog-host"><div className="avatar-mini">TM</div>Tiago Mendes</div>
-                <p className="prog-desc">Futebol ao vivo, Campeonatos Mundiais e Brasileirão.</p>
-              </div>
-              <div className="prog-card" data-hour="18">
-                <div className="prog-time"><span className="prog-time-text">18h às 20h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Flashback Líder</h3>
-                <div className="prog-host"><div className="avatar-mini">DJ</div>DJ Noturno</div>
-                <p className="prog-desc">Os clássicos nacionais e internacionais que marcaram época.</p>
-              </div>
-              <div className="prog-card" data-hour="20">
-                <div className="prog-time"><span className="prog-time-text">20h às 22h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Noite em Foco</h3>
-                <div className="prog-host"><div className="avatar-mini">LF</div>Lucas Ferreira</div>
-                <p className="prog-desc">O resumo do dia com opinião e muita interatividade.</p>
-              </div>
-              <div className="prog-card" data-hour="22">
+              <div className="prog-card" data-start-hour="22" data-end-hour="24">
                 <div className="prog-time"><span className="prog-time-text">22h às 00h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Love Songs</h3>
-                <div className="prog-host"><div className="avatar-mini">MS</div>Maria Silva</div>
-                <p className="prog-desc">Canções românticas para fechar a noite com emoção.</p>
+                <h3 className="prog-name">Falando de Amor &amp; Love Songs</h3>
+                <div className="prog-host"><div className="avatar-mini">FA</div>Clima Romântico</div>
+                <p className="prog-desc">Falando de Amor, Love Music, Love Songs e R&amp;B para encerrar a noite na melhor companhia.</p>
               </div>
-              <div className="prog-card" data-hour="00">
-                <div className="prog-time"><span className="prog-time-text">00h às 02h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Madrugada Líder</h3>
-                <div className="prog-host"><div className="avatar-mini">DJ</div>DJ Noturno</div>
-                <p className="prog-desc">Programação especial sem intervalos comerciais para quem segue ligado.</p>
-              </div>
-              <div className="prog-card" data-hour="02">
-                <div className="prog-time"><span className="prog-time-text">02h às 04h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Clube da Insônia</h3>
-                <div className="prog-host"><div className="avatar-mini">PL</div>Pedro Lima</div>
-                <p className="prog-desc">Para quem trabalha ou estuda de madrugada, a melhor trilha sonora.</p>
-              </div>
-              <div className="prog-card" data-hour="04">
-                <div className="prog-time"><span className="prog-time-text">04h às 06h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Sertanejo Raiz</h3>
-                <div className="prog-host"><div className="avatar-mini">LF</div>Lucas Ferreira</div>
-                <p className="prog-desc">O melhor do sertanejo raiz e universitário para ver o sol nascer.</p>
+              <div className="prog-card" data-start-hour="0" data-end-hour="5">
+                <div className="prog-time"><span className="prog-time-text">00h às 05h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Insônia &amp; The Music Off Time</h3>
+                <div className="prog-host"><div className="avatar-mini">IN</div>Programação da Madrugada</div>
+                <p className="prog-desc">Clássicos românticos, R&amp;B, Disco, 80s Pop, Insônia e The Music Off Time durante toda a madrugada.</p>
               </div>
             </div>
           </div>

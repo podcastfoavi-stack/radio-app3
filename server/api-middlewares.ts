@@ -181,12 +181,24 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
             const displayMap: Record<string, string> = {
               'diante do altar': 'Diante do Altar',
               'gospel retro': 'Gospel Retrô',
+              'manha com cristo': 'Manhã Com Cristo',
+              'gospel manha com cristo': 'Manhã Com Cristo',
+              'gospel abc': 'Gospel ABC',
+              'gospel defg': 'Gospel DEFG',
               'sertanejo classea': 'Sertanejo Classe A',
               'sertanejo classe a': 'Sertanejo Classe A',
               'bau sertanejo': 'Baú Sertanejo',
               'avenida brasil retro': 'Avenida Brasil Retrô',
               'avenida brasil': 'Avenida Brasil Retrô',
               'jornal reporter brasil news': 'Jornal Repórter Brasil News',
+              'jornal cafe com noticias': 'Jornal Café com Notícias',
+              'falando de amor': 'Falando de Amor',
+              'insonia': 'Insônia',
+              'disco': 'Disco',
+              'pop internacional lmn': 'Pop Internacional',
+              'pop internacional': 'Pop Internacional',
+              'reb': 'R&B',
+              'r&b': 'R&B',
               'cidade love': 'Cidade Love',
               'music pop': 'Music Pop',
               'nitro music': 'Nitro Music',
@@ -223,14 +235,22 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
             if (displayMap[norm]) return displayMap[norm];
             const mpbHints = ['adriana calcanhot', 'almir sater', 'alceu valenca', 'beto guedes', 'caetano ', 'djavan ', 'emilio santiago', 'gal costa acustico'];
             if (mpbHints.some((h) => norm.includes(h)) && !norm.includes('feliz natal')) return 'MPB';
+            const discoHints = ['boogie wonderland', 'earth, wind', 'earth , wind', 'earth wind', 'kool & the gang', 'kool and the gang'];
+            if (discoHints.some((h) => norm.includes(h)) && !norm.includes('feliz natal')) return 'Disco';
             const pop80Hints = [
               'a-ha take on me', 'a ha take on me', 'abba dancing queen', 'ace of base',
               'bonnie tyler holding out', 'bruce springsteen dancing in the dark',
               'calvin harris this is what you came for', 'eartha kitt where is my man',
               'erasure a little respect', 'erasure love to hate you',
-              'ian carey keep on rising', 'ice mc think about the way'
+              'ian carey keep on rising', 'ice mc think about the way',
+              'la bouche be my lover', 'la bouche tonight is the night'
             ];
             if (pop80Hints.some((h) => norm.includes(h))) return '80s Pop';
+            const popIntlHints = [
+              'la synesia', 'lana del rey', 'leo da silva',
+              'maroon 5', 'marshmello', 'martin christoph'
+            ];
+            if (popIntlHints.some((h) => norm.includes(h)) && !norm.includes('feliz natal')) return 'Pop Internacional';
             const popHints = ['alanis morissete', 'alanis morissette'];
             if (popHints.some((h) => norm.includes(h))) return 'Pop';
             return stripped;
@@ -2676,6 +2696,12 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'DIANTE_DO_ALTAR_SEGASEX',
     'GOSPEL_RETRO',
     'GOSPEL_RETRO_SEGASEX',
+    'GOSPEL_MANHA_COM_CRISTO',
+    'GOSPEL_MANHA_COM_CRISTO_SEGASEX',
+    'MANHA_COM_CRISTO',
+    'MANHA_COM_CRISTO_SEGASEX',
+    'GOSPEL_ABC',
+    'GOSPEL_DEFG',
     'MANHA_DE_FE',
     'MUNDO_COUNTRY',
     'SERTANEJO-CLASSIC',
@@ -2688,6 +2714,16 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'AVENIDA_BRASIL_SEGASEX',
     'JORNAL_REPORTER_BRASIL_NEWS',
     'JORNAL_REPORTER_BRASIL_NEWS_SEGASEX',
+    'JORNAL_CAFE_COM_NOTICIAS',
+    'JORNAL_CAFE_COM_NOTICIAS_SEGASEX',
+    'DISCO',
+    'POP_INTERNACIONAL_LMN',
+    'POP_INTERNACIONAL',
+    'REB',
+    'FALANDO_DE_AMOR',
+    'FALANDO_DE_AMOR_SEGASEX',
+    'INSONIA',
+    'INSONIA_SEGASEX',
     'RETRO_HITS',
     'RETRO_HITS_SEGASEX',
     '80S_POP',
@@ -2697,7 +2733,6 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'MUSIC_POP',
     'MUSIC_POP_SEGASEX',
     'JORNAL_REPORTER_NEWS',
-    'JORNAL_CAFE_COM_NOTICIAS',
     'NA_PEGADA',
     'RETRO_MUSIC_FLASH',
     'FORRO_BRASILIS',
@@ -2711,6 +2746,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'VIB_MIX',
     'VIB_MIX_SEGASEX',
     'VIBE_MIX',
+    'VIBE_MIX_SEGASEX',
     'TOP_PLAY',
     'TOP_PLAY_SEGASEX',
     'LOVE_NEJO',
@@ -2736,8 +2772,85 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'REVIEW_GOSPEL_FIMSEMANA',
     'MACHO_VEI_FIMSEMANA',
     'SABADAO_VIP_FIMSEMANA',
+    'THE_MUSIC_OFF_TIME',
+    'THE_MUSIC_OFF_TIME_SEGASEX',
     'THE_MUSIC_OFF_TIME_FIMSEMANA',
-    'MPB'
+    'MPB',
+    '60_MINUTOS',
+    'ADORACAO_CATOLICA',
+    'ADORACAO_MAXIMA',
+    'ADORACAO_SERTANEJA',
+    'ADORACAO_TOTAL',
+    'ADORA_MIX',
+    'ADORA_TOP',
+    'ALO_TOCA_AI',
+    'AS_10_MAIS_PEDIDAS',
+    'AS_15_MAIS',
+    'AS_30_MAIS',
+    'A_VEZ_DO_BRASIL',
+    'BANDAS_EM_ACAO',
+    'BANDAS_E_CIA',
+    'CATEQUESE_E_FAMILIA',
+    'CENTRAL_DO_ESPORTE',
+    'CHEGA_JUNTO',
+    'CLASSICOS_DO_REI',
+    'CONEXAO_CATOLICA',
+    'CONEXAO_SERTANEJA',
+    'DOMINGAO_TOTAL',
+    'FORRO_DA_MELHOR',
+    'FUSCAO_PRETO',
+    'GALPAO_FARRAPO',
+    'GOSPEL_ARENA_SERTANEJA',
+    'GOSPEL_ESTACAO_LOUVOR',
+    'GOSPEL_HITS',
+    'GOSPEL_MAO_AMIGA',
+    'GOSPEL_MIX',
+    'GOSPEL_NEJO',
+    'GOSPEL_PARADAO_GOSPEL',
+    'GOSPEL_PARA_ADORAR',
+    'GOSPEL_REVIEW_GOSPEL',
+    'GOSPEL_SEMEANDO_VIDAS',
+    'GOSPEL_SHOW',
+    'GOSPEL_UNIDOS_PELA_FE',
+    'HITS_SERTANEJO',
+    'HORA_EXTRA',
+    'HORA_LIVRE_FB',
+    'JORNAL_CONEXAO_NOTICIA',
+    'JORNAL_E_NOTICIA',
+    'JORNAL_RADIO_NEWS',
+    'LOUVOR_MANIA',
+    'MANDOU_BEM',
+    'MANHA_TOTAL',
+    'MELHOR_DA_SEMANA',
+    'MORADA_CAMPEIRA',
+    'NA_HORA_DE_AMAR',
+    'NO_BREAK_PADRAO',
+    'PAGODACO',
+    'PAGOHITS',
+    'PATRIA_GAUCHA',
+    'PEGADA_SERTANEJA',
+    'PROGRAMA_ADEMAR_DENAZETTI',
+    'ROBERTO_MEIRINHO',
+    'SEM_PARAR',
+    'SHOW_BANDAS',
+    'SHOW_DA_MANHA',
+    'SHOW_DA_TARDE_V2',
+    'SOM_CATOLICO',
+    'SUPER_FA',
+    'SUPER_GOSPEL',
+    'SUPER_MAIS',
+    'SUPER_TARDE',
+    'TARDE_CATOLICA',
+    'TOCA_AQUELA',
+    'TOCA_TUDO',
+    'TOP_10',
+    'TOP_10_GOSPEL',
+    'TOP_BRASIL',
+    'UNCAO_CATOLICA',
+    'VOCE_QUE_MANDA',
+    'VOLUME_MAXIMO',
+    'ZONA_LIVRE',
+    'ZONA_MIX'
   ]);
 
   const WEEKEND_MPB_TRACKS: Record<string, { artist: string; song: string; program?: string }> = {
@@ -2758,6 +2871,12 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'emilio santiago nega': { artist: 'Emílio Santiago', song: 'Nega', program: 'MPB' },
     'emilio santiago viagem': { artist: 'Emílio Santiago', song: 'Viagem', program: 'MPB' },
     'gal costa acustico 16 aquarela do brasil': { artist: 'Gal Costa', song: 'Aquarela do Brasil', program: 'MPB' },
+    'earth wind & fire boogie wonderland': { artist: 'Earth, Wind & Fire', song: 'Boogie Wonderland', program: 'Disco' },
+    'earth wind fire boogie wonderland': { artist: 'Earth, Wind & Fire', song: 'Boogie Wonderland', program: 'Disco' },
+    'earth wind & fire september': { artist: 'Earth, Wind & Fire', song: 'September', program: 'Disco' },
+    'earth wind fire september': { artist: 'Earth, Wind & Fire', song: 'September', program: 'Disco' },
+    'kool & the gang celebration': { artist: 'Kool & The Gang', song: 'Celebration', program: 'Disco' },
+    'kool the gang celebration': { artist: 'Kool & The Gang', song: 'Celebration', program: 'Disco' },
     'a ha take on me': { artist: 'A-ha', song: 'Take On Me', program: '80s Pop' },
     'abba dancing queen': { artist: 'ABBA', song: 'Dancing Queen', program: '80s Pop' },
     'ace of base all that she wants': { artist: 'Ace of Base', song: 'All That She Wants', program: '80s Pop' },
@@ -2769,6 +2888,14 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'erasure love to hate you': { artist: 'Erasure', song: 'Love to Hate You', program: '80s Pop' },
     'ian carey keep on rising': { artist: 'Ian Carey', song: 'Keep On Rising', program: '80s Pop' },
     'ice mc think about the way': { artist: 'Ice MC', song: 'Think About the Way', program: '80s Pop' },
+    'la bouche be my lover': { artist: 'La Bouche', song: 'Be My Lover', program: '80s Pop' },
+    'la bouche tonight is the night': { artist: 'La Bouche', song: 'Tonight Is The Night', program: '80s Pop' },
+    'la synesia ca va aller': { artist: 'La Synesia', song: 'Ca Va Aller', program: 'Pop Internacional' },
+    'lana del rey blue jeans': { artist: 'Lana Del Rey', song: 'Blue Jeans', program: 'Pop Internacional' },
+    'leo da silva make me wanna': { artist: 'Leo Da Silva', song: 'Make Me Wanna', program: 'Pop Internacional' },
+    'maroon 5 girls like you': { artist: 'Maroon 5', song: 'Girls Like You', program: 'Pop Internacional' },
+    'marshmello friends': { artist: 'Marshmello', song: 'Friends', program: 'Pop Internacional' },
+    'martin christoph love you back': { artist: 'Martin Christoph', song: 'Love You Back', program: 'Pop Internacional' },
     'alanis morissete king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
     'alanis morissette king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
     'alanis morissete 21things want a lover': { artist: 'Alanis Morissette', song: '21 Things I Want in a Lover', program: 'Pop' },
@@ -2778,8 +2905,17 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   };
 
   const OFFICIAL_RADIO_PROGRAMS = [
+    'jornal cafe com noticias',
+    'manha com cristo',
     'diante do altar',
     'gospel retro',
+    'gospel abc',
+    'gospel defg',
+    'disco',
+    'pop internacional',
+    'falando de amor',
+    'insonia',
+    'reb',
     'sertanejo classea',
     'sertanejo classe a',
     'bau sertanejo',
@@ -2817,12 +2953,110 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'macho vei',
     'sabadao vip',
     'the music off time',
-    'mpb'
+    'mpb',
+    '60 minutos',
+    'adoracao catolica',
+    'adoracao maxima',
+    'adoracao total',
+    'adora mix',
+    'adora top',
+    'alo toca ai',
+    'as 10 mais pedidas',
+    'as 15 mais',
+    'as 30 mais',
+    'bandas em acao',
+    'bandas e cia',
+    'catequese e familia',
+    'central do esporte',
+    'chega junto',
+    'classicos do rei',
+    'conexao catolica',
+    'conexao sertaneja',
+    'domingao total',
+    'forro da melhor',
+    'fuscao preto',
+    'galpao farrapo',
+    'gospel arena sertaneja',
+    'gospel estacao louvor',
+    'gospel hits',
+    'gospel mao amiga',
+    'gospel mix',
+    'gospel nejo',
+    'gospel paradao gospel',
+    'gospel para adorar',
+    'gospel semeando vidas',
+    'gospel show',
+    'gospel unidos pela fe',
+    'hits sertanejo',
+    'hora extra',
+    'hora livre fb',
+    'hora livre',
+    'jornal conexao noticia',
+    'jornal e noticia',
+    'jornal radio news',
+    'louvor mania',
+    'mandou bem',
+    'manha total',
+    'melhor da semana',
+    'morada campeira',
+    'na hora de amar',
+    'no break padrao',
+    'pagodaco',
+    'pagohits',
+    'patria gaucha',
+    'pegada sertaneja',
+    'programa ademar denazetti',
+    'ademar denazetti',
+    'roberto meirinho',
+    'sem parar',
+    'show bandas',
+    'show da manha',
+    'show da tarde v2',
+    'show da tarde',
+    'som catolico',
+    'super fa',
+    'super gospel',
+    'super mais',
+    'super tarde',
+    'tarde catolica',
+    'toca aquela',
+    'toca tudo',
+    'top 10 gospel',
+    'top 10',
+    'top brasil',
+    'uncao catolica',
+    'voce que manda',
+    'volume maximo',
+    'zona livre',
+    'zona mix',
+    'manha de fe',
+    'mundo country',
+    'sertanejo classic',
+    'jornal reporter news',
+    'na pegada',
+    'retro music flash',
+    'forro brasilis',
+    'hits mania',
+    'top mundo',
+    'estacao do pop rock',
+    'pop mix'
   ];
 
   const OFFICIAL_PROGRAM_DISPLAY_MAP: Record<string, string> = {
+    'jornal cafe com noticias': 'Jornal Café com Notícias',
+    'manha com cristo': 'Manhã Com Cristo',
+    'gospel manha com cristo': 'Manhã Com Cristo',
     'diante do altar': 'Diante do Altar',
     'gospel retro': 'Gospel Retrô',
+    'gospel abc': 'Gospel ABC',
+    'gospel defg': 'Gospel DEFG',
+    'disco': 'Disco',
+    'pop internacional lmn': 'Pop Internacional',
+    'pop internacional': 'Pop Internacional',
+    'falando de amor': 'Falando de Amor',
+    'insonia': 'Insônia',
+    'reb': 'R&B',
+    'r&b': 'R&B',
     'sertanejo classea': 'Sertanejo Classe A',
     'sertanejo classe a': 'Sertanejo Classe A',
     'bau sertanejo': 'Baú Sertanejo',
@@ -2865,7 +3099,6 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'mundo country': 'Mundo Country',
     'sertanejo classic': 'Sertanejo Classic',
     'jornal reporter news': 'Jornal Repórter News',
-    'jornal cafe com noticias': 'Jornal Café com Notícias',
     'na pegada': 'Na Pegada',
     'retro music flash': 'Retrô Music Flash',
     'forro brasilis': 'Forró Brasílis',
@@ -2874,7 +3107,87 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'estacao do pop rock': 'Estação do Pop Rock',
     'pop mix fim de semana': 'Pop Mix Fim de Semana',
     'pop mix fds': 'Pop Mix Fim de Semana',
-    'pop mix': 'Pop Mix'
+    'pop mix': 'Pop Mix',
+    '60 minutos': '60 Minutos',
+    'adoracao catolica': 'Adoração Católica',
+    'adoracao maxima': 'Adoração Máxima',
+    'adoracao total': 'Adoração Total',
+    'adora mix': 'Adora Mix',
+    'adora top': 'Adora Top',
+    'alo toca ai': 'Alô Toca Aí',
+    'as 10 mais pedidas': 'As 10 Mais Pedidas',
+    'as 15 mais': 'As 15 Mais',
+    'as 30 mais': 'As 30 Mais',
+    'bandas em acao': 'Bandas em Ação',
+    'bandas e cia': 'Bandas & Cia',
+    'catequese e familia': 'Catequese e Família',
+    'central do esporte': 'Central do Esporte',
+    'chega junto': 'Chega Junto',
+    'classicos do rei': 'Clássicos do Rei',
+    'conexao catolica': 'Conexão Católica',
+    'conexao sertaneja': 'Conexão Sertaneja',
+    'domingao total': 'Domingão Total',
+    'forro da melhor': 'Forró da Melhor',
+    'fuscao preto': 'Fuscão Preto',
+    'galpao farrapo': 'Galpão Farrapo',
+    'gospel arena sertaneja': 'Arena Sertaneja Gospel',
+    'gospel estacao louvor': 'Estação Louvor',
+    'gospel hits': 'Gospel Hits',
+    'gospel mao amiga': 'Mão Amiga',
+    'gospel mix': 'Gospel Mix',
+    'gospel nejo': 'Gospel Nejo',
+    'gospel paradao gospel': 'Paradão Gospel',
+    'paradao gospel': 'Paradão Gospel',
+    'gospel para adorar': 'Para Adorar',
+    'para adorar': 'Para Adorar',
+    'gospel review gospel': 'Review Gospel',
+    'gospel semeando vidas': 'Semeando Vidas',
+    'semeando vidas': 'Semeando Vidas',
+    'gospel show': 'Gospel Show',
+    'gospel unidos pela fe': 'Unidos Pela Fé',
+    'unidos pela fe': 'Unidos Pela Fé',
+    'hits sertanejo': 'Hits Sertanejo',
+    'hora extra': 'Hora Extra',
+    'hora livre fb': 'Hora Livre',
+    'hora livre': 'Hora Livre',
+    'jornal conexao noticia': 'Jornal Conexão Notícia',
+    'jornal e noticia': 'Jornal É Notícia',
+    'jornal radio news': 'Jornal Rádio News',
+    'louvor mania': 'Louvor Mania',
+    'mandou bem': 'Mandou Bem',
+    'manha total': 'Manhã Total',
+    'melhor da semana': 'Melhor da Semana',
+    'morada campeira': 'Morada Campeira',
+    'na hora de amar': 'Na Hora de Amar',
+    'no break padrao': 'No Break Padrão',
+    'pagodaco': 'Pagodaço',
+    'pagohits': 'Pagohits',
+    'patria gaucha': 'Pátria Gaúcha',
+    'pegada sertaneja': 'Pegada Sertaneja',
+    'programa ademar denazetti': 'Programa Ademar Denazetti',
+    'ademar denazetti': 'Ademar Denazetti',
+    'roberto meirinho': 'Roberto Meirinho',
+    'sem parar': 'Sem Parar',
+    'show bandas': 'Show Bandas',
+    'show da manha': 'Show da Manhã',
+    'show da tarde v2': 'Show da Tarde',
+    'show da tarde': 'Show da Tarde',
+    'som catolico': 'Som Católico',
+    'super fa': 'Super Fã',
+    'super gospel': 'Super Gospel',
+    'super mais': 'Super Mais',
+    'super tarde': 'Super Tarde',
+    'tarde catolica': 'Tarde Católica',
+    'toca aquela': 'Toca Aquela',
+    'toca tudo': 'Toca Tudo',
+    'top 10 gospel': 'Top 10 Gospel',
+    'top 10': 'Top 10',
+    'top brasil': 'Top Brasil',
+    'uncao catolica': 'Unção Católica',
+    'voce que manda': 'Você Que Manda',
+    'volume maximo': 'Volume Máximo',
+    'zona livre': 'Zona Livre',
+    'zona mix': 'Zona Mix'
   };
 
   const normalizeScheduleKey = (s: string): string =>
@@ -2920,7 +3233,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   };
 
   const cleanProgramName = (raw: string): string => {
-    const namedTrack = resolveMpbTrackMeta(raw);
+    const namedTrack = resolveMpbTrackMeta(raw) || resolveDirectMusicTrackMeta(raw);
     if (namedTrack) return namedTrack.program;
     const base = (raw || '')
       .replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, '')
@@ -2956,6 +3269,30 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     return true;
   };
 
+  const WEEKDAY_HOUR_BLOCKS = [
+    { startHour: 0, endHour: 5, name: 'Insônia & The Music Off Time', startLabel: '00:00' },
+    { startHour: 5, endHour: 7, name: 'Jornal Café com Notícias', startLabel: '05:00' },
+    { startHour: 7, endHour: 11, name: 'Manhã Com Cristo', startLabel: '07:00' },
+    { startHour: 11, endHour: 18, name: 'Brasil Líder Mix', startLabel: '11:00' },
+    { startHour: 18, endHour: 22, name: 'Jornal Repórter Brasil News', startLabel: '18:00' },
+    { startHour: 22, endHour: 24, name: 'Falando de Amor & Love Songs', startLabel: '22:00' }
+  ];
+
+  const getSpHourNumber = (d = new Date()): number => {
+    try {
+      return parseInt(
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'America/Sao_Paulo',
+          hour: '2-digit',
+          hour12: false
+        }).format(d),
+        10
+      ) % 24;
+    } catch {
+      return d.getHours();
+    }
+  };
+
   const isOfficialRadioProgram = (raw: string): boolean => {
     if (!isRealVoxhdTitle(raw)) return false;
     if (resolveMpbTrackMeta(raw)) return true;
@@ -2966,6 +3303,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         return true;
       }
     }
+    if (resolveDirectMusicTrackMeta(raw)) return true;
     return false;
   };
 
@@ -3109,17 +3447,20 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     activeScheduleMode = useWeekend ? 'weekend' : 'weekday';
     SCHEDULE_ENTRIES = useWeekend ? WEEKEND_SCHEDULE_ENTRIES : WEEKDAY_SCHEDULE_ENTRIES;
   };
-  void loadScheduleEntries();
 
   const SPECIFIC_INTERVAL_PHRASES = [
-    'soulprodmusic', 'soul prod music', 'afp', 'afep', 'empresas comigo', 'vinheta da radio', 'brasil lider fm fm este', 'feliz natal', 'raimundo alcateia', 'santiago fire',
-    'natal e ano novo', 'cantores natal', 'vinheta',
-    'tomeatitude', 'direito do consumidor', 'afogamento', 'saude dos olhos', 'alimente se bem', 'viva melhor',
-    'anuncie com a gente', 'anuncie no radio', 'anucie aqui', 'anucie consulmidor', 'dica da dona de casa',
-    'beleza da mulher', 'beleza de mulher', 'agora e lei', 'adode um animal', 'ame seus pets', 'cessibilidade',
-    'atencao basica', 'campanha aleitamento', 'campanha alimentos', 'campanha bocio', 'campanha cesareana',
-    'campanha cinto', 'campanha agua', 'atividade fisica', 'spot valor radio', 'depresso rp', 'v de bike',
-    'cp anemia', 'animais marinhos', 'influenza a', 'alimentacao saudavel',
+    'soulprodmusic', 'soul prod music', 'afp', 'afep', 'empresas comigo', 'vinheta da radio', 'brasil lider fm fm este', 'feliz natal', 'e natal', 'em clima de natal', 'o seu natal com muita musica', 'raimundo alcateia', 'santiago fire',
+    'natal e ano novo', 'cantores natal', 'cantores 01', 'cantores 02', 'cantores desejando', 'vinheta', 'efeitos papai noel', 'spot anuncie', 'spot valor', 'spot oque e direitos', 'spot gratuito', 'spot secom', 'liberdade de crena', 'saude e qualidade de vida',
+    'cezar menoti', 'guilherme e santiago feliz natal', 'bruno e marone', 'adriana calcanhoto feliz natal', 'adriana e a rapaziada feliz natal', 'alcione feliz natal', 'aleandre pirez feliz natal', 'cesar e paulinho feliz natal', 'chitanzinho e chororo feliz natal', 'chitaozinho e ororo feliz natal', 'chitaozinho e xororo feliz natal', 'daniel feliz natal', 'vini max', 'titas feliz natal',
+    'tomeatitude', '1tomeatitude', '2tomeatitude', '3tomeatitude', '4tomeatitude', '5tomeatitude', '6tomeatitude', '7tomeatitude', '8tomeatitude',
+    'direito do consumidor', 'minuto curioso', 'faixa 16', 'vacina meningococica', 'afogamento', 'saude dos olhos', 'alimente se bem', 'viva melhor',
+    'anuncie com a gente', 'anuncie no radio', 'anucie aqui', 'anucie consulmidor', 'dica da dona de casa', 'convite inspiracao', '80 por hora', 'paodiario',
+    'beleza da mulher', 'beleza de mulher', 'agora e lei', 'adode um animal', 'ame seus pets', 'cessibilidade', 'acessibilidade',
+    'atencao basica', 'campanha aleitamento', 'campanha alimentacao', 'campanha alimente', 'campanha alimentos', 'campanha aproveite', 'campanha armazenagem', 'campanha bocio', 'campanha cesareana',
+    'campanha cinto', 'campanha agua', 'campanha adolescente', 'atividade fisica', 'atitudes seguras no transito', 'spot valor radio', 'depresso rp', 'v de bike',
+    'cp anemia', 'animais marinhos', 'influenza a', 'alimentacao saudavel', 'amamentacao', 'aleitamentomaterno', 'ouviu falar', 'participacaosocial', 'inclusaosocial', 'educacaoalimentar',
+    'mp3 028', 'acidentes mp3', 'animais01', 'animais02', 'animais03', 'armas01', 'armas02', 'atravessar', 'baloes', 'bicicleta', 'brincadeiras', 'brinquedos', 'brinquedoscordas',
+    'adulto agua', 'boa ideia amanezar', 'burllying', 'cachorro epilepsia',
     'mini sermao', 'santo do dia diario', 'santo do dia',
     'acredite se quiser', 'curiosidades sabado', 'fofoqueira seg a sabado', 'fofoqueira',
     'voce sabia', 'voce sabia sabado',
@@ -3142,13 +3483,13 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'giro noticias news', 'gospel news', 'indices economicos', 'noticias em foco',
     'por dentro da noticia', 'reporter destaque', 'reporter gospel', 'sertanejo news',
     'ultimas do esportes', 'fe no criador', 'oro por voce', 'tempo de refletir',
-    'hora certa', 'hora_certa'
+    'hora certa', 'hora_certa', 'voz masculina sinal', 'voz feminina sinal'
   ];
 
   const CATEGORY_INTERVAL_WORDS = [
     'catolico', 'curiosidades', 'dicas', 'ecletico', 'fofocas',
     'gospel', 'horoscopo', 'humor', 'informativo', 'mensagems',
-    'mensagens', 'noticias', 'oracao', 'reflexao'
+    'mensagens', 'noticias', 'oracao', 'reflexao', 'natal'
   ];
 
   const hasPhraseToken = (haystackClean: string, phrase: string): boolean => {
@@ -3157,7 +3498,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   };
 
   const isBreakBedTrack = (artist: string, song: string, voxhdRaw: string = ''): boolean => {
-    // Regra oficial: se houver metadado real da VoxHD, tudo o que NÃO for um dos 15 programas é intervalo
+    // Regra oficial: se houver metadado real da VoxHD, tudo o que NÃO for programa ou música oficial é intervalo
     if (isRealVoxhdTitle(voxhdRaw)) {
       return !isOfficialRadioProgram(voxhdRaw);
     }
@@ -3170,6 +3511,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
 
     const trackCombined = `${aNorm} ${sNorm}`.trim();
+    if (/^(?:vin|vinheta|efeitos)\b/i.test(aNorm) || /\b(?:hora certa|feliz natal|anuncie|anucie|campanha)\b/i.test(trackCombined)) {
+      return true;
+    }
     for (const phrase of SPECIFIC_INTERVAL_PHRASES) {
       if (trackCombined && hasPhraseToken(trackCombined, phrase)) return true;
     }
@@ -3193,12 +3537,13 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     if (isBreakBedTrack(artist, song)) return false;
     const combined = normText(`${artist} ${song}`).toUpperCase();
     if (/\bBLOCO\w*\b/i.test(combined) || combined.includes('BLOCO')) return false;
+    if (/\bHORA CERTA\b/i.test(combined) || /\bPAODIARIO\b/i.test(combined) || /\bPAO DIARIO\b/i.test(combined)) return false;
     const blacklist = [
       'MODELO', '7626', '11978', 'MASCULINO', 'FEMININO', 'VINHETA',
       'BRASIL LIDER', '24 HORAS', 'CARREGANDO', 'CONECTANDO',
       'AO VIVO', 'COMERCIAL', 'STREAM', 'VOXHD', 'PROGRAMA',
       'LOCUCAO', 'IDENTIFICADOR', 'SWEEPER', 'JINGLE', 'RADIO',
-      'SOULPRODMUSIC', 'BLOCO',
+      'SOULPRODMUSIC', 'BLOCO', 'HORA CERTA', 'FELIZ NATAL',
       'CUIDA TU SUENO', 'MARAVILLOSA MUSICA', 'MUSICA PARA DORMIR',
       'PARA DORMIR', 'SONIDOS PARA DORMIR', 'DORMIR SIETE', 'RELAJANTE',
       'SLEEP MUSIC', 'DEEP SLEEP', 'LULLABY', 'MEDITATION', 'MEDITACAO',
@@ -3212,6 +3557,54 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
     return artist.trim().length >= 2 && song.trim().length >= 2;
   };
+
+  const resolveDirectMusicTrackMeta = (
+    raw: string,
+    now: number = Date.now()
+  ): { artist: string; song: string; program: string } | null => {
+    const cleanRaw = (raw || '')
+      .replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleanRaw || cleanRaw.length < 5) return null;
+    const normAll = normalizeScheduleKey(cleanRaw);
+    if (!normAll) return null;
+    if (
+      /^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) ||
+      /^\d+\s*[-–]\s*/.test(cleanRaw) ||
+      /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) ||
+      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal)\b/i.test(normAll)
+    ) {
+      return null;
+    }
+    for (const phrase of SPECIFIC_INTERVAL_PHRASES) {
+      if (hasPhraseToken(normAll, phrase)) return null;
+    }
+    const sepMatch = cleanRaw.match(/^(.+?)\s+[-–]\s+(.+?)$/);
+    if (!sepMatch) return null;
+    let artistPart = sepMatch[1].trim();
+    let songPart = sepMatch[2].trim();
+    if (!artistPart || !songPart || /^\d+[a-z]?$/i.test(artistPart)) return null;
+    if (!isValidServerSong(artistPart, songPart)) return null;
+    if (artistPart === artistPart.toUpperCase()) {
+      artistPart = artistPart
+        .toLowerCase()
+        .replace(/(?:^|\s)\S/g, (ch) => ch.toUpperCase());
+    }
+    if (songPart === songPart.toUpperCase()) {
+      songPart = songPart
+        .toLowerCase()
+        .replace(/(?:^|\s)\S/g, (ch) => ch.toUpperCase());
+    }
+    let activeProgram = 'Brasil Líder FM';
+    if (!isSpWeekend(new Date(now))) {
+      const h = getSpHourNumber(new Date(now));
+      const blk = WEEKDAY_HOUR_BLOCKS.find((b) => h >= b.startHour && h < b.endHour) || WEEKDAY_HOUR_BLOCKS[0];
+      if (blk) activeProgram = blk.name;
+    }
+    return { artist: artistPart, song: songPart, program: activeProgram };
+  };
+  void loadScheduleEntries();
 
   const DAILY_SONGS_FILE = '/tmp/radio_daily_played_songs_server.json';
   const getSpDateKey = (d = new Date()): string =>
@@ -3785,21 +4178,39 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   };
 
   const OFFICIAL_PROGRAM_ORDER = [
+    'Jornal Café com Notícias',
+    'Disco',
+    '80s Pop',
+    'Pop Internacional',
+    'Manhã Com Cristo',
     'Diante do Altar',
     'Gospel Retrô',
     'Sertanejo Classe A',
     'Baú Sertanejo',
     'Retrô Hits',
-    'Jornal Repórter Brasil News',
-    'Cidade Love',
+    'Vibe Mix',
+    'Pop Play',
+    'Top Play',
     'Music Pop',
     'Nitro Music',
-    'Pop Play',
-    'Vibe Mix',
-    'Top Play',
-    '80s Pop',
+    'Jornal Repórter Brasil News',
+    'Cidade Love',
+    'Falando de Amor',
+    'Love Nejo',
+    'Love Music',
+    'Love Songs',
+    'R&B',
+    'Insônia',
+    'The Music Off Time',
     'Pop'
   ];
+
+  const getNextWeekdayHourBlock = (now: number): { name: string; startLabel: string } => {
+    const h = getSpHourNumber(new Date(now));
+    const curIdx = WEEKDAY_HOUR_BLOCKS.findIndex((b) => h >= b.startHour && h < b.endHour);
+    const nextBlock = WEEKDAY_HOUR_BLOCKS[(curIdx >= 0 ? curIdx + 1 : 0) % WEEKDAY_HOUR_BLOCKS.length];
+    return { name: nextBlock.name, startLabel: nextBlock.startLabel };
+  };
 
   const WEEKEND_PROGRAM_ORDER = [
     'Adoração Sertaneja',
@@ -3869,8 +4280,22 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       const idx = activeOrder.findIndex((p) => normText(p) === excludeKey);
       if (idx >= 0) {
         const nextProg = activeOrder[(idx + 1) % activeOrder.length];
-        return { nextDifferentProgram: nextProg, startsAtMs: 0, startTimeHHMM: '' };
+        const slotFallback = activeScheduleMode === 'weekday' ? getNextWeekdayHourBlock(now) : null;
+        return {
+          nextDifferentProgram: nextProg,
+          startsAtMs: 0,
+          startTimeHHMM: slotFallback ? slotFallback.startLabel : ''
+        };
       }
+    }
+
+    if (activeScheduleMode === 'weekday') {
+      const slotFallback = getNextWeekdayHourBlock(now);
+      return {
+        nextDifferentProgram: slotFallback.name,
+        startsAtMs: 0,
+        startTimeHHMM: slotFallback.startLabel
+      };
     }
 
     return { nextDifferentProgram: '', startsAtMs: 0, startTimeHHMM: '' };
@@ -4000,7 +4425,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
 
     const cleanProg = cleanProgramName(voxhdRaw);
-    const mpbMeta = resolveMpbTrackMeta(voxhdRaw);
+    const mpbMeta = resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now);
     const diffProj = getNextDifferentProgramInfo(now, cleanProg);
     const wasInInterval = cached.isInterval;
     const posNow = scheduleCursorIdx >= 0 && SCHEDULE_ENTRIES[scheduleCursorIdx] ? SCHEDULE_ENTRIES[scheduleCursorIdx].num : 0;
@@ -6088,27 +6513,179 @@ export function registerExternalServices(middlewares: any) {
             }
           };
 
+          const fetchMeuTimao = async () => {
+            try {
+              const r = await fetch('https://www.meutimao.com.br/rss/', {
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                  'Accept': 'application/rss+xml,application/xml,text/xml;q=0.9,*/*;q=0.8',
+                  'Accept-Language': 'pt-BR,pt;q=0.9',
+                  'Referer': 'https://www.meutimao.com.br/noticias-do-corinthians/'
+                },
+                signal: AbortSignal.timeout(7000)
+              });
+              if (r.ok) {
+                const xml = await r.text();
+                const out: { title: string; link: string }[] = [];
+                const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+                let m: RegExpExecArray | null;
+                while ((m = itemRe.exec(xml)) !== null && out.length < 10) {
+                  const blk = m[1];
+                  const tM = blk.match(/<title>([\s\S]*?)<\/title>/i);
+                  const lM = blk.match(/<link>([\s\S]*?)<\/link>/i);
+                  const title = tM ? decodeHtml(tM[1].replace(/<!\[CDATA\[|\]\]>/g, '')) : '';
+                  const link = lM ? lM[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : '';
+                  if (title && title.length > 15 && /^https:\/\/www\.meutimao\.com\.br\//i.test(link)) {
+                    out.push({ title, link });
+                  }
+                }
+                if (out.length > 0) return out;
+              }
+            } catch {}
+            return fetchGoogleRss('site:meutimao.com.br/noticias-do-corinthians', 8);
+          };
+
+          const fetchPalmeiras = async () => {
+            try {
+              const r = await fetch('https://palmeiras.com.br/wp-json/wp/v2/posts?per_page=10&orderby=date&order=desc', {
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                  'Accept': 'application/json',
+                  'Accept-Language': 'pt-BR,pt;q=0.9'
+                },
+                signal: AbortSignal.timeout(7000)
+              });
+              if (r.ok) {
+                const posts = await r.json();
+                if (Array.isArray(posts)) {
+                  const out: { title: string; link: string }[] = [];
+                  for (const p of posts) {
+                    const title = p?.title?.rendered ? decodeHtml(String(p.title.rendered)) : '';
+                    const link = p?.link ? String(p.link).trim() : '';
+                    if (title && title.length > 12 && /^https:\/\/(?:www\.)?palmeiras\.com\.br\//i.test(link)) {
+                      out.push({ title, link });
+                    }
+                    if (out.length >= 8) break;
+                  }
+                  if (out.length > 0) return out;
+                }
+              }
+            } catch {}
+            return fetchGoogleRss('site:palmeiras.com.br/noticias', 8);
+          };
+
           const [jornaldaparaiba, natgeo, spfc, santosDirect, meutimao, palmeiras, santosRss] = await Promise.all([
             fetchDirectHtml('https://jornaldaparaiba.com.br/ultimas', [/mais lidas|últimas notícias|jornal da paraíba|verão na rede|carnaval na rede/i]),
             fetchDirectHtml('https://www.nationalgeographicbrasil.com/', [/mais national geographic|assine|newsletter|leia mais/i]),
-            fetchDirectHtml('https://www.saopaulofc.net/noticias/', [/são paulo fc|seja sócio|loja oficial/i]),
-            fetchDirectHtml('https://www.santosfc.com.br/artigos/', [/santos fc|seja sócio|sócio rei|santos store/i]),
-            fetchGoogleRss('("Corinthians" OR "Meu Timão") futebol', 8),
-            fetchGoogleRss('("Palmeiras" OR "Verdão") futebol', 8),
-            fetchGoogleRss('("Santos FC" OR "Peixe") futebol', 8)
+            fetchDirectHtml('https://www.saopaulofc.net/noticias/', [/são paulo fc|seja sócio|loja oficial|notícias/i]),
+            fetchDirectHtml('https://www.diariodopeixe.com.br/ultimas-noticias/', [/diário do peixe|últimas notícias|seja sócio|cadastre-se/i]),
+            fetchMeuTimao(),
+            fetchPalmeiras(),
+            fetchGoogleRss('site:diariodopeixe.com.br', 8)
           ]);
 
           const payload = {
             jornaldaparaiba: jornaldaparaiba.length > 0 ? jornaldaparaiba : await fetchGoogleRss('site:jornaldaparaiba.com.br', 8),
             natgeo: natgeo.length > 0 ? natgeo : await fetchGoogleRss('site:nationalgeographicbrasil.com', 8),
             meutimao,
-            spfc: spfc.length > 0 ? spfc : await fetchGoogleRss('"São Paulo FC" futebol', 8),
+            spfc: spfc.length > 0 ? spfc : await fetchGoogleRss('site:saopaulofc.net/noticias', 8),
             palmeiras,
             santos: santosDirect.length > 0 ? santosDirect : santosRss
           };
 
           const bodyStr = JSON.stringify(payload);
           apiResponseCache.set(cacheKey, { body: bodyStr, ts: Date.now() });
+          res.statusCode = 200;
+          res.end(bodyStr);
+          return;
+        }
+
+        // Aniversário de Cidades Brasileiras no dia exato de São Paulo (cidades.a77.com.br)
+        if (req.url && (req.url === '/api/cidades-aniversario' || req.url.startsWith('/api/cidades-aniversario?'))) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+
+          const spDateKey = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).format(new Date());
+          const [spYearStr, spMonthStr, spDayStr] = spDateKey.split('-');
+          const dayNum = parseInt(spDayStr || '1', 10);
+          const monthIdx = Math.max(0, Math.min(11, parseInt(spMonthStr || '1', 10) - 1));
+          const PT_MONTH_SLUGS = [
+            'janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho',
+            'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+          ];
+          const PT_MONTH_DISPLAY = [
+            'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+            'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+          ];
+          const monthSlug = PT_MONTH_SLUGS[monthIdx];
+          const monthDisplay = PT_MONTH_DISPLAY[monthIdx];
+          const dateDisplay = `${String(dayNum).padStart(2, '0')} de ${monthDisplay} de ${spYearStr}`;
+          const cacheKey = `cidades_aniversario_${spDateKey}`;
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 1800000) {
+            res.end(cached.body);
+            return;
+          }
+
+          const targetUrl = `https://cidades.a77.com.br/cidades/cidades-brasileiras-que-fazem-aniversario-no-dia-${dayNum}-de-${monthSlug}.php`;
+          const decodeHtml = (s: string) =>
+            String(s || '')
+              .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+              .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&#0?39;|&apos;/g, "'")
+              .replace(/&nbsp;/g, ' ')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+
+          let cities: string[] = [];
+          try {
+            const r = await fetch(targetUrl, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8',
+                'Referer': 'https://cidades.a77.com.br/'
+              },
+              signal: AbortSignal.timeout(7000)
+            });
+            if (r.ok) {
+              const html = await r.text();
+              const h1Idx = html.search(/<h1[^>]*>/i);
+              const section = h1Idx >= 0 ? html.slice(h1Idx) : html;
+              const ulMatch = section.match(/<ul[^>]*>([\s\S]*?)<\/ul>/i);
+              if (ulMatch) {
+                const liRe = /<li[^>]*>([\s\S]*?)<\/li>/gi;
+                let lm: RegExpExecArray | null;
+                while ((lm = liRe.exec(ulMatch[1])) !== null) {
+                  const name = decodeHtml(lm[1]);
+                  if (name && name.length >= 3 && name.length <= 100) {
+                    cities.push(name);
+                  }
+                }
+              }
+            }
+          } catch {}
+
+          const payload = {
+            dateKey: spDateKey,
+            dateDisplay,
+            day: dayNum,
+            month: monthDisplay,
+            sourceUrl: targetUrl,
+            cities
+          };
+          const bodyStr = JSON.stringify(payload);
+          if (cities.length > 0) {
+            apiResponseCache.set(cacheKey, { body: bodyStr, ts: Date.now() });
+          }
           res.statusCode = 200;
           res.end(bodyStr);
           return;

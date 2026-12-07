@@ -52,7 +52,6 @@ import {
   AVIACAO_VIAGENS_ITEMS,
   GAZETA_DO_POVO_ITEMS
 } from './radio-data.ts';
-import { RADIO_PLAYLIST, RadioTrack } from './radio-playlist.ts';
 import {
   decodificarEntidades,
   entretenimentoFeeds,
@@ -137,7 +136,8 @@ export type TickerTopicFilter =
   | 'carros'
   | 'tv_agora'
   | 'saimo_tv'
-  | 'ofertas';
+  | 'ofertas'
+  | 'cidades_aniversario';
 
 declare global {
   interface Window {
@@ -325,12 +325,9 @@ export function initRadioRuntime() {
   let hasRecognizedSong = false;
   let hlsPlayer: any = null;
   let currentPlaylistIndex = 0;
-  try {
-    const savedIdx = parseInt(localStorage.getItem('radio_playlist_current_index') || '0', 10);
-    if (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < RADIO_PLAYLIST.length) {
-      currentPlaylistIndex = savedIdx;
-    }
-  } catch {}
+  let programStartedNoticeUntil = 0;
+  let programStartedNoticeName = '';
+  let programStartedNoticeTime = '';
 
   let isPlaying = false;
   let isReconnecting = false;
@@ -392,6 +389,12 @@ export function initRadioRuntime() {
     'emilio santiago nega': { artist: 'Emílio Santiago', song: 'Nega', program: 'MPB' },
     'emilio santiago viagem': { artist: 'Emílio Santiago', song: 'Viagem', program: 'MPB' },
     'gal costa acustico 16 aquarela do brasil': { artist: 'Gal Costa', song: 'Aquarela do Brasil', program: 'MPB' },
+    'earth wind & fire boogie wonderland': { artist: 'Earth, Wind & Fire', song: 'Boogie Wonderland', program: 'Disco' },
+    'earth wind fire boogie wonderland': { artist: 'Earth, Wind & Fire', song: 'Boogie Wonderland', program: 'Disco' },
+    'earth wind & fire september': { artist: 'Earth, Wind & Fire', song: 'September', program: 'Disco' },
+    'earth wind fire september': { artist: 'Earth, Wind & Fire', song: 'September', program: 'Disco' },
+    'kool & the gang celebration': { artist: 'Kool & The Gang', song: 'Celebration', program: 'Disco' },
+    'kool the gang celebration': { artist: 'Kool & The Gang', song: 'Celebration', program: 'Disco' },
     'a ha take on me': { artist: 'A-ha', song: 'Take On Me', program: '80s Pop' },
     'abba dancing queen': { artist: 'ABBA', song: 'Dancing Queen', program: '80s Pop' },
     'ace of base all that she wants': { artist: 'Ace of Base', song: 'All That She Wants', program: '80s Pop' },
@@ -403,6 +406,14 @@ export function initRadioRuntime() {
     'erasure love to hate you': { artist: 'Erasure', song: 'Love to Hate You', program: '80s Pop' },
     'ian carey keep on rising': { artist: 'Ian Carey', song: 'Keep On Rising', program: '80s Pop' },
     'ice mc think about the way': { artist: 'Ice MC', song: 'Think About the Way', program: '80s Pop' },
+    'la bouche be my lover': { artist: 'La Bouche', song: 'Be My Lover', program: '80s Pop' },
+    'la bouche tonight is the night': { artist: 'La Bouche', song: 'Tonight Is The Night', program: '80s Pop' },
+    'la synesia ca va aller': { artist: 'La Synesia', song: 'Ca Va Aller', program: 'Pop Internacional' },
+    'lana del rey blue jeans': { artist: 'Lana Del Rey', song: 'Blue Jeans', program: 'Pop Internacional' },
+    'leo da silva make me wanna': { artist: 'Leo Da Silva', song: 'Make Me Wanna', program: 'Pop Internacional' },
+    'maroon 5 girls like you': { artist: 'Maroon 5', song: 'Girls Like You', program: 'Pop Internacional' },
+    'marshmello friends': { artist: 'Marshmello', song: 'Friends', program: 'Pop Internacional' },
+    'martin christoph love you back': { artist: 'Martin Christoph', song: 'Love You Back', program: 'Pop Internacional' },
     'alanis morissete king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
     'alanis morissette king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
     'alanis morissete 21things want a lover': { artist: 'Alanis Morissette', song: '21 Things I Want in a Lover', program: 'Pop' },
@@ -427,8 +438,17 @@ export function initRadioRuntime() {
   }
 
   const OFFICIAL_RADIO_PROGRAMS = [
+    'jornal cafe com noticias',
+    'manha com cristo',
     'diante do altar',
     'gospel retro',
+    'gospel abc',
+    'gospel defg',
+    'disco',
+    'pop internacional',
+    'falando de amor',
+    'insonia',
+    'reb',
     'sertanejo classea',
     'sertanejo classe a',
     'bau sertanejo',
@@ -466,7 +486,93 @@ export function initRadioRuntime() {
     'macho vei',
     'sabadao vip',
     'the music off time',
-    'mpb'
+    'mpb',
+    '60 minutos',
+    'adoracao catolica',
+    'adoracao maxima',
+    'adoracao total',
+    'adora mix',
+    'adora top',
+    'alo toca ai',
+    'as 10 mais pedidas',
+    'as 15 mais',
+    'as 30 mais',
+    'bandas em acao',
+    'bandas e cia',
+    'catequese e familia',
+    'central do esporte',
+    'chega junto',
+    'classicos do rei',
+    'conexao catolica',
+    'conexao sertaneja',
+    'domingao total',
+    'forro da melhor',
+    'fuscao preto',
+    'galpao farrapo',
+    'gospel arena sertaneja',
+    'gospel estacao louvor',
+    'gospel hits',
+    'gospel mao amiga',
+    'gospel mix',
+    'gospel nejo',
+    'gospel paradao gospel',
+    'gospel para adorar',
+    'gospel semeando vidas',
+    'gospel show',
+    'gospel unidos pela fe',
+    'hits sertanejo',
+    'hora extra',
+    'hora livre fb',
+    'hora livre',
+    'jornal conexao noticia',
+    'jornal e noticia',
+    'jornal radio news',
+    'louvor mania',
+    'mandou bem',
+    'manha total',
+    'melhor da semana',
+    'morada campeira',
+    'na hora de amar',
+    'no break padrao',
+    'pagodaco',
+    'pagohits',
+    'patria gaucha',
+    'pegada sertaneja',
+    'programa ademar denazetti',
+    'ademar denazetti',
+    'roberto meirinho',
+    'sem parar',
+    'show bandas',
+    'show da manha',
+    'show da tarde v2',
+    'show da tarde',
+    'som catolico',
+    'super fa',
+    'super gospel',
+    'super mais',
+    'super tarde',
+    'tarde catolica',
+    'toca aquela',
+    'toca tudo',
+    'top 10 gospel',
+    'top 10',
+    'top brasil',
+    'uncao catolica',
+    'voce que manda',
+    'volume maximo',
+    'zona livre',
+    'zona mix',
+    'manha de fe',
+    'mundo country',
+    'sertanejo classic',
+    'jornal reporter news',
+    'na pegada',
+    'retro music flash',
+    'forro brasilis',
+    'hits mania',
+    'top mundo',
+    'estacao do pop rock',
+    'pop mix'
   ];
 
   function isRealVoxhdTitle(rawMeta: string): boolean {
@@ -501,12 +607,23 @@ export function initRadioRuntime() {
         return true;
       }
     }
+    if (resolveDirectClientSongMeta(rawMeta)) return true;
     return false;
   }
 
   const INTERVAL_SPECIFIC_PHRASES = [
-    'soulprodmusic', 'soul prod music', 'afp', 'afep', 'empresas comigo', 'vinheta da radio', 'brasil lider fm fm este', 'feliz natal', 'raimundo alcateia', 'santiago fire',
-    'natal e ano novo', 'cantores natal', 'vinheta',
+    'soulprodmusic', 'soul prod music', 'afp', 'afep', 'empresas comigo', 'vinheta da radio', 'brasil lider fm fm este', 'feliz natal', 'e natal', 'em clima de natal', 'o seu natal com muita musica', 'raimundo alcateia', 'santiago fire',
+    'natal e ano novo', 'cantores natal', 'cantores 01', 'cantores 02', 'cantores desejando', 'vinheta', 'efeitos papai noel', 'spot anuncie', 'spot valor', 'spot oque e direitos', 'spot gratuito', 'spot secom', 'liberdade de crena', 'saude e qualidade de vida',
+    'cezar menoti', 'guilherme e santiago feliz natal', 'bruno e marone', 'adriana calcanhoto feliz natal', 'adriana e a rapaziada feliz natal', 'alcione feliz natal', 'aleandre pirez feliz natal', 'cesar e paulinho feliz natal', 'chitanzinho e chororo feliz natal', 'chitaozinho e ororo feliz natal', 'chitaozinho e xororo feliz natal', 'daniel feliz natal', 'vini max', 'titas feliz natal',
+    'tomeatitude', '1tomeatitude', '2tomeatitude', '3tomeatitude', '4tomeatitude', '5tomeatitude', '6tomeatitude', '7tomeatitude', '8tomeatitude',
+    'direito do consumidor', 'minuto curioso', 'faixa 16', 'vacina meningococica', 'afogamento', 'saude dos olhos', 'alimente se bem', 'viva melhor',
+    'dica da dona de casa', 'convite inspiracao', '80 por hora', 'paodiario',
+    'beleza da mulher', 'beleza de mulher', 'agora e lei', 'adode um animal', 'ame seus pets', 'cessibilidade', 'acessibilidade',
+    'atencao basica', 'campanha aleitamento', 'campanha alimentacao', 'campanha alimente', 'campanha alimentos', 'campanha aproveite', 'campanha armazenagem', 'campanha bocio', 'campanha cesareana',
+    'campanha cinto', 'campanha agua', 'campanha adolescente', 'atividade fisica', 'atitudes seguras no transito', 'spot valor radio', 'depresso rp', 'v de bike',
+    'cp anemia', 'animais marinhos', 'influenza a', 'alimentacao saudavel', 'amamentacao', 'aleitamentomaterno', 'ouviu falar', 'participacaosocial', 'inclusaosocial', 'educacaoalimentar',
+    'mp3 028', 'acidentes mp3', 'animais01', 'animais02', 'animais03', 'armas01', 'armas02', 'atravessar', 'baloes', 'bicicleta', 'brincadeiras', 'brinquedos', 'brinquedoscordas',
+    'adulto agua', 'boa ideia amanezar', 'burllying', 'cachorro epilepsia',
     'mini sermao', 'santo do dia diario', 'santo do dia',
     'acredite se quiser', 'curiosidades sabado', 'fofoqueira seg a sabado', 'fofoqueira',
     'voce sabia', 'voce sabia sabado',
@@ -529,13 +646,13 @@ export function initRadioRuntime() {
     'giro noticias news', 'gospel news', 'indices economicos', 'noticias em foco',
     'por dentro da noticia', 'reporter destaque', 'reporter gospel', 'sertanejo news',
     'ultimas do esportes', 'fe no criador', 'oro por voce', 'tempo de refletir',
-    'hora certa', 'hora_certa'
+    'hora certa', 'hora_certa', 'voz masculina sinal', 'voz feminina sinal', 'anuncie com a gente', 'anuncie no radio', 'anucie aqui', 'anucie consulmidor', 'comercial'
   ];
 
   const INTERVAL_CATEGORY_WORDS = [
     'catolico', 'curiosidades', 'dicas', 'ecletico', 'fofocas',
     'gospel', 'horoscopo', 'humor', 'informativo', 'mensagems',
-    'mensagens', 'noticias', 'oracao', 'reflexao'
+    'mensagens', 'noticias', 'oracao', 'reflexao', 'natal'
   ];
 
   function hasIntervalToken(haystackClean: string, phrase: string): boolean {
@@ -553,6 +670,9 @@ export function initRadioRuntime() {
       return true;
     }
     const combined = `${c} ${m}`.trim();
+    if (/^(?:vin|vinheta|efeitos)\b/i.test(c) || /\b(?:hora certa|feliz natal|anuncie|anucie|campanha)\b/i.test(combined)) {
+      return true;
+    }
     for (const phrase of INTERVAL_SPECIFIC_PHRASES) {
       if (combined && hasIntervalToken(combined, phrase)) return true;
     }
@@ -570,6 +690,7 @@ export function initRadioRuntime() {
       .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase();
     if (/\bBLOCO\w*\b/i.test(combined) || combined.includes('BLOCO')) return false;
+    if (/\bHORA CERTA\b/i.test(combined) || /\bPAODIARIO\b/i.test(combined) || /\bPAO DIARIO\b/i.test(combined)) return false;
     const blacklist = [
       'MODELO',
       '7626',
@@ -593,6 +714,8 @@ export function initRadioRuntime() {
       'RADIO',
       'SOULPRODMUSIC',
       'BLOCO',
+      'HORA CERTA',
+      'FELIZ NATAL',
       'CUIDA TU SUENO',
       'MARAVILLOSA MUSICA',
       'PARA DORMIR',
@@ -613,6 +736,49 @@ export function initRadioRuntime() {
     }
     if (musica.trim().length < 2 || cantor.trim().length < 2) return false;
     return true;
+  }
+
+  function resolveDirectClientSongMeta(rawMeta: string): { artist: string; song: string; program: string } | null {
+    const cleanRaw = (rawMeta || '')
+      .replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleanRaw || cleanRaw.length < 5) return null;
+    const normAll = normBreakText(cleanRaw);
+    if (!normAll) return null;
+    if (
+      /^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) ||
+      /^\d+\s*[-–]\s*/.test(cleanRaw) ||
+      /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) ||
+      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal)\b/i.test(normAll)
+    ) {
+      return null;
+    }
+    for (const phrase of INTERVAL_SPECIFIC_PHRASES) {
+      if (hasIntervalToken(normAll, phrase)) return null;
+    }
+    const sepMatch = cleanRaw.match(/^(.+?)\s+[-–]\s+(.+?)$/);
+    if (!sepMatch) return null;
+    let artistPart = sepMatch[1].trim();
+    let songPart = sepMatch[2].trim();
+    if (!artistPart || !songPart || /^\d+[a-z]?$/i.test(artistPart)) return null;
+    if (!isMusicaRealValida(artistPart, songPart)) return null;
+    if (artistPart === artistPart.toUpperCase()) {
+      artistPart = artistPart.toLowerCase().replace(/(?:^|\s)\S/g, (ch) => ch.toUpperCase());
+    }
+    if (songPart === songPart.toUpperCase()) {
+      songPart = songPart.toLowerCase().replace(/(?:^|\s)\S/g, (ch) => ch.toUpperCase());
+    }
+    let activeProg = currentProgramName || 'Brasil Líder FM';
+    try {
+      const spDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date());
+      if (spDay !== 'Sat' && spDay !== 'Sun') {
+        const spHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date()), 10) % 24;
+        const blk = GRADE_PROGRAMACAO_HORARIOS.find((p) => spHour >= p.startHour && spHour < p.endHour) || GRADE_PROGRAMACAO_HORARIOS[0];
+        if (blk && blk.nome) activeProg = blk.nome;
+      }
+    } catch {}
+    return { artist: artistPart, song: songPart, program: activeProg };
   }
 
   function adicionarHistoricoTocouAs(hora: string, cantor: string, musica: string) {
@@ -865,14 +1031,18 @@ export function initRadioRuntime() {
       return;
     }
 
-    listEl.innerHTML = dailyPlayedSongsStore.songs.map((item) => {
-      const heartClass = item.liked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
-      const btnClass = item.liked ? 'daily-played-like-btn liked' : 'daily-played-like-btn';
-      const safeId = escapeDailyHtml(item.id);
-      const safeTrack = `${escapeDailyHtml(item.cantor)} — ${escapeDailyHtml(item.musica)}`;
-      const safeHora = escapeDailyHtml(item.hora);
-      const progDisplay = cleanProgramName(item.programa || '') || cleanProgramName(currentProgramName) || 'Brasil Líder FM';
-      const safeProg = escapeDailyHtml(progDisplay);
+    listEl.innerHTML = dailyPlayedSongsStore.songs
+      .map((item) => {
+        const cleanCantor = stripBlocoArtifacts(item.cantor || '');
+        const cleanMusica = stripBlocoArtifacts(item.musica || '');
+        if (!isMusicaRealValida(cleanCantor, cleanMusica)) return '';
+        const heartClass = item.liked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+        const btnClass = item.liked ? 'daily-played-like-btn liked' : 'daily-played-like-btn';
+        const safeId = escapeDailyHtml(item.id);
+        const safeTrack = `${escapeDailyHtml(cleanCantor)} — ${escapeDailyHtml(cleanMusica)}`;
+        const safeHora = escapeDailyHtml(item.hora);
+        const progDisplay = cleanProgramName(item.programa || '') || cleanProgramName(currentProgramName) || 'Brasil Líder FM';
+        const safeProg = escapeDailyHtml(progDisplay);
       return `
         <div class="daily-played-row" data-song-id="${safeId}">
           <span class="daily-played-time">${safeHora}</span>
@@ -959,9 +1129,9 @@ export function initRadioRuntime() {
 
   function registrarMusicaTocadaDoDia(hora: string, cantor: string, musica: string, programa: string = '') {
     checkDailySongsRollover();
-    if (!isMusicaRealValida(cantor, musica)) return;
-    const cleanCantor = cantor.trim();
-    const cleanMusica = musica.trim();
+    const cleanCantor = stripBlocoArtifacts(cantor || '');
+    const cleanMusica = stripBlocoArtifacts(musica || '');
+    if (!isMusicaRealValida(cleanCantor, cleanMusica)) return;
     const cleanProg = cleanProgramName(programa || currentProgramName || '');
     const top = dailyPlayedSongsStore.songs[0];
     if (
@@ -1211,11 +1381,7 @@ export function initRadioRuntime() {
       }
     }
 
-    const curTrack = RADIO_PLAYLIST[currentPlaylistIndex] || RADIO_PLAYLIST[0];
-    if (curTrack && curTrack.artist && curTrack.name && isMusicaRealValida(curTrack.artist, curTrack.name)) {
-      return { cantor: stripBlocoArtifacts(curTrack.artist), musica: stripBlocoArtifacts(curTrack.name) };
-    }
-    return { cantor: 'Bruno Mars', musica: 'Locked Out of Heaven' };
+    return { cantor: 'Brasil Líder FM', musica: 'Ao Vivo 24h' };
   }
 
   let currentPedidoTrackIndex = 0;
@@ -1337,8 +1503,20 @@ export function initRadioRuntime() {
   }
 
   const OFFICIAL_PROGRAM_DISPLAY_MAP: Record<string, string> = {
+    'jornal cafe com noticias': 'Jornal Café com Notícias',
+    'manha com cristo': 'Manhã Com Cristo',
+    'gospel manha com cristo': 'Manhã Com Cristo',
     'diante do altar': 'Diante do Altar',
     'gospel retro': 'Gospel Retrô',
+    'gospel abc': 'Gospel ABC',
+    'gospel defg': 'Gospel DEFG',
+    'disco': 'Disco',
+    'pop internacional lmn': 'Pop Internacional',
+    'pop internacional': 'Pop Internacional',
+    'falando de amor': 'Falando de Amor',
+    'insonia': 'Insônia',
+    'reb': 'R&B',
+    'r&b': 'R&B',
     'sertanejo classea': 'Sertanejo Classe A',
     'sertanejo classe a': 'Sertanejo Classe A',
     'bau sertanejo': 'Baú Sertanejo',
@@ -1381,7 +1559,6 @@ export function initRadioRuntime() {
     'mundo country': 'Mundo Country',
     'sertanejo classic': 'Sertanejo Classic',
     'jornal reporter news': 'Jornal Repórter News',
-    'jornal cafe com noticias': 'Jornal Café com Notícias',
     'na pegada': 'Na Pegada',
     'retro music flash': 'Retrô Music Flash',
     'forro brasilis': 'Forró Brasílis',
@@ -1390,11 +1567,91 @@ export function initRadioRuntime() {
     'estacao do pop rock': 'Estação do Pop Rock',
     'pop mix fim de semana': 'Pop Mix Fim de Semana',
     'pop mix fds': 'Pop Mix Fim de Semana',
-    'pop mix': 'Pop Mix'
+    'pop mix': 'Pop Mix',
+    '60 minutos': '60 Minutos',
+    'adoracao catolica': 'Adoração Católica',
+    'adoracao maxima': 'Adoração Máxima',
+    'adoracao total': 'Adoração Total',
+    'adora mix': 'Adora Mix',
+    'adora top': 'Adora Top',
+    'alo toca ai': 'Alô Toca Aí',
+    'as 10 mais pedidas': 'As 10 Mais Pedidas',
+    'as 15 mais': 'As 15 Mais',
+    'as 30 mais': 'As 30 Mais',
+    'bandas em acao': 'Bandas em Ação',
+    'bandas e cia': 'Bandas & Cia',
+    'catequese e familia': 'Catequese e Família',
+    'central do esporte': 'Central do Esporte',
+    'chega junto': 'Chega Junto',
+    'classicos do rei': 'Clássicos do Rei',
+    'conexao catolica': 'Conexão Católica',
+    'conexao sertaneja': 'Conexão Sertaneja',
+    'domingao total': 'Domingão Total',
+    'forro da melhor': 'Forró da Melhor',
+    'fuscao preto': 'Fuscão Preto',
+    'galpao farrapo': 'Galpão Farrapo',
+    'gospel arena sertaneja': 'Arena Sertaneja Gospel',
+    'gospel estacao louvor': 'Estação Louvor',
+    'gospel hits': 'Gospel Hits',
+    'gospel mao amiga': 'Mão Amiga',
+    'gospel mix': 'Gospel Mix',
+    'gospel nejo': 'Gospel Nejo',
+    'gospel paradao gospel': 'Paradão Gospel',
+    'paradao gospel': 'Paradão Gospel',
+    'gospel para adorar': 'Para Adorar',
+    'para adorar': 'Para Adorar',
+    'gospel review gospel': 'Review Gospel',
+    'gospel semeando vidas': 'Semeando Vidas',
+    'semeando vidas': 'Semeando Vidas',
+    'gospel show': 'Gospel Show',
+    'gospel unidos pela fe': 'Unidos Pela Fé',
+    'unidos pela fe': 'Unidos Pela Fé',
+    'hits sertanejo': 'Hits Sertanejo',
+    'hora extra': 'Hora Extra',
+    'hora livre fb': 'Hora Livre',
+    'hora livre': 'Hora Livre',
+    'jornal conexao noticia': 'Jornal Conexão Notícia',
+    'jornal e noticia': 'Jornal É Notícia',
+    'jornal radio news': 'Jornal Rádio News',
+    'louvor mania': 'Louvor Mania',
+    'mandou bem': 'Mandou Bem',
+    'manha total': 'Manhã Total',
+    'melhor da semana': 'Melhor da Semana',
+    'morada campeira': 'Morada Campeira',
+    'na hora de amar': 'Na Hora de Amar',
+    'no break padrao': 'No Break Padrão',
+    'pagodaco': 'Pagodaço',
+    'pagohits': 'Pagohits',
+    'patria gaucha': 'Pátria Gaúcha',
+    'pegada sertaneja': 'Pegada Sertaneja',
+    'programa ademar denazetti': 'Programa Ademar Denazetti',
+    'ademar denazetti': 'Ademar Denazetti',
+    'roberto meirinho': 'Roberto Meirinho',
+    'sem parar': 'Sem Parar',
+    'show bandas': 'Show Bandas',
+    'show da manha': 'Show da Manhã',
+    'show da tarde v2': 'Show da Tarde',
+    'show da tarde': 'Show da Tarde',
+    'som catolico': 'Som Católico',
+    'super fa': 'Super Fã',
+    'super gospel': 'Super Gospel',
+    'super mais': 'Super Mais',
+    'super tarde': 'Super Tarde',
+    'tarde catolica': 'Tarde Católica',
+    'toca aquela': 'Toca Aquela',
+    'toca tudo': 'Toca Tudo',
+    'top 10 gospel': 'Top 10 Gospel',
+    'top 10': 'Top 10',
+    'top brasil': 'Top Brasil',
+    'uncao catolica': 'Unção Católica',
+    'voce que manda': 'Você Que Manda',
+    'volume maximo': 'Volume Máximo',
+    'zona livre': 'Zona Livre',
+    'zona mix': 'Zona Mix'
   };
 
   function cleanProgramName(raw: string): string {
-    const namedTrack = resolveClientMpbTrackMeta(raw);
+    const namedTrack = resolveClientMpbTrackMeta(raw) || resolveDirectClientSongMeta(raw);
     if (namedTrack) return namedTrack.program;
     const cleaned = stripBlocoArtifacts(raw);
     if (!cleaned) return '';
@@ -2118,10 +2375,16 @@ export function initRadioRuntime() {
         return;
       }
 
-      // Fase 'programa': 15 programas oficiais -> "PROGRAMA: ..."; o restante -> "TOCANDO AGORA: ..."
+      // Fase 'programa': anuncia quando o programa acabou de começar ou exibe o programa no ar
       if (officialActive) {
-        const htmlMsg = `<span style="color:#00ff88; font-weight:900; margin-right:6px;">PROGRAMA:</span> <span style="color:#ffffff; font-weight:800;">${escapeDailyHtml(progNow)}</span>`;
-        triggerSingleScrollPass(htmlMsg, progNow.length + 12, () => {
+        const isFreshStart =
+          Date.now() < programStartedNoticeUntil &&
+          (!programStartedNoticeName || normBreakText(programStartedNoticeName) === normBreakText(progCleanNow));
+        const labelProgLed = isFreshStart ? 'COMEÇOU AGORA:' : 'PROGRAMA:';
+        const timeSuffixLed = isFreshStart && programStartedNoticeTime ? ` (${programStartedNoticeTime})` : '';
+        const fullProgLed = `${progNow}${timeSuffixLed}`;
+        const htmlMsg = `<span style="color:#00ff88; font-weight:900; margin-right:6px;">${labelProgLed}</span> <span style="color:#ffffff; font-weight:800;">${escapeDailyHtml(fullProgLed)}</span>`;
+        triggerSingleScrollPass(htmlMsg, fullProgLed.length + labelProgLed.length + 2, () => {
           runPhase(hasValidMusicNow ? 'tocando' : (spLedWeather.tempText ? 'clima_sp' : 'hora'));
         });
       } else {
@@ -2371,10 +2634,7 @@ export function initRadioRuntime() {
         navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
         navigator.mediaSession.setActionHandler('play', () => {
           userManuallyPaused = false;
-          const active = getActiveAudio();
-          if (active) {
-            active.play().then(() => setPlaying()).catch(() => {});
-          }
+          startStreamingVoxHD({ forceReload: false });
         });
         navigator.mediaSession.setActionHandler('pause', () => {
           userManuallyPaused = true;
@@ -2424,10 +2684,23 @@ export function initRadioRuntime() {
     const radio = $('radioAudio') as HTMLAudioElement;
     const radioNext = $('radioAudioNext') as HTMLAudioElement;
     const podcast = $('podcastAudio') as HTMLAudioElement;
+    const podVinheta = $('podcastVinhetaAudio') as HTMLAudioElement;
+    const vinheta10 = $('vinheta10Audio') as HTMLAudioElement;
+    const vinhetaTrans = $('vinhetaTransicaoAudio') as HTMLAudioElement;
     const preview = $('itunesPreview') as HTMLAudioElement;
     const intro = $('introAudio') as HTMLAudioElement;
     const top3Intro = $('top3IntroAudio') as HTMLAudioElement;
     const tickerSpecial = $('tickerSpecialAudio') as HTMLAudioElement;
+
+    // Nunca permite que o segundo deck (#radioAudioNext) ou vinhetas toquem junto com o streaming
+    if (radioNext) {
+      clearDeckFade(radioNext);
+      try {
+        if (!radioNext.paused) radioNext.pause();
+        radioNext.removeAttribute('src');
+        radioNext.load();
+      } catch {}
+    }
 
     if (current !== 'radio' && current !== 'radioCrossfade') {
       let pausedAny = false;
@@ -2436,22 +2709,25 @@ export function initRadioRuntime() {
         try { radio.pause(); } catch {}
         pausedAny = true;
       }
-      if (radioNext && !radioNext.paused) {
-        clearDeckFade(radioNext);
-        try { radioNext.pause(); } catch {}
-        pausedAny = true;
-      }
       if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
       if (pausedAny) setPaused();
     }
     if (current !== 'podcast' && podcast) {
       isRadioDuckedForPodcast = false;
       if (!podcast.paused) {
-        podcast.pause();
+        try { podcast.pause(); } catch {}
       }
       const podIcon = $('podPlayIcon');
       if (podIcon) podIcon.className = 'fa-solid fa-play';
     }
+    [podVinheta, vinheta10, vinhetaTrans, intro].forEach((el) => {
+      if (el) {
+        try {
+          if (!el.paused) el.pause();
+          el.currentTime = 0;
+        } catch {}
+      }
+    });
     if (current !== 'preview' && preview && !preview.paused) {
       preview.pause();
       currentPreviewId = null;
@@ -2468,9 +2744,6 @@ export function initRadioRuntime() {
       activeTickerTrackId = null;
       wasRadioPlayingBeforeTickerTrack = false;
       updateTickerActionButtonsUI(null);
-    }
-    if (current !== 'intro' && current !== 'vinheta' && !isSiteOpeningVinhetaPlaying && !isTransitioningMusic && intro && !intro.paused) {
-      intro.pause();
     }
   }
 
@@ -2492,23 +2765,17 @@ export function initRadioRuntime() {
 
   let activeAudioIndex = 0;
   function getActiveAudio(): HTMLAudioElement {
-    const id = activeAudioIndex === 0 ? 'radioAudio' : 'radioAudioNext';
-    return ($(id) as HTMLAudioElement) || ($('radioAudio') as HTMLAudioElement) || (document.getElementById('radioAudio') as HTMLAudioElement);
+    activeAudioIndex = 0;
+    return ($('radioAudio') as HTMLAudioElement) || (document.getElementById('radioAudio') as HTMLAudioElement);
   }
   function getInactiveAudio(): HTMLAudioElement {
-    const id = activeAudioIndex === 0 ? 'radioAudioNext' : 'radioAudio';
-    return ($(id) as HTMLAudioElement) || getActiveAudio();
+    return ($('radioAudioNext') as HTMLAudioElement) || getActiveAudio();
   }
-  function setActiveAudioDeck(deck: HTMLAudioElement | null) {
-    if (!deck) return;
-    if (deck.id === 'radioAudioNext') activeAudioIndex = 1;
-    else if (deck.id === 'radioAudio') activeAudioIndex = 0;
+  function setActiveAudioDeck(_deck: HTMLAudioElement | null) {
+    activeAudioIndex = 0;
   }
   function swapActiveAudioDeck(): HTMLAudioElement {
-    const nextEl = ($('radioAudioNext') as HTMLAudioElement) || (document.getElementById('radioAudioNext') as HTMLAudioElement);
-    if (nextEl) {
-      activeAudioIndex = activeAudioIndex === 0 ? 1 : 0;
-    }
+    activeAudioIndex = 0;
     return getActiveAudio();
   }
   let userVolumeLevel = 0.85;
@@ -2712,15 +2979,7 @@ export function initRadioRuntime() {
     }
   }
 
-  // Pré-carrega a vinheta oficial apenas após o carregamento completo da página para não travar links compartilhados
-  scheduleAfterPageLoad(hasPreviouslyEnteredSite() ? 900 : 2200, () => {
-    preloadTrackToBlob(VINHETA_OFICIAL_URL).then(() => {
-      const firstTrack = RADIO_PLAYLIST[currentPlaylistIndex] || RADIO_PLAYLIST[0];
-      if (firstTrack && firstTrack.url) {
-        preloadTrackToBlob(firstTrack.url);
-      }
-    });
-  });
+  // O player principal reproduz exclusivamente o streaming ao vivo (sem pré-carregar faixas MP3/vinhetas locais)
 
   // Desbloqueia todos os decks de áudio e mantém sessão WebAudio viva para tela bloqueada no celular
   let globalAudioCtx: any = null;
@@ -2927,17 +3186,7 @@ export function initRadioRuntime() {
     }
   }
 
-  // Contabiliza o tempo de reprodução contínua da rádio para pausar a rádio a cada 1 hora exata, tocar 1 podcast, e voltar à vinheta e às músicas
-  setInterval(() => {
-    if (isPlaying && !userManuallyPaused && !isHourlyPodcastActive) {
-      radioContinuousPlaySeconds++;
-      if (radioContinuousPlaySeconds >= 3600) {
-        isHourlyPodcastDue = false;
-        radioContinuousPlaySeconds = 0;
-        iniciarBoletimPodcastDeUmaHora();
-      }
-    }
-  }, 1000);
+  // Player principal em modo streaming ao vivo contínuo 24h (sem interrupção horária de podcast)
 
   // Medidor de Decibéis (dB) embaixo de STREAMING 24H reagindo em tempo real conforme as batidas da música
   let dbBeatPhase = 0;
@@ -2986,13 +3235,13 @@ export function initRadioRuntime() {
     dbValEl.textContent = `${dbNum.toFixed(1)} dB`;
   }, 85);
 
-  // Watchdog contínuo para garantir que nunca pare sozinho (inclusive se alguma faixa .opus travar no fim sem disparar ended)
+  // Watchdog contínuo exclusivo do streaming ao vivo da rádio (nunca troca para playlist nem podcast)
   let watchdogLastSrc = '';
   let watchdogLastTime = -1;
   let watchdogFrozenCount = 0;
 
   setInterval(() => {
-    if (!hasSessionStartedStream || userManuallyPaused || isHourlyPodcastActive) {
+    if (!hasSessionStartedStream || userManuallyPaused || activeTickerTrackId) {
       watchdogFrozenCount = 0;
       return;
     }
@@ -3005,75 +3254,47 @@ export function initRadioRuntime() {
     }
 
     const active = getActiveAudio();
-    const isLiveStreamNow = Boolean(!activeTickerTrackId && (!active || !active.src || active.src === window.location.href || isLiveRadioStreamSrc(active.src)));
-
-    if (isTransitioningMusic && transitionStartedTimestamp > 0 && Date.now() - transitionStartedTimestamp > 13000) {
-      isTransitioningMusic = false;
-      isNextTrackStarted = false;
-      isFadingOutTrack = false;
-      transitionStartedTimestamp = 0;
-      watchdogFrozenCount = 0;
-      if (isLiveStreamNow) {
-        startStreamingVoxHD({ forceReload: false });
-      } else {
-        playNextTrack();
-      }
-      return;
-    }
-
     if (isStartingVoxhdStream && Date.now() - voxhdStartStartedAt < 10000) {
       watchdogFrozenCount = 0;
       return;
     }
-    if (active && !isTransitioningMusic && !(active as any).__isFadingOut && !isFadingOutTrack) {
-      const isLiveStream = isLiveStreamNow;
+    if (active && !(active as any).__isFadingOut) {
+      const srcAtual = active.src || '';
+      if (!isLiveRadioStreamSrc(srcAtual)) {
+        watchdogFrozenCount = 0;
+        startStreamingVoxHD({ forceReload: true });
+        return;
+      }
       if (active.ended) {
         watchdogFrozenCount = 0;
-        if (isLiveStream) {
-          startStreamingVoxHD({ forceReload: true });
-        } else {
-          isNextTrackStarted = true;
-          tocarVinhetaTransicaoEMudarFaixa(false);
-        }
+        startStreamingVoxHD({ forceReload: true });
       } else if (active.paused) {
-        if (active.src && active.src !== '' && active.src !== window.location.href) {
-          active.play().then(() => {
-            watchdogFrozenCount = 0;
-            setPlaying();
-            configMediaSession();
-          }).catch(() => {
-            watchdogFrozenCount++;
-            if (watchdogFrozenCount >= 3) {
-              watchdogFrozenCount = 0;
-              if (isLiveStream) startStreamingVoxHD({ forceReload: true });
-              else playNextTrack();
-            }
-          });
-        } else {
+        active.play().then(() => {
           watchdogFrozenCount = 0;
-          startStreamingVoxHD({ forceReload: true });
-        }
-      } else if (!active.paused && active.src && active.src !== '' && active.src !== window.location.href) {
-        const curT = active.currentTime || 0;
-        if (active.src === watchdogLastSrc && Math.abs(curT - watchdogLastTime) < 0.04) {
+          setPlaying();
+          configMediaSession();
+        }).catch(() => {
           watchdogFrozenCount++;
-          const freezeThreshold = isLiveStream ? 14 : 7;
+          if (watchdogFrozenCount >= 3) {
+            watchdogFrozenCount = 0;
+            startStreamingVoxHD({ forceReload: true });
+          }
+        });
+      } else {
+        const curT = active.currentTime || 0;
+        if (srcAtual === watchdogLastSrc && Math.abs(curT - watchdogLastTime) < 0.04) {
+          watchdogFrozenCount++;
           if (watchdogFrozenCount === 3) {
             try { active.play().catch(() => {}); } catch {}
-          } else if (watchdogFrozenCount >= freezeThreshold) {
+          } else if (watchdogFrozenCount >= 14) {
             watchdogFrozenCount = 0;
-            if (isLiveStream) {
-              if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-                startStreamingVoxHD({ forceReload: true });
-              }
-            } else {
-              isNextTrackStarted = true;
-              playNextTrack();
+            if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+              startStreamingVoxHD({ forceReload: true });
             }
           }
         } else {
           watchdogFrozenCount = 0;
-          watchdogLastSrc = active.src;
+          watchdogLastSrc = srcAtual;
           watchdogLastTime = curT;
         }
       }
@@ -3117,7 +3338,6 @@ export function initRadioRuntime() {
     }
   }
 
-  // Atualização em tempo real do anel neon circular de progresso do botão Play (100% circular, fundo transparente)
   function updatePlayerProgressRing() {
     const circle = $('playerPlayProgressCircle') as SVGCircleElement | null;
     if (!circle) return;
@@ -3138,76 +3358,6 @@ export function initRadioRuntime() {
     }
   }, 120);
 
-  // Regra do Usuário:
-  // "116 faixas de áudio oficiais via Catbox, operando em modo aleatório inteligente eu pedi para tocar duas musica sendo que no final ponha um fade out faltando 5 segundos para terminar a primeira imediatamente começa outra musica sem cortar a musica apenas fazer efeito fade out quando faltar 5 segundos para terminar a segunda musica toca a vinheta da radio https://files.catbox.moe/xnip6k.mp3 faltando 2 segundo sem corta a vinheta ja entra outra musica assim ate chegar 116 musicas ai retorna tudo de novo."
-  function triggerImmediateEndOfSongTransition() {
-    if (userManuallyPaused || isTransitioningMusic || isHourlyPodcastActive) return;
-    if (isHourlyPodcastDue || radioContinuousPlaySeconds >= 3600) {
-      iniciarBoletimPodcastDeUmaHora();
-      return;
-    }
-    songsPlayedSinceLastVinheta++;
-    if (songsPlayedSinceLastVinheta >= 2) {
-      // Completou 2 músicas: ao faltar 5s da 2ª música (em fade-out), toca imediatamente a Vinheta da Rádio no deck inativo sem cortar a música!
-      songsPlayedSinceLastVinheta = 0;
-      tocarVinhetaTransicaoEMudarFaixa(false);
-    } else {
-      // Fim da 1ª música: ao faltar 5s (em fade-out), começa imediatamente a 2ª música no deck inativo sem cortar a 1ª música!
-      isNextTrackStarted = false;
-      playNextTrackSeamless();
-    }
-  }
-
-  function checkMusicRemainingForVinheta() {
-    const radioAudio = getActiveAudio();
-    if (!radioAudio || isLiveRadioStreamSrc(radioAudio.src)) {
-      return;
-    }
-    if (
-      radioAudio &&
-      !userManuallyPaused &&
-      !isTransitioningMusic &&
-      !isHourlyPodcastActive &&
-      !isNextTrackStarted &&
-      radioAudio.duration &&
-      isFinite(radioAudio.duration) &&
-      radioAudio.duration > 20 &&
-      radioAudio.currentTime > 8
-    ) {
-      const remaining = radioAudio.duration - radioAudio.currentTime;
-      // Faltando 5 segundos para terminar a música: aciona pré-carregamento imediato, inicia fade-out de 5s no deck atual e IMEDIATAMENTE dispara a próxima música ou a vinheta sem cortar!
-      if (remaining <= 5.0 && remaining > 0.25 && !isFadingOutTrack && !(radioAudio as any).__isFadingOut) {
-        isFadingOutTrack = true;
-        isNextTrackStarted = true;
-        preloadUpcomingTwoElements(true);
-        const outgoingDeck = radioAudio;
-        fadeOutDeck(
-          outgoingDeck,
-          Math.max(0.8, Math.min(4.9, remaining - 0.1)),
-          () => {
-            isFadingOutTrack = false;
-            try {
-              if (outgoingDeck !== getActiveAudio()) {
-                outgoingDeck.pause();
-                outgoingDeck.currentTime = 0;
-              }
-            } catch {}
-          },
-          true
-        );
-        // Inicia IMEDIATAMENTE no outro deck sem latência e sem corte!
-        triggerImmediateEndOfSongTransition();
-      } else if (remaining <= 0.25 && !isNextTrackStarted) {
-        isNextTrackStarted = true;
-        isFadingOutTrack = false;
-        clearDeckFade(radioAudio);
-        triggerImmediateEndOfSongTransition();
-      }
-    }
-  }
-
-  setInterval(checkMusicRemainingForVinheta, 180);
-
   function attachRadioListeners(radioAudio: HTMLAudioElement) {
     if (!radioAudio || (radioAudio as any).__listenersAttached) return;
     (radioAudio as any).__listenersAttached = true;
@@ -3227,7 +3377,6 @@ export function initRadioRuntime() {
     radioAudio.addEventListener('timeupdate', () => {
       if (radioAudio === getActiveAudio()) {
         updatePlayerProgressRing();
-        checkMusicRemainingForVinheta();
       }
     });
 
@@ -3241,7 +3390,6 @@ export function initRadioRuntime() {
       if (
         radioAudio === getActiveAudio() &&
         !(radioAudio as any).__isFadingOut &&
-        !isTransitioningMusic &&
         !isStartingVoxhdStream &&
         !radioAudio.ended &&
         hasSessionStartedStream
@@ -3252,7 +3400,7 @@ export function initRadioRuntime() {
         if (!otherPlaying) {
           setPlaying();
           setTimeout(() => {
-            if (!userManuallyPaused && !isStartingVoxhdStream && radioAudio === getActiveAudio() && radioAudio.paused && !radioAudio.ended && !(radioAudio as any).__isFadingOut && !isTransitioningMusic) {
+            if (!userManuallyPaused && !isStartingVoxhdStream && radioAudio === getActiveAudio() && radioAudio.paused && !radioAudio.ended && !(radioAudio as any).__isFadingOut) {
               radioAudio.play().then(() => {
                 setPlaying();
                 configMediaSession();
@@ -3266,27 +3414,18 @@ export function initRadioRuntime() {
     radioAudio.addEventListener('ended', () => {
       clearDeckFade(radioAudio);
       isFadingOutTrack = false;
-      if (isLiveRadioStreamSrc(radioAudio.src)) {
-        if (!userManuallyPaused) {
-          setTimeout(() => { if (!userManuallyPaused) startStreamingVoxHD(); }, 1200);
-        }
-        return;
-      }
-      if (
-        radioAudio === getActiveAudio() &&
-        !userManuallyPaused &&
-        !isTransitioningMusic &&
-        !isHourlyPodcastActive &&
-        !isNextTrackStarted
-      ) {
-        isNextTrackStarted = true;
-        triggerImmediateEndOfSongTransition();
+      if (!userManuallyPaused && hasSessionStartedStream && !activeTickerTrackId) {
+        setTimeout(() => {
+          if (!userManuallyPaused && hasSessionStartedStream) {
+            startStreamingVoxHD({ forceReload: true });
+          }
+        }, 1200);
       }
     });
 
     radioAudio.addEventListener('stalled', () => {
       if (userManuallyPaused || !hasSessionStartedStream || isStartingVoxhdStream) return;
-      if (radioAudio === getActiveAudio() && isLiveRadioStreamSrc(radioAudio.src || '')) {
+      if (radioAudio === getActiveAudio()) {
         const tSnap = radioAudio.currentTime || 0;
         setTimeout(() => {
           if (!userManuallyPaused && hasSessionStartedStream && !isStartingVoxhdStream && radioAudio === getActiveAudio()) {
@@ -3300,62 +3439,24 @@ export function initRadioRuntime() {
 
     radioAudio.addEventListener('error', () => {
       if ((radioAudio as any).__isFadingOut) return;
-      if (!activeTickerTrackId && (isLiveRadioStreamSrc(radioAudio.src) || !radioAudio.src)) {
-        if (!userManuallyPaused && hasSessionStartedStream && !isStartingVoxhdStream) {
-          setReconnecting();
-          if (streamRetryTimer) {
-            clearTimeout(streamRetryTimer);
-            streamRetryTimer = null;
-          }
-          streamRetryTimer = setTimeout(() => {
-            streamRetryTimer = null;
-            if (!userManuallyPaused && hasSessionStartedStream && !isStartingVoxhdStream) {
-              startStreamingVoxHD({ forceReload: true });
-            }
-          }, 1800);
+      if (!activeTickerTrackId && !userManuallyPaused && hasSessionStartedStream && !isStartingVoxhdStream) {
+        setReconnecting();
+        if (streamRetryTimer) {
+          clearTimeout(streamRetryTimer);
+          streamRetryTimer = null;
         }
-        return;
-      }
-      if (
-        activeTickerTrackId &&
-        !activeStreamCleanup &&
-        !userManuallyPaused &&
-        !isTransitioningMusic &&
-        radioAudio === getActiveAudio() &&
-        radioAudio.src &&
-        radioAudio.src !== '' &&
-        radioAudio.src !== window.location.href
-      ) {
-        clearDeckFade(radioAudio);
-        isFadingOutTrack = false;
-        if (!radioAudio.src.includes('/api/audio-proxy') && !radioAudio.src.endsWith('/vinheta.mp3')) {
-          const originalSrc = radioAudio.src;
-          radioAudio.src = `/api/audio-proxy?url=${encodeURIComponent(originalSrc)}`;
-          radioAudio.muted = isHomeVideoSoundActive;
-          radioAudio.volume = getUserVolume();
-          radioAudio.play().catch(() => {
-            setTimeout(() => {
-              if (!userManuallyPaused && !isTransitioningMusic) {
-                playNextTrack();
-              }
-            }, 1200);
-          });
-          return;
-        }
-        setTimeout(() => {
-          if (!userManuallyPaused && !isTransitioningMusic && !activeStreamCleanup) {
-            playNextTrack();
+        streamRetryTimer = setTimeout(() => {
+          streamRetryTimer = null;
+          if (!userManuallyPaused && hasSessionStartedStream && !isStartingVoxhdStream) {
+            startStreamingVoxHD({ forceReload: true });
           }
-        }, 1200);
+        }, 1800);
       }
     });
 
     window.addEventListener('online', () => {
       if (!userManuallyPaused && hasSessionStartedStream && !isStartingVoxhdStream) {
-        const ra = getActiveAudio();
-        if (!ra || ra.paused || isLiveRadioStreamSrc(ra.src || '')) {
-          startStreamingVoxHD({ forceReload: true });
-        }
+        startStreamingVoxHD({ forceReload: true });
       }
     });
 
@@ -3368,909 +3469,13 @@ export function initRadioRuntime() {
     });
   }
 
-  // Cálculo de sincronização de transmissão 24h contínua (Epoch ao vivo)
-  const RADIO_EPOCH_START = 1700000000;
-  function getSynchronizedLivePosition(): { index: number; offset: number } {
-    const avgDuration = 210;
-    const totalDuration = (RADIO_PLAYLIST.length || 1) * avgDuration;
-    const nowSec = Math.floor(Date.now() / 1000);
-    const elapsed = Math.abs(nowSec - RADIO_EPOCH_START) % totalDuration;
-    const idx = Math.floor(elapsed / avgDuration) % (RADIO_PLAYLIST.length || 1);
-    const offset = elapsed % avgDuration;
-    return { index: idx, offset };
-  }
-
-  const canBrowserPlayOpus = (() => {
-    try {
-      const a = document.createElement('audio');
-      return Boolean(a.canPlayType('audio/ogg; codecs="opus"') || a.canPlayType('audio/opus'));
-    } catch {
-      return false;
-    }
-  })();
-
-  function isTrackPlayable(track: RadioTrack | undefined): boolean {
-    if (!track || !track.url) return false;
-    if (!canBrowserPlayOpus && track.url.toLowerCase().endsWith('.opus')) return false;
-    return true;
-  }
-
-  // Regra do Usuário: "NO PLAYER DA RADIO NAO DEIXAR A MUSICA REPETIR" — Sorteio aleatório sem repetição até tocar todas as músicas
-  const playedTracksIndices = new Set<number>();
-  function getNextUnplayedTrackIndex(): number {
-    if (!RADIO_PLAYLIST || RADIO_PLAYLIST.length === 0) return 0;
-    const playableCandidates: number[] = [];
-    for (let i = 0; i < RADIO_PLAYLIST.length; i++) {
-      if (!playedTracksIndices.has(i) && isTrackPlayable(RADIO_PLAYLIST[i])) {
-        playableCandidates.push(i);
-      }
-    }
-    if (playableCandidates.length === 0) {
-      playedTracksIndices.clear();
-      for (let i = 0; i < RADIO_PLAYLIST.length; i++) {
-        if (i !== currentPlaylistIndex && isTrackPlayable(RADIO_PLAYLIST[i])) {
-          playableCandidates.push(i);
-        }
-      }
-    }
-    if (playableCandidates.length === 0) return 0;
-    const randomIndex = Math.floor(Math.random() * playableCandidates.length);
-    return playableCandidates[randomIndex];
-  }
-
-  function getNextUnplayedTrackIndexExcluding(excludeIdx: number): number {
-    if (!RADIO_PLAYLIST || RADIO_PLAYLIST.length === 0) return 0;
-    const tempSet = new Set(playedTracksIndices);
-    tempSet.add(excludeIdx);
-    const candidates: number[] = [];
-    for (let i = 0; i < RADIO_PLAYLIST.length; i++) {
-      if (!tempSet.has(i) && isTrackPlayable(RADIO_PLAYLIST[i])) {
-        candidates.push(i);
-      }
-    }
-    if (candidates.length === 0) {
-      for (let i = 0; i < RADIO_PLAYLIST.length; i++) {
-        if (i !== excludeIdx && isTrackPlayable(RADIO_PLAYLIST[i])) {
-          candidates.push(i);
-        }
-      }
-    }
-    if (candidates.length === 0) return (excludeIdx + 1) % RADIO_PLAYLIST.length;
-    const randomIndex = Math.floor(Math.random() * candidates.length);
-    return candidates[randomIndex];
-  }
-
-  // Regra do Usuário:
-  // "Implementar um sistema de pré-carregamento robusto para os próximos dois elementos de áudio (vinheta ou música) no player principal, garantindo que o audio.play() seja chamado exatamente no encerramento da música anterior para eliminar latência, mantendo a regra de fade out de 5 segundos e transição imediata."
-  interface UpcomingAudioItem {
-    type: 'song' | 'vinheta';
-    url: string;
-    artist?: string;
-    name?: string;
-    index?: number;
-  }
-
-  function getNextTwoUpcomingElements(): [UpcomingAudioItem, UpcomingAudioItem] {
-    if (isTransitioningMusic) {
-      // Vinheta está tocando agora -> +1 é a 1ª música do ciclo, +2 é a 2ª música do ciclo
-      const idx1 = currentPlaylistIndex >= 0 ? currentPlaylistIndex : getNextUnplayedTrackIndex();
-      const t1 = RADIO_PLAYLIST[idx1] || RADIO_PLAYLIST[0];
-      const idx2 = getNextUnplayedTrackIndexExcluding(idx1);
-      const t2 = RADIO_PLAYLIST[idx2] || RADIO_PLAYLIST[0];
-      return [
-        { type: 'song', url: t1.url, artist: t1.artist, name: t1.name, index: idx1 },
-        { type: 'song', url: t2.url, artist: t2.artist, name: t2.name, index: idx2 }
-      ];
-    }
-
-    if (songsPlayedSinceLastVinheta >= 1) {
-      // Está tocando a 2ª música -> +1 é a Vinheta Oficial! E +2 é a 1ª música do próximo par!
-      const nextSongIdx = getNextUnplayedTrackIndex();
-      const tNext = RADIO_PLAYLIST[nextSongIdx] || RADIO_PLAYLIST[0];
-      return [
-        { type: 'vinheta', url: VINHETA_OFICIAL_URL, artist: 'Brasil Líder FM', name: '24 Horas No Ar' },
-        { type: 'song', url: tNext.url, artist: tNext.artist, name: tNext.name, index: nextSongIdx }
-      ];
-    } else {
-      // Está tocando a 1ª música -> +1 é a 2ª música! E +2 é a Vinheta Oficial!
-      const nextSongIdx = getNextUnplayedTrackIndex();
-      const tNext = RADIO_PLAYLIST[nextSongIdx] || RADIO_PLAYLIST[0];
-      return [
-        { type: 'song', url: tNext.url, artist: tNext.artist, name: tNext.name, index: nextSongIdx },
-        { type: 'vinheta', url: VINHETA_OFICIAL_URL, artist: 'Brasil Líder FM', name: '24 Horas No Ar' }
-      ];
-    }
-  }
-
-  // Pré-carrega de forma contínua e robusta os próximos DOIS elementos de áudio (+1 no deck inativo com load auto e +2 na memória Blob)
-  function preloadUpcomingTwoElements(immediate: boolean = false) {
-    if (upcomingPreloadTimer) {
-      clearTimeout(upcomingPreloadTimer);
-      upcomingPreloadTimer = null;
-    }
-    const executePreload = () => {
-      const [item1, item2] = getNextTwoUpcomingElements();
-
-      // 1. Pré-carrega o Elemento +1 e já posiciona no Deck Inativo pronto para play() com 0ms de latência
-      preloadTrackToBlob(item1.url).then((resolvedUrl1) => {
-        const inactive = getInactiveAudio();
-        if (
-          inactive &&
-          inactive !== getActiveAudio() &&
-          inactive.paused &&
-          !(inactive as any).__isFadingOut &&
-          !isTransitioningMusic
-        ) {
-          attachRadioListeners(inactive);
-          if (inactive.src !== resolvedUrl1) {
-            inactive.src = resolvedUrl1;
-            inactive.preload = 'auto';
-            try { inactive.load(); } catch {}
-          }
-        }
-      }).catch(() => {});
-
-      // 2. Pré-carrega o Elemento +2 na memória cache em background via Blob
-      preloadTrackToBlob(item2.url).catch(() => {});
-    };
-
-    if (immediate) {
-      executePreload();
-    } else {
-      upcomingPreloadTimer = setTimeout(executePreload, 1200);
-    }
-  }
-
-  function preloadUpcomingTrack(immediate: boolean = false) {
-    preloadUpcomingTwoElements(immediate);
-  }
-
-  // Transição de áudio imediata e com zero latência utilizando o deck secundário pré-carregado
-  function playNextTrackSeamless() {
-    if (userManuallyPaused) return;
-    const nextIdx = getNextUnplayedTrackIndex();
-    currentPlaylistIndex = nextIdx;
-    playedTracksIndices.add(currentPlaylistIndex);
-    try {
-      localStorage.setItem('radio_playlist_current_index', String(currentPlaylistIndex));
-    } catch {}
-
-    const nextTrack = RADIO_PLAYLIST[currentPlaylistIndex];
-    if (!nextTrack) return;
-
-    cancelActiveStreamOp();
-    const opId = currentStreamOpId;
-
-    const prevDeck = getActiveAudio();
-    const nextDeck = getInactiveAudio();
-    const targetVol = getUserVolume();
-
-    isFadingOutTrack = false;
-    isNextTrackStarted = false;
-    isTransitioningMusic = false;
-    setLogotipoPiscando(false);
-    setPlayerVinhetaMode(false);
-    updatePlayerLed(nextTrack.artist, nextTrack.name);
-
-    const resolvedUrl = getResolvedPreloadedUrl(nextTrack.url);
-
-    // Se o deck anterior ainda estiver executando fade-out suave, permite que termine naturalmente sem cortar!
-    if (prevDeck && prevDeck !== nextDeck) {
-      if (!(prevDeck as any).__isFadingOut) {
-        clearDeckFade(prevDeck);
-        try {
-          prevDeck.pause();
-          prevDeck.currentTime = 0;
-        } catch {}
-      }
-    }
-
-    attachRadioListeners(nextDeck);
-    clearDeckFade(nextDeck);
-
-    if (nextDeck.src !== resolvedUrl) {
-      nextDeck.src = resolvedUrl;
-      nextDeck.preload = 'auto';
-    } else {
-      try {
-        if (nextDeck.readyState > 0) nextDeck.currentTime = 0;
-      } catch {}
-    }
-
-    try {
-      nextDeck.muted = isHomeVideoSoundActive;
-      nextDeck.volume = targetVol;
-    } catch {}
-
-    // Alterna o ponteiro do deck ativo para o novo deck
-    swapActiveAudioDeck();
-    setPlaying();
-    configMediaSession();
-
-    // Dispara play() síncrono e imediato eliminando qualquer silêncio ou latência de rede
-    try {
-      const p = nextDeck.play();
-      if (p !== undefined) {
-        p.then(() => {
-          if (currentStreamOpId === opId) {
-            setPlaying();
-            configMediaSession();
-            preloadUpcomingTwoElements(true);
-          }
-        }).catch(() => {
-          iniciarReproducaoRobusta(nextDeck, resolvedUrl, targetVol, undefined, false, 0);
-        });
-      } else {
-        preloadUpcomingTwoElements(true);
-      }
-    } catch {
-      iniciarReproducaoRobusta(nextDeck, resolvedUrl, targetVol, undefined, false, 0);
-    }
-  }
-
-  // Reprodução com Fade In e suporte a pré-carregamento para PC e Celular (inclusive com tela bloqueada)
-  function iniciarReproducaoRobusta(
-    audio: HTMLAudioElement,
-    rawUrl: string,
-    targetVolume: number,
-    onSuccess?: () => void,
-    withFadeIn: boolean = true,
-    fadeInDurationSec: number = 1.8
-  ) {
-    if (!audio || !rawUrl) return;
-
-    cancelActiveStreamOp();
-    const opId = currentStreamOpId;
-
-    clearDeckFade(audio);
-    isFadingOutTrack = false;
-
-    const launchWithResolvedUrl = (resolvedUrl: string) => {
-      if (currentStreamOpId !== opId || userManuallyPaused) return;
-      audio.muted = isHomeVideoSoundActive;
-      const initialVol = isHomeVideoSoundActive ? 0 : (withFadeIn ? Math.max(0.12, targetVolume * 0.25) : targetVolume);
-      try { audio.volume = initialVol; } catch {}
-
-      if (audio.src !== resolvedUrl && audio.src !== rawUrl) {
-        audio.src = resolvedUrl;
-      } else {
-        try {
-          if (audio.readyState > 0) audio.currentTime = 0;
-        } catch {}
-      }
-
-      let started = false;
-      let isPlayPending = false;
-      let attempts = 0;
-      const maxAttempts = 5;
-      const timers: any[] = [];
-
-      const cleanup = () => {
-        audio.removeEventListener('canplay', onCanPlay);
-        audio.removeEventListener('playing', onPlaying);
-        audio.removeEventListener('error', onError);
-        while (timers.length > 0) {
-          clearTimeout(timers.pop());
-        }
-        if (activeStreamCleanup === cleanup) {
-          activeStreamCleanup = null;
-        }
-      };
-
-      activeStreamCleanup = cleanup;
-
-      const markSuccess = () => {
-        if (started || currentStreamOpId !== opId) return;
-        started = true;
-        isPlayPending = false;
-        cleanup();
-        audio.muted = isHomeVideoSoundActive;
-        if (withFadeIn) {
-          fadeInDeck(audio, isHomeVideoSoundActive ? 0 : targetVolume, fadeInDurationSec);
-        } else {
-          try { audio.volume = isHomeVideoSoundActive ? 0 : targetVolume; } catch {}
-        }
-        setPlaying();
-        configMediaSession();
-        preloadUpcomingTrack(false);
-        if (onSuccess) onSuccess();
-      };
-
-      const tryPlay = () => {
-        if (started || userManuallyPaused || currentStreamOpId !== opId || isPlayPending) return;
-        attempts++;
-        isPlayPending = true;
-        audio.muted = isHomeVideoSoundActive;
-        try {
-          const p = audio.play();
-          if (p !== undefined) {
-            p.then(() => {
-              isPlayPending = false;
-              markSuccess();
-            }).catch(() => {
-              isPlayPending = false;
-              if (started || userManuallyPaused || currentStreamOpId !== opId) return;
-              if (attempts === 2 && !audio.src.includes('/api/audio-proxy') && !audio.src.endsWith('/vinheta.mp3')) {
-                audio.src = `/api/audio-proxy?url=${encodeURIComponent(rawUrl)}`;
-                audio.muted = isHomeVideoSoundActive;
-                audio.volume = isHomeVideoSoundActive ? 0 : targetVolume;
-                const t = setTimeout(tryPlay, 300);
-                timers.push(t);
-                return;
-              }
-              if (attempts < maxAttempts) {
-                const t = setTimeout(tryPlay, 250 * attempts);
-                timers.push(t);
-              } else {
-                cleanup();
-                playNextTrack();
-              }
-            });
-          } else {
-            isPlayPending = false;
-            markSuccess();
-          }
-        } catch {
-          isPlayPending = false;
-        }
-      };
-
-      const onCanPlay = () => {
-        if (!started && !userManuallyPaused && currentStreamOpId === opId && audio.paused && !isPlayPending) {
-          tryPlay();
-        }
-      };
-
-      const onPlaying = () => {
-        markSuccess();
-      };
-
-      const onError = () => {
-        if (!started && !userManuallyPaused && currentStreamOpId === opId) {
-          if (!audio.src.includes('/api/audio-proxy') && !audio.src.endsWith('/vinheta.mp3')) {
-            audio.src = `/api/audio-proxy?url=${encodeURIComponent(rawUrl)}`;
-            audio.muted = isHomeVideoSoundActive;
-            audio.volume = isHomeVideoSoundActive ? 0 : targetVolume;
-            tryPlay();
-            return;
-          }
-          cleanup();
-          const t = setTimeout(() => {
-            if (!userManuallyPaused && currentStreamOpId === opId) {
-              playNextTrack();
-            }
-          }, 1200);
-          timers.push(t);
-        }
-      };
-
-      audio.addEventListener('canplay', onCanPlay);
-      audio.addEventListener('playing', onPlaying);
-      audio.addEventListener('error', onError);
-
-      tryPlay();
-
-      timers.push(
-        setTimeout(() => {
-          if (!started && !userManuallyPaused && currentStreamOpId === opId && audio.paused && !isPlayPending) {
-            tryPlay();
-          }
-        }, 900)
-      );
-
-      // Watchdog de segurança: se a faixa demorar mais de 7s para iniciar (mesmo com play() pendente), avança imediatamente para a próxima música para não parar a rádio!
-      timers.push(
-        setTimeout(() => {
-          if (!started && !userManuallyPaused && currentStreamOpId === opId) {
-            isPlayPending = false;
-            cleanup();
-            playNextTrack();
-          }
-        }, 7000)
-      );
-    };
-
-    // Se for arquivo .opus (como Cyndi Lauper - All Through the Night), converte para Blob tipado audio/ogg antes de tocar para evitar travamento por Content-Length: 0 do Catbox
-    if (rawUrl.toLowerCase().endsWith('.opus') && !preloadedBlobUrls.has(rawUrl)) {
-      let settled = false;
-      const fallbackTimer = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          launchWithResolvedUrl(getResolvedPreloadedUrl(rawUrl));
-        }
-      }, 4500);
-      preloadTrackToBlob(rawUrl).then((blobOrRawUrl) => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(fallbackTimer);
-          launchWithResolvedUrl(blobOrRawUrl || rawUrl);
-        }
-      });
-    } else {
-      launchWithResolvedUrl(getResolvedPreloadedUrl(rawUrl));
-    }
-  }
-
-  function aplicarFadeInDeDoisSegundos(audioEl: HTMLAudioElement, targetVol?: number) {
-    fadeInDeck(audioEl, typeof targetVol === 'number' ? targetVol : getUserVolume(), 2.0);
-  }
-
-  function startNextTrackCrossfade() {
-    tocarVinhetaTransicaoEMudarFaixa(false);
-  }
-
-  // Regra do Usuário:
-  // "COMO EU PEDI PARA INTERROMPER O AUDIO DO PLAYER A CADA 1 HORA E POR A VINHTA DA RADIO E TOCAR UM PODCAST E DEPOIS A VINHTA DA RADIO E VOLTAR COM AS MUSICAS A CADA UM HORA POR UM PODCAST. NO MODO CELULAR TAMBEM FAZER A MESMA COISA SEM INTERROPÇOES"
+  // Reprodução exclusiva pelo streaming oficial ao vivo (sem playlist Catbox / sem podcast automático)
   function iniciarBoletimPodcastDeUmaHora() {
-    cancelActiveStreamOp();
-    isHourlyPodcastActive = true;
-    isHourlyPodcastDue = false;
-    isTransitioningMusic = true;
-    isNextTrackStarted = true;
-    isFadingOutTrack = false;
-    transitionStartedTimestamp = Date.now();
-
-    const outgoingDeck = getActiveAudio();
-    const podItems = (podcastDataList && podcastDataList.length > 0 ? podcastDataList : PODCASTS_ITEMS).slice(0, 4);
-    const chosenIdx = podTrackIndex % (podItems.length || 1);
-    const chosenPod = podItems[chosenIdx] || PODCASTS_ITEMS[0];
-    podTrackIndex = (chosenIdx + 1) % (podItems.length || 1);
-    try { updatePodUI(); } catch {}
-
-    if (chosenPod?.url) {
-      preloadTrackToBlob(chosenPod.url);
-    }
-
-    const finalizarPodcastERetomarRadio = () => {
-      radioContinuousPlaySeconds = 0;
-      isHourlyPodcastActive = false;
-      isTransitioningMusic = false;
-      isNextTrackStarted = false;
-      isFadingOutTrack = false;
-      transitionStartedTimestamp = 0;
-      const podIcon = $('podPlayIcon');
-      if (podIcon) podIcon.className = 'fa-solid fa-play';
-      // Toca a vinheta da rádio após o podcast e em seguida retorna para as músicas!
-      tocarVinhetaTransicaoEMudarFaixa(true);
-    };
-
-    if (!outgoingDeck || !chosenPod?.url) {
-      finalizarPodcastERetomarRadio();
-      return;
-    }
-
-    const opId = currentStreamOpId;
-    const userVol = getUserVolume();
-
-    // Etapa 2: Toca o Podcast após a Vinheta de abertura de 1 hora
-    const startPodcastEpisode = (targetDeck: HTMLAudioElement) => {
-      if (currentStreamOpId !== opId || userManuallyPaused) return;
-      setLogotipoPiscando(false);
-      setPlayerVinhetaMode(false);
-      const status = $('playerStatus');
-      if (status) {
-        status.innerHTML = 'PAUSADO • PODCAST NO AR';
-        status.style.color = 'var(--yellow)';
-      }
-      const podIcon = $('podPlayIcon');
-      if (podIcon) podIcon.className = 'fa-solid fa-pause';
-      updatePlayerLed('PODCAST BRASIL LÍDER FM', chosenPod.titulo || 'Notícias em Áudio');
-
-      let done = false;
-      const finish = () => {
-        if (done || currentStreamOpId !== opId) return;
-        done = true;
-        cleanupPod();
-        finalizarPodcastERetomarRadio();
-      };
-      const watchdog = setTimeout(finish, 240000);
-      const onTimeUpdate = () => {
-        const podProg = $('podProgress');
-        if (podProg && targetDeck.duration && isFinite(targetDeck.duration)) {
-          podProg.style.width = `${(targetDeck.currentTime / targetDeck.duration) * 100}%`;
-        }
-      };
-      const cleanupPod = () => {
-        clearTimeout(watchdog);
-        targetDeck.removeEventListener('ended', finish);
-        targetDeck.removeEventListener('error', finish);
-        targetDeck.removeEventListener('timeupdate', onTimeUpdate);
-        if (activeStreamCleanup === cleanupPod) activeStreamCleanup = null;
-      };
-      activeStreamCleanup = cleanupPod;
-
-      targetDeck.addEventListener('ended', finish, { once: true });
-      targetDeck.addEventListener('error', finish, { once: true });
-      targetDeck.addEventListener('timeupdate', onTimeUpdate);
-
-      clearDeckFade(targetDeck);
-      targetDeck.src = getResolvedPreloadedUrl(chosenPod.url);
-      try { targetDeck.volume = Math.max(0.12, userVol * 0.25); } catch {}
-      targetDeck.play().then(() => {
-        fadeInDeck(targetDeck, userVol, 1.2);
-        configMediaSession();
-      }).catch(() => finish());
-    };
-
-    // Etapa 1: Interrompe a música do player com Fade Out, entra a Vinheta da Rádio e faltando 1s da Vinheta entra o Podcast!
-    const playOpeningVinhetaForPodcast = (vDeck: HTMLAudioElement) => {
-      if (currentStreamOpId !== opId || userManuallyPaused) return;
-      setLogotipoPiscando(true);
-      setPlayerVinhetaMode(true);
-      updatePlayerLed('Brasil Líder FM', '24 Horas No Ar');
-
-      let podTriggered = false;
-      let vWatchdog: any = null;
-      let vPoll: any = null;
-
-      const cleanVinheta = () => {
-        if (vWatchdog) { clearTimeout(vWatchdog); vWatchdog = null; }
-        if (vPoll) { clearInterval(vPoll); vPoll = null; }
-        vDeck.removeEventListener('timeupdate', onVTime);
-        vDeck.removeEventListener('ended', triggerPod);
-        vDeck.removeEventListener('error', triggerPod);
-        if (activeStreamCleanup === cleanVinheta) activeStreamCleanup = null;
-      };
-
-      const triggerPod = () => {
-        if (podTriggered || currentStreamOpId !== opId) return;
-        podTriggered = true;
-        cleanVinheta();
-        startPodcastEpisode(vDeck);
-      };
-
-      const onVTime = () => {
-        if (podTriggered || currentStreamOpId !== opId) return;
-        const d = vDeck.duration;
-        const c = vDeck.currentTime;
-        if (d && isFinite(d) && d >= 3.4 && c >= 2.85 && d - c <= 1.0) {
-          fadeOutDeck(vDeck, Math.max(0.3, d - c), triggerPod, false);
-        }
-      };
-
-      activeStreamCleanup = cleanVinheta;
-      vWatchdog = setTimeout(triggerPod, 10000);
-      vPoll = setInterval(onVTime, 80);
-      vDeck.addEventListener('timeupdate', onVTime);
-      vDeck.addEventListener('ended', triggerPod, { once: true });
-      vDeck.addEventListener('error', triggerPod, { once: true });
-
-      clearDeckFade(vDeck);
-      vDeck.src = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-      try { vDeck.volume = userVol; } catch {}
-      vDeck.play().then(() => {
-        configMediaSession();
-      }).catch(() => triggerPod());
-    };
-
-    fadeOutDeck(
-      outgoingDeck,
-      2.2,
-      () => {
-        playOpeningVinhetaForPodcast(outgoingDeck);
-      },
-      false
-    );
-  }
-
-  // Regra do Usuário:
-  // "no modo celular a vinheta ainda está cortando na abertura tem que tocar tudo faltando 1 segundo ja entra a música e quando tiver terminando não é pra cortar a música apenas fazer fade out faltando 6 segundos."
-  function tocarVinhetaTransicaoEMudarFaixa(isOpeningFirstPlay: boolean = false) {
-    if (userManuallyPaused) return;
-    if (isTransitioningMusic && !isOpeningFirstPlay) return;
-
-    if (!isOpeningFirstPlay && (isHourlyPodcastDue || radioContinuousPlaySeconds >= 3600)) {
-      iniciarBoletimPodcastDeUmaHora();
-      return;
-    }
-
-    hasSessionStartedStream = true;
-    cancelActiveStreamOp();
-    const opId = currentStreamOpId;
-
-    isTransitioningMusic = true;
-    isNextTrackStarted = true;
-    isFadingOutTrack = false;
-    transitionStartedTimestamp = Date.now();
-
-    const activeDeck = getActiveAudio();
-    if (!activeDeck) {
-      isTransitioningMusic = false;
-      isNextTrackStarted = false;
-      transitionStartedTimestamp = 0;
-      return;
-    }
-    attachRadioListeners(activeDeck);
-    stopAllOtherMedia('radio');
-
-    // Escolhe a próxima música que ficará pré-carregada para entrar faltando 1s para terminar a vinheta
-    let targetIdx = currentPlaylistIndex || 0;
-    if (isOpeningFirstPlay) {
-      if (!isTrackPlayable(RADIO_PLAYLIST[targetIdx])) {
-        targetIdx = getNextUnplayedTrackIndex();
-      }
-    } else {
-      targetIdx = getNextUnplayedTrackIndex();
-    }
-    currentPlaylistIndex = targetIdx;
-    playedTracksIndices.add(currentPlaylistIndex);
-    try {
-      localStorage.setItem('radio_playlist_current_index', String(currentPlaylistIndex));
-    } catch {}
-
-    const nextTrack = RADIO_PLAYLIST[currentPlaylistIndex] || RADIO_PLAYLIST[0];
-
-    // Se o deck inativo (#radioAudioNext) já possui a Vinheta Oficial pré-carregada, inicia imediatamente nele sem latência
-    const resolvedVinhetaUrl = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-    const secondaryDeck = getInactiveAudio();
-    const canPlayVinhetaOnSecondary = !isOpeningFirstPlay && secondaryDeck && secondaryDeck !== activeDeck &&
-      (secondaryDeck.src === resolvedVinhetaUrl || secondaryDeck.src.endsWith('/vinheta.mp3') || preloadedBlobUrls.has(VINHETA_OFICIAL_URL));
-
-    let chosenVinhetaDeck = activeDeck;
-    let chosenMusicDeck = secondaryDeck;
-
-    if (canPlayVinhetaOnSecondary) {
-      chosenVinhetaDeck = secondaryDeck;
-      chosenMusicDeck = activeDeck;
-      if (!(activeDeck as any).__isFadingOut) {
-        clearDeckFade(activeDeck);
-        try {
-          activeDeck.pause();
-          activeDeck.currentTime = 0;
-        } catch {}
-      }
-      swapActiveAudioDeck();
-    }
-
-    // Pré-carrega a próxima música no deck que receberá a música enquanto a vinheta toca
-    if (nextTrack && nextTrack.url && chosenMusicDeck && chosenMusicDeck !== chosenVinhetaDeck) {
-      attachRadioListeners(chosenMusicDeck);
-      const alreadyBlob = preloadedBlobUrls.get(nextTrack.url);
-      const targetMusicSrc = alreadyBlob || nextTrack.url;
-      if (chosenMusicDeck.src !== targetMusicSrc) {
-        chosenMusicDeck.src = targetMusicSrc;
-        chosenMusicDeck.preload = 'auto';
-        try { chosenMusicDeck.load(); } catch {}
-      }
-    }
-
-    const startVinhetaOnDeck = (vinhetaDeck: HTMLAudioElement) => {
-      if (currentStreamOpId !== opId || userManuallyPaused) return;
-      setLogotipoPiscando(true);
-      setPlayerVinhetaMode(true);
-      updatePlayerLed('Brasil Líder FM', '24 Horas No Ar');
-
-      let proximaDisparada = false;
-      let crossfadeIniciado = false;
-      let watchdogTimer: any = null;
-      let vinhetaPollTimer: any = null;
-
-      const cleanupVinheta = () => {
-        if (watchdogTimer) {
-          clearTimeout(watchdogTimer);
-          watchdogTimer = null;
-        }
-        if (vinhetaPollTimer) {
-          clearInterval(vinhetaPollTimer);
-          vinhetaPollTimer = null;
-        }
-        vinhetaDeck.removeEventListener('timeupdate', checkVinhetaRemaining);
-        vinhetaDeck.removeEventListener('ended', onVinhetaEnded);
-        vinhetaDeck.removeEventListener('error', onVinhetaEnded);
-        if (activeStreamCleanup === cleanupVinheta) {
-          activeStreamCleanup = null;
-        }
-      };
-
-      const startMusicDirectlyOnActiveDeck = () => {
-        if (proximaDisparada || currentStreamOpId !== opId) return;
-        proximaDisparada = true;
-        cleanupVinheta();
-
-        if (userManuallyPaused || !nextTrack) {
-          isTransitioningMusic = false;
-          isNextTrackStarted = false;
-          transitionStartedTimestamp = 0;
-          setLogotipoPiscando(false);
-          setPlayerVinhetaMode(false);
-          return;
-        }
-
-        const targetVol = getUserVolume();
-        isTransitioningMusic = false;
-        isNextTrackStarted = false;
-        transitionStartedTimestamp = 0;
-        setLogotipoPiscando(false);
-        setPlayerVinhetaMode(false);
-        updatePlayerLed(nextTrack.artist, nextTrack.name);
-
-        const targetDeck = (chosenMusicDeck && chosenMusicDeck !== vinhetaDeck) ? chosenMusicDeck : vinhetaDeck;
-        if (targetDeck !== getActiveAudio()) {
-          swapActiveAudioDeck();
-        }
-        attachRadioListeners(targetDeck);
-        iniciarReproducaoRobusta(targetDeck, nextTrack.url, targetVol, undefined, true, 1.6);
-      };
-
-      // Regra do Usuário: "faltando 2 segundos de vinheta para terminar sem cortar a vinheta imediatamente tocar a primeira musica"
-      const iniciarEntradaDaMusicaFaltando2Segundos = () => {
-        if (crossfadeIniciado || proximaDisparada || currentStreamOpId !== opId) return;
-        crossfadeIniciado = true;
-
-        if (userManuallyPaused || !nextTrack) {
-          startMusicDirectlyOnActiveDeck();
-          return;
-        }
-
-        const targetVol = getUserVolume();
-        const isVinhetaStillPlaying = !vinhetaDeck.paused && !vinhetaDeck.ended;
-
-        // Se a tela estiver visível e temos o segundo deck, inicia a música faltando 2 segundos da vinheta enquanto a vinheta termina seus últimos 2 segundos suavemente sem cortar!
-        const musicDeckCandidate = (chosenMusicDeck && chosenMusicDeck !== vinhetaDeck) ? chosenMusicDeck : getInactiveAudio();
-
-        if (isVinhetaStillPlaying && musicDeckCandidate && musicDeckCandidate !== vinhetaDeck && !document.hidden) {
-          const resolvedMusicUrl = getResolvedPreloadedUrl(nextTrack.url);
-          clearDeckFade(musicDeckCandidate);
-          if (musicDeckCandidate.src !== resolvedMusicUrl) {
-            musicDeckCandidate.src = resolvedMusicUrl;
-          } else {
-            try { if (musicDeckCandidate.readyState > 0) musicDeckCandidate.currentTime = 0; } catch {}
-          }
-          try { musicDeckCandidate.volume = Math.max(0.08, targetVol * 0.15); } catch {}
-
-          const playPromise = musicDeckCandidate.play();
-          if (playPromise !== undefined) {
-            playPromise.then(() => {
-              // Evita condição de corrida caso a vinheta já tenha disparado onVinhetaEnded durante o carregamento
-              if (proximaDisparada || currentStreamOpId !== opId) {
-                clearDeckFade(musicDeckCandidate);
-                try { musicDeckCandidate.pause(); } catch {}
-                return;
-              }
-              // O segundo deck começou a tocar a música com sucesso faltando 2s!
-              proximaDisparada = true;
-              cleanupVinheta();
-              swapActiveAudioDeck();
-              attachRadioListeners(musicDeckCandidate);
-
-              isTransitioningMusic = false;
-              isNextTrackStarted = false;
-              transitionStartedTimestamp = 0;
-              setLogotipoPiscando(false);
-              setPlayerVinhetaMode(false);
-              updatePlayerLed(nextTrack.artist, nextTrack.name);
-
-              // Deixa a vinheta tocar seus últimos 2 segundos até o fim com fade-out suave sem cortar!
-              const vRemaining = Math.max(0.8, Math.min(1.95, (vinhetaDeck.duration || 3.9) - (vinhetaDeck.currentTime || 1.9)));
-              fadeOutDeck(vinhetaDeck, vRemaining, () => {
-                if (vinhetaDeck !== getActiveAudio()) {
-                  const resolvedVinheta = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-                  if (vinhetaDeck.src !== resolvedVinheta) {
-                    vinhetaDeck.src = resolvedVinheta;
-                    vinhetaDeck.preload = 'auto';
-                  } else {
-                    try { if (vinhetaDeck.readyState > 0) vinhetaDeck.currentTime = 0; } catch {}
-                  }
-                }
-              }, true);
-
-              fadeInDeck(musicDeckCandidate, targetVol, 1.6);
-              setPlaying();
-              configMediaSession();
-              preloadUpcomingTrack(false);
-            }).catch(() => {
-              // Se o navegador exigir deck único, NÃO corta os últimos segundos da vinheta! Faz fade-out suave e ao terminar entra a música!
-              const vRemaining = Math.max(0.8, Math.min(1.95, (vinhetaDeck.duration || 3.9) - (vinhetaDeck.currentTime || 1.9)));
-              fadeOutDeck(vinhetaDeck, vRemaining, undefined, false);
-            });
-          } else {
-            const vRemaining = Math.max(0.8, Math.min(1.95, (vinhetaDeck.duration || 3.9) - (vinhetaDeck.currentTime || 1.9)));
-            fadeOutDeck(vinhetaDeck, vRemaining, undefined, false);
-          }
-        } else {
-          // Faz fade-out suave nos últimos 2s da vinheta até terminar 100% no mesmo deck sem cortar e entra a música imediatamente no ended!
-          const vRemaining = Math.max(0.8, Math.min(1.95, (vinhetaDeck.duration || 3.9) - (vinhetaDeck.currentTime || 1.9)));
-          fadeOutDeck(vinhetaDeck, vRemaining, undefined, false);
-        }
-      };
-
-      // Regra do Usuário: "faltando 2 segundos de vinheta para terminar sem cortar a vinheta imediatamente tocar a primeira musica"
-      const checkVinhetaRemaining = () => {
-        if (crossfadeIniciado || proximaDisparada || currentStreamOpId !== opId || userManuallyPaused) return;
-        const dur = vinhetaDeck.duration;
-        const cur = vinhetaDeck.currentTime;
-        if (dur && isFinite(dur) && dur >= 3.0 && cur >= 1.4) {
-          const remainingVinheta = dur - cur;
-          if (remainingVinheta <= 2.0) {
-            iniciarEntradaDaMusicaFaltando2Segundos();
-          }
-        }
-      };
-
-      const onVinhetaEnded = () => {
-        startMusicDirectlyOnActiveDeck();
-      };
-
-      activeStreamCleanup = cleanupVinheta;
-      watchdogTimer = setTimeout(startMusicDirectlyOnActiveDeck, 9500);
-      vinhetaPollTimer = setInterval(checkVinhetaRemaining, 60);
-
-      vinhetaDeck.addEventListener('timeupdate', checkVinhetaRemaining);
-      vinhetaDeck.addEventListener('ended', onVinhetaEnded, { once: true });
-      vinhetaDeck.addEventListener('error', onVinhetaEnded, { once: true });
-
-      const resolvedVinhetaUrl = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-      clearDeckFade(vinhetaDeck);
-      if (vinhetaDeck.src !== resolvedVinhetaUrl && !vinhetaDeck.src.endsWith('/vinheta.mp3')) {
-        vinhetaDeck.src = resolvedVinhetaUrl;
-      } else {
-        try {
-          if (vinhetaDeck.readyState > 0) vinhetaDeck.currentTime = 0;
-        } catch {}
-      }
-
-      const userVol = getUserVolume();
-      try { vinhetaDeck.volume = userVol; } catch {}
-      vinhetaDeck.play().then(() => {
-        if (currentStreamOpId === opId) {
-          setPlaying();
-          configMediaSession();
-        }
-      }).catch(() => {
-        startMusicDirectlyOnActiveDeck();
-      });
-    };
-
-    // Inicia a vinheta imediatamente no deck selecionado (com 0ms de latência usando o deck já pré-carregado)
-    startVinhetaOnDeck(chosenVinhetaDeck);
-  }
-
-  function playTrackByIndex(index: number, autoPlay: boolean = true, seekOffset: number = 0) {
-    if (!RADIO_PLAYLIST || RADIO_PLAYLIST.length === 0) return;
-    if (index < 0) index = RADIO_PLAYLIST.length - 1;
-    if (index >= RADIO_PLAYLIST.length) index = 0;
-
-    if (!isTrackPlayable(RADIO_PLAYLIST[index])) {
-      index = getNextUnplayedTrackIndex();
-    }
-
-    currentPlaylistIndex = index;
-    playedTracksIndices.add(currentPlaylistIndex);
-    try {
-      localStorage.setItem('radio_playlist_current_index', String(currentPlaylistIndex));
-    } catch {}
-
-    const track: RadioTrack = RADIO_PLAYLIST[currentPlaylistIndex];
-    if (!track) return;
-
-    clearRadioFade();
-    isFadingOutTrack = false;
-    isNextTrackStarted = false;
-    isTransitioningMusic = false;
-    setLogotipoPiscando(false);
-    setPlayerVinhetaMode(false);
-
-    const currAudio = getActiveAudio();
-    if (!currAudio) return;
-    attachRadioListeners(currAudio);
-
-    stopAllOtherMedia('radio');
-    updatePlayerLed(track.artist, track.name);
-
-    if (autoPlay) {
-      userManuallyPaused = false;
-      hasSessionStartedStream = true;
-      const targetVol = getUserVolume();
-      iniciarReproducaoRobusta(currAudio, track.url, targetVol, () => {
-        if (seekOffset > 0) {
-          try { currAudio.currentTime = seekOffset; } catch {}
-        }
-      }, true, 1.8);
-    }
+    // Desativado: o player toca exclusivamente o streaming ao vivo
   }
 
   function playNextTrack() {
-    playTrackByIndex(getNextUnplayedTrackIndex(), true);
+    startStreamingVoxHD({ forceReload: false });
   }
 
   const VOXHD_STREAM_URL = 'https://stm3.painelaudiocast.com.br:7626/stream//';
@@ -4485,7 +3690,18 @@ export function initRadioRuntime() {
     );
 
     if (cleanedProg && isOfficialRadioProgram(cleanedProg)) {
+      const progChangedOnExit = cleanedProg !== currentProgramName;
       currentProgramName = cleanedProg;
+      if (progChangedOnExit) {
+        programStartedNoticeName = cleanedProg;
+        programStartedNoticeUntil = Date.now() + 45000;
+        programStartedNoticeTime = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: 'America/Sao_Paulo',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(new Date());
+      }
       if (wasInInterval && progChangedOnReturn) {
         void notifyProgramStarted(
           cleanedProg,
@@ -4524,8 +3740,8 @@ export function initRadioRuntime() {
     });
     startLedSequenceCycle(true, 'retorno_led');
 
-    // Crossfade suave no retorno exato à programação quando o player está ativo
-    if (isPlaying && !userManuallyPaused && !activeTickerTrackId && !isHourlyPodcastActive) {
+    // Garante que o streaming ao vivo continue tocando normalmente em deck único
+    if (isPlaying && !userManuallyPaused && !activeTickerTrackId) {
       const activeDeck = getActiveAudio();
       const targetVol = getUserVolume();
       const playingLive = Boolean(
@@ -4534,14 +3750,12 @@ export function initRadioRuntime() {
         isLiveRadioStreamSrc(activeDeck.src || '')
       );
       if (!playingLive) {
-        startStreamingVoxHD({ fadeInSec: 1.6, crossfadeSec: 1.6 });
+        startStreamingVoxHD({ forceReload: false });
       } else if (activeDeck) {
         try {
-          if (activeDeck.volume > targetVol * 0.5) {
-            activeDeck.volume = Math.max(0.25, targetVol * 0.65);
-          }
+          activeDeck.muted = isHomeVideoSoundActive;
+          activeDeck.volume = targetVol;
         } catch {}
-        fadeInDeck(activeDeck, targetVol, 1.3);
       }
     }
   }
@@ -4589,7 +3803,7 @@ export function initRadioRuntime() {
         }
       }
 
-      const mpbMetaClient = hasRealVoxhd ? resolveClientMpbTrackMeta(rawTitle) : null;
+      const mpbMetaClient = hasRealVoxhd ? (resolveClientMpbTrackMeta(rawTitle) || resolveDirectClientSongMeta(rawTitle)) : null;
       if (hasRealVoxhd && !isOfficialProg) {
         const wasInBreak = radioInInterval;
         enterRadioIntervalState();
@@ -4601,6 +3815,14 @@ export function initRadioRuntime() {
         if (cleanedProg) {
           currentProgramName = cleanedProg;
           if (progChanged) {
+            programStartedNoticeName = cleanedProg;
+            programStartedNoticeUntil = Date.now() + 45000;
+            programStartedNoticeTime = new Intl.DateTimeFormat('pt-BR', {
+              timeZone: 'America/Sao_Paulo',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false
+            }).format(new Date());
             void notifyProgramStarted(cleanedProg);
             const statusEl = $('playerStatus');
             if (statusEl && isPlaying) {
@@ -4623,7 +3845,7 @@ export function initRadioRuntime() {
               hour: '2-digit',
               minute: '2-digit'
             }).format(new Date());
-            registrarMusicaTocadaDoDia(horaAtualSp, mpbMetaClient.artist, mpbMetaClient.song, 'MPB');
+            registrarMusicaTocadaDoDia(horaAtualSp, mpbMetaClient.artist, mpbMetaClient.song, mpbMetaClient.program || cleanedProg || 'Brasil Líder FM');
           }
         }
         if (radioInInterval) {
@@ -4813,6 +4035,14 @@ export function initRadioRuntime() {
         const changedProg = targetOfficialProg !== currentProgramName;
         currentProgramName = targetOfficialProg;
         if (changedProg) {
+          programStartedNoticeName = targetOfficialProg;
+          programStartedNoticeUntil = Date.now() + 45000;
+          programStartedNoticeTime = new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).format(new Date());
           void notifyProgramStarted(targetOfficialProg);
           const statusEl = $('playerStatus');
           if (statusEl && isPlaying) {
@@ -4849,9 +4079,12 @@ export function initRadioRuntime() {
       }
       radioStateBootstrapped = true;
 
-      if (data && data.isMusic && data.artist && data.song) {
-        const art = stripBlocoArtifacts(String(data.artist).trim());
-        const sng = stripBlocoArtifacts(String(data.song).trim());
+      const directMetaFromVoxhd = isRealVoxhdTitle(liveVoxhdRaw) ? (resolveClientMpbTrackMeta(liveVoxhdRaw) || resolveDirectClientSongMeta(liveVoxhdRaw)) : null;
+      const musicArtistCand = (data && data.isMusic && data.artist) ? String(data.artist).trim() : (directMetaFromVoxhd?.artist || '');
+      const musicSongCand = (data && data.isMusic && data.song) ? String(data.song).trim() : (directMetaFromVoxhd?.song || '');
+      if (musicArtistCand && musicSongCand) {
+        const art = stripBlocoArtifacts(musicArtistCand);
+        const sng = stripBlocoArtifacts(musicSongCand);
         if (isMusicaRealValida(art, sng)) {
           const changed = art !== recognizedArtistName || sng !== recognizedSongName || !hasRecognizedSong;
           recognizedArtistName = art;
@@ -4920,9 +4153,8 @@ export function initRadioRuntime() {
   }
 
   function startStreamingVoxHD(options?: { fadeInSec?: number; crossfadeSec?: number; forceReload?: boolean }) {
-    const currActive = getActiveAudio();
-    const inactiveDeck = getInactiveAudio();
-    if (!currActive) return;
+    const radioDeck = getActiveAudio();
+    if (!radioDeck) return;
 
     const nowMs = Date.now();
     if (isStartingVoxhdStream) {
@@ -4937,27 +4169,31 @@ export function initRadioRuntime() {
       streamRetryTimer = null;
     }
 
-    const fadeSec = options?.crossfadeSec ?? options?.fadeInSec ?? 1.5;
-    const targetVol = isRadioDuckedForPodcast ? 0.15 : getUserVolume();
+    isRadioDuckedForPodcast = false;
+    const targetVol = getUserVolume();
 
-    // Evita reiniciar o fluxo ao vivo se o deck ativo já está tocando o streaming oficial perfeitamente
-    const currSrc = currActive.src || '';
+    // Se já está tocando exclusivamente o streaming ao vivo no deck único, não reinicia e não sobrepõe
+    const currSrc = radioDeck.src || '';
     const alreadyPlayingLive = Boolean(
       !options?.forceReload &&
-      !currActive.paused &&
-      !currActive.ended &&
+      !radioDeck.paused &&
+      !radioDeck.ended &&
       isLiveRadioStreamSrc(currSrc)
     );
     if (alreadyPlayingLive) {
+      stopAllOtherMedia('radio');
       isStartingVoxhdStream = false;
       userManuallyPaused = false;
       hasSessionStartedStream = true;
       if (streamAnchorWallMs <= 0) {
         streamAnchorWallMs = Date.now();
-        streamAnchorAudioTime = Number(currActive.currentTime || 0);
+        streamAnchorAudioTime = Number(radioDeck.currentTime || 0);
       }
-      clearDeckFade(currActive);
-      fadeInDeck(currActive, targetVol, 0.8);
+      clearDeckFade(radioDeck);
+      try {
+        radioDeck.muted = isHomeVideoSoundActive;
+        radioDeck.volume = targetVol;
+      } catch {}
       setPlaying();
       configMediaSession();
       return;
@@ -4967,13 +4203,11 @@ export function initRadioRuntime() {
     isStartingVoxhdStream = true;
     voxhdStartStartedAt = nowMs;
 
-    stopAllOtherMedia('radioCrossfade');
+    // Para todos os outros áudios (#radioAudioNext, podcast, vinhetas, etc.) antes de iniciar o streaming
+    stopAllOtherMedia('radio');
 
-    const outgoingDeck = (!currActive.paused && inactiveDeck && inactiveDeck !== currActive) ? currActive : null;
-    const incomingDeck = outgoingDeck ? inactiveDeck : currActive;
-
-    attachRadioListeners(incomingDeck);
-    clearDeckFade(incomingDeck);
+    attachRadioListeners(radioDeck);
+    clearDeckFade(radioDeck);
     userManuallyPaused = false;
     hasSessionStartedStream = true;
     isTransitioningMusic = false;
@@ -4981,16 +4215,20 @@ export function initRadioRuntime() {
     isNextTrackStarted = false;
 
     setReconnecting();
-    incomingDeck.loop = true;
-    incomingDeck.muted = isHomeVideoSoundActive;
-    try { incomingDeck.volume = isHomeVideoSoundActive ? 0 : 0.01; } catch {}
+    radioDeck.loop = true;
+    radioDeck.muted = isHomeVideoSoundActive;
+    try { radioDeck.volume = targetVol; } catch {}
 
     const onStreamStarted = () => {
       if (opId !== voxhdLoadSeq || userManuallyPaused) return;
       isStartingVoxhdStream = false;
       streamAnchorWallMs = Date.now();
-      streamAnchorAudioTime = Number(incomingDeck.currentTime || 0);
-      crossfadeBetweenDecks(incomingDeck, outgoingDeck, targetVol, fadeSec);
+      streamAnchorAudioTime = Number(radioDeck.currentTime || 0);
+      clearDeckFade(radioDeck);
+      try {
+        radioDeck.muted = isHomeVideoSoundActive;
+        radioDeck.volume = getUserVolume();
+      } catch {}
       setPlaying();
       configMediaSession();
       pollVoxHDStreamMetadata();
@@ -5004,11 +4242,12 @@ export function initRadioRuntime() {
         setTimeout(() => {
           if (opId !== voxhdLoadSeq || userManuallyPaused) return;
           try {
-            incomingDeck.pause();
+            radioDeck.pause();
           } catch {}
-          incomingDeck.src = fallbackUrl;
-          try { incomingDeck.volume = 0.01; } catch {}
-          const p2 = incomingDeck.play();
+          radioDeck.src = fallbackUrl;
+          radioDeck.muted = isHomeVideoSoundActive;
+          try { radioDeck.volume = getUserVolume(); } catch {}
+          const p2 = radioDeck.play();
           if (p2 && typeof p2.then === 'function') {
             p2.then(onStreamStarted).catch((e2) => {
               if (opId !== voxhdLoadSeq || userManuallyPaused) return;
@@ -5024,9 +4263,6 @@ export function initRadioRuntime() {
               }
               isStartingVoxhdStream = false;
               console.warn('Live proxy reconnect scheduled:', e2?.message || e2);
-              if (outgoingDeck && !outgoingDeck.paused) {
-                fadeOutDeck(outgoingDeck, 0.35, undefined, true, true);
-              }
               if (!userManuallyPaused && hasSessionStartedStream) {
                 setReconnecting();
                 streamRetryTimer = setTimeout(() => {
@@ -5047,9 +4283,6 @@ export function initRadioRuntime() {
       }
 
       isStartingVoxhdStream = false;
-      if (outgoingDeck && !outgoingDeck.paused) {
-        fadeOutDeck(outgoingDeck, 0.35, undefined, true, true);
-      }
       if (!userManuallyPaused && hasSessionStartedStream) {
         setReconnecting();
         streamRetryTimer = setTimeout(() => {
@@ -5063,15 +4296,15 @@ export function initRadioRuntime() {
       }
     };
 
-    const inSrc = incomingDeck.src || '';
+    const inSrc = radioDeck.src || '';
     if (options?.forceReload || !isLiveRadioStreamSrc(inSrc)) {
-      if (inSrc && inSrc !== window.location.href && !incomingDeck.paused) {
-        try { incomingDeck.pause(); } catch {}
+      if (inSrc && inSrc !== window.location.href && !radioDeck.paused) {
+        try { radioDeck.pause(); } catch {}
       }
-      incomingDeck.src = VOXHD_STREAM_URL;
+      radioDeck.src = VOXHD_STREAM_URL;
     }
 
-    const playPromise = incomingDeck.play();
+    const playPromise = radioDeck.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise.then(onStreamStarted).catch((err) => {
         if (opId !== voxhdLoadSeq || userManuallyPaused) return;
@@ -5646,6 +4879,23 @@ export function initRadioRuntime() {
     palmeiras: 0,
     santos: 0
   };
+  let cidadesAniversarioToday: {
+    dateKey: string;
+    dateDisplay: string;
+    sourceUrl: string;
+    cities: string[];
+  } = {
+    dateKey: '',
+    dateDisplay: '',
+    sourceUrl: '',
+    cities: []
+  };
+
+  function sanitizeExternalLink(rawUrl: string | undefined, fallbackUrl: string): string {
+    const val = String(rawUrl || '').trim();
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(val)) return val;
+    return fallbackUrl;
+  }
 
   // Regra 12: cet-sp quero noticias de ontem e hoje apenas
   const formatSPDate = (offsetDays = 0) => {
@@ -6233,7 +5483,8 @@ export function initRadioRuntime() {
     perdigao_produtos: '/api/perdigao/produtos',
     friboi_mais: '/api/friboi/friboi-mais',
     vagalume_news: '/api/vagalume/news',
-    ofertas: '/api/sadia/produtos'
+    ofertas: '/api/sadia/produtos',
+    cidades_aniversario: '/api/cidades-aniversario'
   };
 
   function wakeTickerForLoadedTopics(topics: TickerTopicFilter[]) {
@@ -6302,6 +5553,17 @@ export function initRadioRuntime() {
         break;
       case '/api/portals/extras':
         if (d && typeof d === 'object') extraPortalsData = d;
+        break;
+      case '/api/cidades-aniversario':
+        if (d && typeof d === 'object' && d.dateKey && Array.isArray(d.cities)) {
+          cidadesAniversarioToday = {
+            dateKey: String(d.dateKey),
+            dateDisplay: String(d.dateDisplay || ''),
+            sourceUrl: String(d.sourceUrl || ''),
+            cities: d.cities.map((c: any) => String(c || '').trim()).filter(Boolean)
+          };
+          wakeTickerForLoadedTopics(['cidades_aniversario']);
+        }
         break;
       case '/api/wgospel': {
         if (d && Array.isArray(d.saudeUrgente) && d.saudeUrgente.length > 0) wgospelSaudeList = d.saudeUrgente;
@@ -6714,7 +5976,8 @@ export function initRadioRuntime() {
           '/api/perdigao/produtos',
           '/api/friboi/friboi-mais',
           '/api/vagalume/news',
-          '/api/clickbus/promocoes'
+          '/api/clickbus/promocoes',
+          '/api/cidades-aniversario'
         ];
         let cursor = 0;
         const workerCount = 6;
@@ -6932,7 +6195,7 @@ export function initRadioRuntime() {
   // Sequência intercalada no letreiro principal com todas as notícias, hora certa, cotações agro, clima, ofertas, estação do ano, NBA, Mundo Animal, programas e atrações (INTERVALO e Retorno ficam somente no LED do player)
   const tickerStatesSequence = [
     'noticias',                 'hora',                     'saudacao',                 'estacao_ano',
-    'dia_comemorativo',         'programacao_horario',      'espn_nba',                 'cetsp_transito',
+    'dia_comemorativo',         'cidades_aniversario',      'programacao_horario',      'espn_nba',                 'cetsp_transito',
     'artesp_trafego',           'ecovias_noticias',         'clima_sudeste',            'canal_rural_cotacoes',
     'canal_rural_noticias',     'noticias',                 'mobilidade_sampa',         'curiosidades',
     'clima_sul',                'otempo_ultimas',           'otempo_sports',            'fotmob_news',
@@ -6980,7 +6243,7 @@ export function initRadioRuntime() {
     'clima_norte',              'natgeo_brasil',            'natgeo_mundo_animal',
     'meutimao_corinthians',     'clima_sudeste',            'spfc_noticias',
     'palmeiras_noticias',       'clima_sul',                'santos_noticias',
-    'guia_curiosidade_dia',     'clima_nordeste',           'guia_fatos_dia',
+    'guia_curiosidade_dia',     'clima_nordeste',           'cidades_aniversario',      'guia_fatos_dia',
     'guia_hoje_dia',            'clima_centrooeste',        'guia_abobrinhas',
     'guia_pergunta_curiosa',    'clima_norte',              'tudogostoso_receita',
     'perdigao_receitas',        'sadia_receitas',           'vagalume_news',
@@ -7231,7 +6494,8 @@ export function initRadioRuntime() {
     if (topic === 'biblioteca_pregador') return state === 'biblioteca_pregador';
     if (topic === 'wgospel') return state === 'wgospel_saude_urgente' || state === 'wgospel_tempo_refletir' || state === 'wgospel_oracao';
     if (topic === 'vigaristas') return state === 'os_vigaristas';
-    if (topic === 'curiosos') return state.startsWith('guia_') || state === 'dia_comemorativo';
+    if (topic === 'cidades_aniversario') return state === 'cidades_aniversario';
+    if (topic === 'curiosos') return state.startsWith('guia_') || state === 'dia_comemorativo' || state === 'cidades_aniversario';
     if (topic === 'desenhos') return state === 'desenhos_retro';
     if (topic === 'receitas') return state === 'tudogostoso_receita' || state === 'perdigao_receitas' || state === 'sadia_receitas';
     if (topic === 'perdigao_receitas') return state === 'perdigao_receitas';
@@ -7304,6 +6568,7 @@ export function initRadioRuntime() {
     if (state === 'biblioteca_pregador') return 'biblioteca_pregador';
     if (state === 'wgospel_saude_urgente' || state === 'wgospel_tempo_refletir') return 'wgospel';
     if (state === 'os_vigaristas') return 'vigaristas';
+    if (state === 'cidades_aniversario') return 'cidades_aniversario';
     if (state.startsWith('guia_') || state === 'dia_comemorativo') return 'curiosos';
     if (state === 'desenhos_retro') return 'desenhos';
     if (state === 'tudogostoso_receita') return 'receitas';
@@ -7418,7 +6683,7 @@ export function initRadioRuntime() {
     return '';
   }
 
-  function buildFiveMinuteCountdownItemHtml(g: any, _diffMins: number): string {
+  function buildFiveMinuteCountdownItemHtml(g: any, diffMins: number): string {
     const hLogo = resolveTeamLogo(g.homeName, g.homeLogo) || getFallbackShieldSvg(g.homeName);
     const aLogo = resolveTeamLogo(g.awayName, g.awayLogo) || getFallbackShieldSvg(g.awayName);
     const hEsc = escapeTickerText(g.homeName);
@@ -7426,13 +6691,14 @@ export function initRadioRuntime() {
     const leagueEsc = escapeTickerText(g.league || 'FUTEBOL');
     const horaJogo = formatMatchStartTimeSaoPaulo(g) || g.time || 'HOJE';
     const horaText = `ÀS ${escapeTickerText(horaJogo)}`;
+    const showTimeBadge = diffMins !== 0;
     const canalPart = g.ondeAssistir
       ? `<div style="color:#67e8f9; font-weight:800; font-size:11px; text-align:center;">Onde assistir: <span style="color:#ffffff;">${escapeTickerText(g.ondeAssistir)}</span></div>`
       : '';
     return `<div class="ticker-item ticker-keep-markup jogos-5min-item" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; text-align:center; width:100%;">` +
       `<div style="display:flex; flex-direction:column; align-items:center; gap:3px;">` +
-        `<span style="background:rgba(255,215,0,0.2); color:var(--yellow); font-weight:900; font-size:11px; padding:2px 10px; border-radius:99px; text-transform:uppercase; border:1px solid rgba(255,215,0,0.35);">${horaText}</span>` +
         `<span style="color:#ffdf00; font-weight:900; font-size:11px; text-transform:uppercase; letter-spacing:0.3px;">${leagueEsc}</span>` +
+        (showTimeBadge ? `<span style="background:rgba(255,215,0,0.2); color:var(--yellow); font-weight:900; font-size:11px; padding:2px 10px; border-radius:99px; text-transform:uppercase; border:1px solid rgba(255,215,0,0.35);">${horaText}</span>` : '') +
       `</div>` +
       `<div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:2px;">` +
         `<span style="display:inline-flex; align-items:center; gap:5px;"><img class="ticker-team-shield" data-team="${hEsc}" src="${hLogo}" alt="" style="width:24px; height:24px; border-radius:50%; background:#ffffff; padding:1px; object-fit:contain;" onerror="window.handleBrokenShield && window.handleBrokenShield(this, this.getAttribute('data-team') || '')" /><strong style="color:#ffffff; font-size:12.5px;">${hEsc}</strong></span>` +
@@ -8174,7 +7440,7 @@ export function initRadioRuntime() {
             } else if (g.isFinished || g.status === 'ENCERRADO') {
               avisoTempoHtml = `<span style="background:rgba(255,255,255,0.2); color:#ffffff; font-weight:900; font-size:10.5px; padding:2px 8px; border-radius:4px; text-transform:uppercase; margin-right:4px;">FINAL</span>`;
             } else if (gDiff === 0) {
-              avisoTempoHtml = `<span style="background:#ff1744; color:#ffffff; font-weight:900; font-size:11px; padding:2px 8px; border-radius:4px; text-transform:uppercase; border:1px solid #ffffff; margin-right:4px;">COMEÇOU AGORA (${g.time})</span>`;
+              avisoTempoHtml = `<span style="background:#ff1744; color:#ffffff; font-weight:900; font-size:11px; padding:2px 8px; border-radius:4px; text-transform:uppercase; border:1px solid #ffffff; margin-right:4px;">COMEÇOU AGORA</span>`;
             } else if (gDiff === 5) {
               avisoTempoHtml = `<span style="background:#ff1744; color:#ffffff; font-weight:900; font-size:11px; padding:2px 8px; border-radius:4px; text-transform:uppercase; border:1px solid rgba(255,255,255,0.4); margin-right:4px;">VAI COMEÇAR EM 5 MINUTOS</span>`;
             }
@@ -8301,6 +7567,23 @@ export function initRadioRuntime() {
             const lista = DEZEMBRO_DIAS_COMEMORATIVOS[diaSp];
             items = [
               `<div class="ticker-item"><strong style="color:var(--yellow); font-weight:900; margin-right:6px;">${diaSp} DE DEZEMBRO:</strong> <span style="color:#ffffff; font-weight:700;">${lista.join(' • ')}</span></div>`
+            ];
+          }
+          break;
+        }
+        case 'cidades_aniversario': {
+          const todaySpKey = getSaoPauloDateKey();
+          if (cidadesAniversarioToday.dateKey !== todaySpKey) {
+            void fetchSingleTickerTopic('cidades_aniversario');
+            break;
+          }
+          if (cidadesAniversarioToday.cities.length > 0) {
+            label = "ANIVERSÁRIO DE CIDADES"; className = "ticker-label lbl-data";
+            const dateLbl = escapeTickerText((cidadesAniversarioToday.dateDisplay || todaySpKey).toUpperCase());
+            const citiesTxt = escapeTickerText(cidadesAniversarioToday.cities.join(' • '));
+            const href = sanitizeExternalLink(cidadesAniversarioToday.sourceUrl, 'https://cidades.a77.com.br/');
+            items = [
+              `<div class="ticker-item"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:var(--yellow); font-weight:900; margin-right:6px;">${dateLbl}:</strong> <span style="color:#ffffff; font-weight:700;">Parabéns às cidades aniversariantes de hoje:</span> <strong style="color:#00ff88; font-weight:800;">${citiesTxt}</strong></a></div>`
             ];
           }
           break;
@@ -8882,9 +8165,10 @@ export function initRadioRuntime() {
           if (list.length > 0) {
             const it = list[currentExtraPortalIdx.meutimao % list.length];
             currentExtraPortalIdx.meutimao++;
-            items = [`<div class="ticker-item"><a href="${it.link || 'https://www.meutimao.com.br/noticias-do-corinthians'}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${it.title}</strong></a></div>`];
+            const href = sanitizeExternalLink(it.link, 'https://www.meutimao.com.br/noticias-do-corinthians/');
+            items = [`<div class="ticker-item"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${escapeTickerText(it.title)}</strong></a></div>`];
           } else {
-            items = [`<div class="ticker-item"><a href="https://www.meutimao.com.br/noticias-do-corinthians" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">Meu Timão — Últimas notícias, jogos e bastidores do Corinthians</strong></a></div>`];
+            items = [`<div class="ticker-item"><a href="https://www.meutimao.com.br/noticias-do-corinthians/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">Meu Timão — Últimas notícias, jogos e bastidores do Corinthians</strong></a></div>`];
           }
           break;
         }
@@ -8894,7 +8178,8 @@ export function initRadioRuntime() {
           if (list.length > 0) {
             const it = list[currentExtraPortalIdx.spfc % list.length];
             currentExtraPortalIdx.spfc++;
-            items = [`<div class="ticker-item"><a href="${it.link || 'https://www.saopaulofc.net/noticias/'}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${it.title}</strong></a></div>`];
+            const href = sanitizeExternalLink(it.link, 'https://www.saopaulofc.net/noticias/');
+            items = [`<div class="ticker-item"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${escapeTickerText(it.title)}</strong></a></div>`];
           } else {
             items = [`<div class="ticker-item"><a href="https://www.saopaulofc.net/noticias/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">São Paulo FC — Notícias oficiais do Tricolor Paulista</strong></a></div>`];
           }
@@ -8906,9 +8191,10 @@ export function initRadioRuntime() {
           if (list.length > 0) {
             const it = list[currentExtraPortalIdx.palmeiras % list.length];
             currentExtraPortalIdx.palmeiras++;
-            items = [`<div class="ticker-item"><a href="${it.link || 'https://palmeiras.com.br/central-de-midia/noticias/?q=esportes'}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${it.title}</strong></a></div>`];
+            const href = sanitizeExternalLink(it.link, 'https://palmeiras.com.br/central-de-midia/noticias/');
+            items = [`<div class="ticker-item"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${escapeTickerText(it.title)}</strong></a></div>`];
           } else {
-            items = [`<div class="ticker-item"><a href="https://palmeiras.com.br/central-de-midia/noticias/?q=esportes" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">Palmeiras — Central de Mídia e notícias do Verdão</strong></a></div>`];
+            items = [`<div class="ticker-item"><a href="https://palmeiras.com.br/central-de-midia/noticias/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">Palmeiras — Central de Mídia e notícias do Verdão</strong></a></div>`];
           }
           break;
         }
@@ -8918,9 +8204,10 @@ export function initRadioRuntime() {
           if (list.length > 0) {
             const it = list[currentExtraPortalIdx.santos % list.length];
             currentExtraPortalIdx.santos++;
-            items = [`<div class="ticker-item"><a href="${it.link || 'https://www.santosfc.com.br/artigos/'}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${it.title}</strong></a></div>`];
+            const href = sanitizeExternalLink(it.link, 'https://www.diariodopeixe.com.br/ultimas-noticias/');
+            items = [`<div class="ticker-item"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">${escapeTickerText(it.title)}</strong></a></div>`];
           } else {
-            items = [`<div class="ticker-item"><a href="https://www.santosfc.com.br/artigos/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">Santos FC — Artigos e notícias oficiais do Peixe</strong></a></div>`];
+            items = [`<div class="ticker-item"><a href="https://www.diariodopeixe.com.br/ultimas-noticias/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;"><strong style="color:#ffffff; font-weight:700;">Diário do Peixe — Últimas notícias do Santos FC</strong></a></div>`];
           }
           break;
         }
@@ -9830,47 +9117,12 @@ export function initRadioRuntime() {
   }
 
   function tocarVinheta10Minutos() {
-    if (isProcessingGoalNotification) return;
-    const vinheta10 = ($('vinheta10Audio') || $('introAudio')) as HTMLAudioElement;
-    if (vinheta10) {
-      try {
-        vinheta10.pause();
-        if (!vinheta10.src || (!vinheta10.src.endsWith('/vinheta.mp3') && !vinheta10.src.startsWith('blob:'))) {
-          vinheta10.src = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-        }
-        try { if (vinheta10.readyState > 0) vinheta10.currentTime = 0; } catch {}
-        vinheta10.volume = getUserVolume();
-        setLogotipoPiscando(true);
-        vinheta10.play().then(() => setLogotipoPiscando(true)).catch(() => setLogotipoPiscando(false));
-        vinheta10.onended = () => setLogotipoPiscando(false);
-      } catch {
-        setLogotipoPiscando(false);
-      }
-    } else {
-      setLogotipoPiscando(false);
-    }
+    setLogotipoPiscando(false);
   }
   window.tocarVinheta10Minutos = tocarVinheta10Minutos;
 
   function tocarVinhetaAbertura() {
-    const vAudio = ($('introAudio') || $('vinheta10Audio')) as HTMLAudioElement;
-    if (vAudio) {
-      try {
-        vAudio.pause();
-        if (!vAudio.src || (!vAudio.src.endsWith('/vinheta.mp3') && !vAudio.src.startsWith('blob:'))) {
-          vAudio.src = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-        }
-        try { if (vAudio.readyState > 0) vAudio.currentTime = 0; } catch {}
-        vAudio.volume = getUserVolume();
-        setLogotipoPiscando(true);
-        vAudio.play().then(() => setLogotipoPiscando(true)).catch(() => setLogotipoPiscando(false));
-        vAudio.onended = () => setLogotipoPiscando(false);
-      } catch {
-        setLogotipoPiscando(false);
-      }
-    } else {
-      setLogotipoPiscando(false);
-    }
+    setLogotipoPiscando(false);
     animarLetrasLogoComBrilhoEZoom();
   }
   window.tocarVinhetaAbertura = tocarVinhetaAbertura;
@@ -9929,61 +9181,14 @@ export function initRadioRuntime() {
       (window as any).__marcarSiteIniciado();
     }
 
-    // Regra do Usuário: "quando faltar 3 segundos para terminar imediatamente o player já toca sem interferir na vinheta"
+    // Inicia diretamente o streaming ao vivo em deck único sem sobrepor vinheta
     userManuallyPaused = false;
     hasSessionStartedStream = true;
-
-    const introAudio = ($('introAudio') as HTMLAudioElement) || new Audio(VINHETA_OFICIAL_URL);
-    setLogotipoPiscando(true);
-    setPlayerVinhetaMode(true);
-    updatePlayerLed('Brasil Líder FM', '24 Horas No Ar');
-    isSiteOpeningVinhetaPlaying = true;
-
-    let streamDisparado = false;
-    const iniciarPlayerDaRadio = () => {
-      if (streamDisparado) return;
-      streamDisparado = true;
-      setLogotipoPiscando(false);
-      setPlayerVinhetaMode(false);
-      startStreamingVoxHD();
-    };
-
-    const verificarFimDaVinheta = () => {
-      if (!streamDisparado && introAudio.duration && isFinite(introAudio.duration)) {
-        const remaining = introAudio.duration - introAudio.currentTime;
-        // Faltando 3 segundos para encerrar a vinheta, o player toca imediatamente sem interferir ou pausar a vinheta
-        if (remaining <= 3.0 && remaining > 0) {
-          iniciarPlayerDaRadio();
-        }
-      }
-    };
-
-    introAudio.addEventListener('timeupdate', verificarFimDaVinheta);
-    introAudio.addEventListener('ended', () => {
-      isSiteOpeningVinhetaPlaying = false;
-      iniciarPlayerDaRadio();
-    }, { once: true });
-    introAudio.addEventListener('error', () => {
-      isSiteOpeningVinhetaPlaying = false;
-      iniciarPlayerDaRadio();
-    }, { once: true });
-
-    try {
-      introAudio.currentTime = 0;
-      introAudio.volume = getUserVolume();
-      const playPromise = introAudio.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          setPlaying();
-        }).catch(() => {
-          isSiteOpeningVinhetaPlaying = false;
-          iniciarPlayerDaRadio();
-        });
-      }
-    } catch {
-      isSiteOpeningVinhetaPlaying = false;
-      iniciarPlayerDaRadio();
-    }
+    isSiteOpeningVinhetaPlaying = false;
+    setLogotipoPiscando(false);
+    setPlayerVinhetaMode(false);
+    stopAllOtherMedia('radio');
+    startStreamingVoxHD({ forceReload: false });
   }
   window.iniciarSiteComAbertura = iniciarSiteComAbertura;
 
@@ -10662,27 +9867,39 @@ export function initRadioRuntime() {
         s = parseInt(spTimeParts[2], 10);
       }
     } catch {}
-    const progH = h % 2 !== 0 ? h - 1 : h;
-    const elapsedMinutes = ((h - progH) * 60) + m + (s / 60);
-    const pct = (elapsedMinutes / 120) * 100;
+    const progNoAr = GRADE_PROGRAMACAO_HORARIOS.find(p => h >= p.startHour && h < p.endHour) || GRADE_PROGRAMACAO_HORARIOS[0];
     document.querySelectorAll('.prog-card').forEach(c => {
-      const cardH = parseInt(c.getAttribute('data-hour') || '-1');
+      const startAttr = c.getAttribute('data-start-hour');
+      const endAttr = c.getAttribute('data-end-hour');
       const bar = c.querySelector('.prog-progress-bar') as HTMLElement;
-      if (cardH === progH) {
-        c.classList.add('current');
-        if (bar) bar.style.width = pct.toFixed(1) + '%';
-      } else {
-        c.classList.remove('current');
-        if (bar) bar.style.width = '0%';
+      if (startAttr !== null && endAttr !== null) {
+        const sh = parseInt(startAttr, 10);
+        const eh = parseInt(endAttr, 10);
+        const totalMin = Math.max(60, (eh - sh) * 60);
+        if (h >= sh && h < eh) {
+          const elapsedMin = ((h - sh) * 60) + m + (s / 60);
+          const slotPct = Math.min(100, Math.max(0, (elapsedMin / totalMin) * 100));
+          c.classList.add('current');
+          if (bar) bar.style.width = slotPct.toFixed(1) + '%';
+        } else {
+          c.classList.remove('current');
+          if (bar) bar.style.width = '0%';
+        }
       }
     });
 
-    const progNoAr = GRADE_PROGRAMACAO_HORARIOS.find(p => h >= p.startHour && h < p.endHour);
     if (progNoAr) {
-      const hourSlotKey = `${h}_${progNoAr.nome}`;
+      const hourSlotKey = `${progNoAr.startHour}_${progNoAr.endHour}_${progNoAr.nome}`;
       if (lastScheduledProgHourKey && lastScheduledProgHourKey !== hourSlotKey) {
         lastScheduledProgHourKey = hourSlotKey;
+        const startHHMM = `${String(progNoAr.startHour).padStart(2, '0')}:00`;
+        programStartedNoticeName = currentProgramName && currentProgramName !== 'Brasil Líder FM' ? currentProgramName : progNoAr.nome;
+        programStartedNoticeUntil = Date.now() + 60000;
+        programStartedNoticeTime = startHHMM;
         void notifyProgramStarted(progNoAr.nome);
+        if (!radioInInterval) {
+          startLedSequenceCycle(true, 'programa');
+        }
       } else if (!lastScheduledProgHourKey) {
         lastScheduledProgHourKey = hourSlotKey;
       }
@@ -11338,32 +10555,15 @@ export function initRadioRuntime() {
   function restoreRadioVolumeFromPodcast() {
     isRadioDuckedForPodcast = false;
     const activeRadio = getActiveAudio();
-    if (activeRadio) {
+    if (activeRadio && !activeRadio.paused) {
       fadeInDeck(activeRadio, getUserVolume(), 1.1);
     }
   }
 
   function duckRadioVolumeForPodcast() {
-    isRadioDuckedForPodcast = true;
-    const activeRadio = getActiveAudio();
-    if (activeRadio && !activeRadio.paused) {
-      clearDeckFade(activeRadio);
-      const startVol = Math.max(0.15, activeRadio.volume || getUserVolume());
-      const targetVol = Math.min(startVol, 0.15);
-      const startTime = Date.now();
-      const durationMs = 650;
-      (activeRadio as any).__fadeTimer = setInterval(() => {
-        const progress = Math.min(1, (Date.now() - startTime) / durationMs);
-        const curve = Math.cos(progress * Math.PI * 0.5);
-        try {
-          activeRadio.volume = targetVol + (startVol - targetVol) * curve;
-        } catch {}
-        if (progress >= 1) {
-          clearDeckFade(activeRadio);
-          try { activeRadio.volume = targetVol; } catch {}
-        }
-      }, 30);
-    }
+    // Nunca sobrepõe streaming com podcast: pausa o streaming se o usuário iniciar áudio manual do podcast
+    isRadioDuckedForPodcast = false;
+    stopStreamingVoxHD(0);
   }
 
   function stopAllPodcastAudioElements() {
@@ -11386,17 +10586,16 @@ export function initRadioRuntime() {
     isPodcastPlayingVinheta = false;
   }
 
-  function loadPodcastTrack(autoplay = true, comVinheta = true) {
+  function loadPodcastTrack(autoplay = true, _comVinheta = false) {
     const podAudio = $('podcastAudio') as HTMLAudioElement;
     const podPlayIcon = $('podPlayIcon');
     if (podcastTracks.length === 0 || !podAudio) return;
 
-    // Regra do Usuário: para imediatamente qualquer áudio anterior para não acavalar
     stopAllPodcastAudioElements();
     updatePodUI();
 
     if (autoplay) {
-      duckRadioVolumeForPodcast();
+      stopStreamingVoxHD(0);
       stopAllOtherMedia('podcast');
 
       const targetSrc = podcastTracks[podTrackIndex] || PODCASTS_ITEMS[0]?.url || '';
@@ -11414,6 +10613,14 @@ export function initRadioRuntime() {
         podAudio.volume = 1.0;
         setLogotipoPiscando(true);
 
+        const resumeLiveRadioAfterPodcast = () => {
+          stopAllPodcastAudioElements();
+          if (podPlayIcon) podPlayIcon.className = 'fa-solid fa-play';
+          if (progressBarReset) progressBarReset.style.width = '0%';
+          setLogotipoPiscando(false);
+          startStreamingVoxHD({ forceReload: false });
+        };
+
         const tryFallbackProxyOrNext = () => {
           if (!retriedWithProxy && targetSrc && !targetSrc.includes('/api/audio-proxy')) {
             retriedWithProxy = true;
@@ -11426,9 +10633,7 @@ export function initRadioRuntime() {
                 podTrackIndex++;
                 loadPodcastTrack(true, false);
               } else {
-                if (podPlayIcon) podPlayIcon.className = 'fa-solid fa-play';
-                setLogotipoPiscando(false);
-                restoreRadioVolumeFromPodcast();
+                resumeLiveRadioAfterPodcast();
               }
             });
             return;
@@ -11437,9 +10642,7 @@ export function initRadioRuntime() {
             podTrackIndex++;
             loadPodcastTrack(true, false);
           } else {
-            if (podPlayIcon) podPlayIcon.className = 'fa-solid fa-play';
-            setLogotipoPiscando(false);
-            restoreRadioVolumeFromPodcast();
+            resumeLiveRadioAfterPodcast();
           }
         };
 
@@ -11448,15 +10651,11 @@ export function initRadioRuntime() {
         };
 
         podAudio.onended = () => {
-          // Regra do Usuário: "quando terminar o primeiro ja vai para o segundo assim em até acabar quando terminar o volume do player volta a 100 porcento."
           if (podTrackIndex < podcastTracks.length - 1) {
             podTrackIndex++;
             loadPodcastTrack(true, false);
           } else {
-            // Acabaram os áudios do podcast
-            if (podPlayIcon) podPlayIcon.className = 'fa-solid fa-play';
-            setLogotipoPiscando(false);
-            restoreRadioVolumeFromPodcast();
+            resumeLiveRadioAfterPodcast();
           }
         };
 
@@ -11477,42 +10676,7 @@ export function initRadioRuntime() {
         }
       };
 
-      const vinhetaAudio = ($('podcastVinhetaAudio') || $('introAudio')) as HTMLAudioElement;
-      if (comVinheta && vinhetaAudio) {
-        try {
-          isPodcastPlayingVinheta = true;
-          vinhetaAudio.src = getResolvedPreloadedUrl(VINHETA_OFICIAL_URL);
-          vinhetaAudio.currentTime = 0;
-          vinhetaAudio.volume = 1.0;
-
-          let vinhetaEndedDispatched = false;
-          const onVinhetaDone = () => {
-            if (vinhetaEndedDispatched) return;
-            vinhetaEndedDispatched = true;
-            vinhetaAudio.removeEventListener('ended', onVinhetaDone);
-            vinhetaAudio.removeEventListener('error', onVinhetaDone);
-            iniciarAudioDoPodcast();
-          };
-
-          vinhetaAudio.addEventListener('ended', onVinhetaDone);
-          vinhetaAudio.addEventListener('error', onVinhetaDone);
-          const vPromise = vinhetaAudio.play();
-          if (vPromise !== undefined) {
-            vPromise.catch(() => {
-              onVinhetaDone();
-            });
-          }
-          setTimeout(() => {
-            if (isPodcastPlayingVinheta && !vinhetaEndedDispatched) {
-              onVinhetaDone();
-            }
-          }, 8500);
-        } catch {
-          iniciarAudioDoPodcast();
-        }
-      } else {
-        iniciarAudioDoPodcast();
-      }
+      iniciarAudioDoPodcast();
     } else {
       podAudio.src = podcastTracks[podTrackIndex] || PODCASTS_ITEMS[0]?.url || '';
       podAudio.load();
@@ -14471,17 +13635,50 @@ export function initRadioRuntime() {
     return elapsedSecs >= 100 * 60;
   };
 
-  // Regra do Usuário: "o placar fixo no inicio ficar ate 92 do segundo tempo depois disso pode passar para o proximo sempre."
+  // Regra do Usuário: ao chegar aos 90 minutos, muda o placar do início para o próximo jogo,
+  // EXCETO se for Final, se tiver Pênaltis, ou se for jogo de Corinthians, Palmeiras, Santos ou São Paulo (esses ficam até o fim)
+  const isFinalMatchForScoreboardLock = (ev: any): boolean => {
+    if (!ev) return false;
+    const rawStage = [
+      ev.league,
+      ev.leagueName,
+      ev.round,
+      ev.stage,
+      ev.phase,
+      ev.tournamentRound,
+      ev.status?.type?.detail
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    if (!rawStage) return false;
+    const withoutNonFinal = rawStage
+      .replace(/\b(?:semi[\s\-]*finais?|semifinal|quartas?(?:\s+de\s+final)?|oitavas?(?:\s+de\s+final)?|quarter[\s\-]*finals?|round\s+of\s+\d+|16[\s\-]*avos|32[\s\-]*avos)\b/gi, ' ');
+    return /\b(?:grande\s+)?fina(?:l|is|ls)\b|\bdecisao\b/i.test(withoutNonFinal);
+  };
+
   const isMatchPassadoDe92Minutos = (ev: any): boolean => {
     if (!ev) return false;
     if (ev.isFinished || ev.status === 'ENCERRADO' || ev.status === 'FIM DE JOGO' || ev.status?.type?.state === 'post') {
       return true;
     }
     const rawClock = String(ev.liveClock || ev.statusText || ev.status?.type?.detail || ev.status?.displayClock || ev.time || '').toLowerCase();
+    const isPenalOrShootout = Boolean(
+      ev.isPenalties ||
+      isShootoutMatch(ev) ||
+      /p[eê]nalt|shootout|penalties/i.test(rawClock)
+    );
+    const isBigFourSpClub = getClubDisplayPriority(ev) < 4;
+    const isFinal = isFinalMatchForScoreboardLock(ev);
+    if (isPenalOrShootout || isBigFourSpClub || isFinal) {
+      return false;
+    }
     const minNum = parseMinuteNumber(rawClock);
     const isSecondHalf = rawClock.includes('2°t') || rawClock.includes('2t') || rawClock.includes('2º') || ev.status?.period === 2 || (minNum > 45 && !rawClock.includes('1°t'));
-    if (isSecondHalf && minNum >= 92) return true;
-    if (minNum > 92) return true;
+    if (isSecondHalf && minNum >= 90) return true;
+    if (minNum >= 90) return true;
     return false;
   };
 
@@ -15589,13 +14786,13 @@ export function initRadioRuntime() {
       return `
         <div class="tv-guide-card" data-match-id="${item.id}" style="background:#ffffff; border:1.5px solid rgba(0,39,118,0.1); border-radius:20px; padding:22px 18px; box-shadow:0 6px 22px rgba(0,0,0,0.06); display:flex; flex-direction:column; gap:16px; position:relative; overflow:hidden; min-height:260px; width:100%; transition:transform 0.2s, box-shadow 0.2s;">
           
-          <!-- TOPO CENTRALIZADO: apenas hora que vai começar e campeonato acima dos escudos -->
+          <!-- TOPO CENTRALIZADO: nome do campeonato primeiro e hora que vai começar embaixo -->
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-bottom:1px solid rgba(0,39,118,0.08); padding-bottom:10px; gap:4px; width:100%;">
-            <span style="font-size:12px; font-weight:900; background:${isFaltando5 ? 'rgba(239,68,68,0.15)' : (isFaltando15 ? 'rgba(245,158,11,0.15)' : 'rgba(0,156,59,0.1)')}; color:${isFaltando5 ? '#dc2626' : (isFaltando15 ? '#b45309' : 'var(--green)')}; padding:3px 14px; border-radius:99px; letter-spacing:0.5px; display:inline-block;">
-              ÀS ${item.time}${tempoRestanteTexto ? ` • ${tempoRestanteTexto}` : ''}
-            </span>
-            <span class="league-title-highlight" style="margin-top:2px;">
+            <span class="league-title-highlight">
               ${item.league}
+            </span>
+            <span style="font-size:12px; font-weight:900; background:${isFaltando5 ? 'rgba(239,68,68,0.15)' : (isFaltando15 ? 'rgba(245,158,11,0.15)' : 'rgba(0,156,59,0.1)')}; color:${isFaltando5 ? '#dc2626' : (isFaltando15 ? '#b45309' : 'var(--green)')}; padding:3px 14px; border-radius:99px; letter-spacing:0.5px; display:inline-block; margin-top:2px;">
+              ÀS ${item.time}${tempoRestanteTexto ? ` • ${tempoRestanteTexto}` : ''}
             </span>
           </div>
 
@@ -17303,67 +16500,17 @@ export function initRadioRuntime() {
   const podProgressBar = $('podProgressBar');
   if (podAudio && podProgress) {
     podAudio.addEventListener('timeupdate', () => {
-      if (podAudio.duration) podProgress.style.width = `${(podAudio.currentTime / podAudio.duration) * 100}%`;
-    });
-    podAudio.addEventListener('ended', () => {
-      // Regra do Usuário: quando terminar o primeiro ja vai para o segundo assim em até acabar quando terminar o volume do player volta a 100 porcento
-      if (podTrackIndex < podcastTracks.length - 1) {
-        podTrackIndex++;
-        loadPodcastTrack(true);
-      } else {
-        podAudio.pause();
-        isPodcastPlayingVinheta = false;
-        setLogotipoPiscando(false);
-        const icon = $('podPlayIcon');
-        if (icon) icon.className = 'fa-solid fa-play';
-        podTrackIndex = 0;
-        updatePodUI();
-        isRadioDuckedForPodcast = false;
-        const activeRadio = getActiveAudio();
-        if (activeRadio) {
-          try { activeRadio.volume = getUserVolume(); } catch {}
-        }
-      }
-    });
-    podAudio.addEventListener('error', () => {
-      const icon = $('podPlayIcon');
-      if (podAudio.src && !podAudio.src.includes('/api/audio-proxy')) {
-        const cur = podAudio.src;
-        console.warn('Podcast error on direct link, retrying via proxy:', cur);
-        podAudio.src = `/api/audio-proxy?url=${encodeURIComponent(cur)}`;
-        podAudio.muted = false;
-        podAudio.volume = 1.0;
-        podAudio.play().then(() => {
-          if (icon) icon.className = 'fa-solid fa-pause';
-          setLogotipoPiscando(true);
-        }).catch(() => {
-          if (icon) icon.className = 'fa-solid fa-play';
-          setLogotipoPiscando(false);
-          isRadioDuckedForPodcast = false;
-          const activeRadio = getActiveAudio();
-          if (activeRadio) {
-            try { activeRadio.volume = getUserVolume(); } catch {}
-          }
-        });
-      } else {
-        if (icon) icon.className = 'fa-solid fa-play';
-        setLogotipoPiscando(false);
-        isRadioDuckedForPodcast = false;
-        const activeRadio = getActiveAudio();
-        if (activeRadio) {
-          try { activeRadio.volume = getUserVolume(); } catch {}
-        }
+      if (podAudio.duration && isFinite(podAudio.duration) && podAudio.duration > 0) {
+        podProgress.style.width = `${(podAudio.currentTime / podAudio.duration) * 100}%`;
       }
     });
     podAudio.addEventListener('play', () => {
+      stopStreamingVoxHD(0);
+      stopAllOtherMedia('podcast');
       const icon = $('podPlayIcon');
       if (icon) icon.className = 'fa-solid fa-pause';
       setLogotipoPiscando(true);
-      isRadioDuckedForPodcast = true;
-      const activeRadio = getActiveAudio();
-      if (activeRadio) {
-        try { activeRadio.volume = 0.25; } catch {}
-      }
+      isRadioDuckedForPodcast = false;
       podAudio.volume = 1.0;
     });
     podAudio.addEventListener('pause', () => {
@@ -17372,10 +16519,6 @@ export function initRadioRuntime() {
       if (icon) icon.className = 'fa-solid fa-play';
       setLogotipoPiscando(false);
       isRadioDuckedForPodcast = false;
-      const activeRadio = getActiveAudio();
-      if (activeRadio) {
-        try { activeRadio.volume = getUserVolume(); } catch {}
-      }
     });
   }
   if (podProgressBar && podAudio) {
