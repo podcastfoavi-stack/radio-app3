@@ -552,15 +552,16 @@ export function getInitialWeatherByRegion(): Record<string, string[]> {
   return formatted;
 }
 
-function mapWmoToOpenWeatherIcon(code: number, isDay: number): string {
+function mapWmoToOpenWeatherIcon(code: number, isDay: number, precipMm = 0, cloudCover = 40): string {
   const suffix = isDay === 0 ? 'n' : 'd';
-  if (code === 0) return `01${suffix}`;
-  if (code === 1 || code === 2) return `02${suffix}`;
-  if (code === 3) return `03${suffix}`;
-  if (code === 45 || code === 48) return `50${suffix}`;
-  if (code >= 51 && code <= 67) return `10${suffix}`;
-  if (code >= 80 && code <= 82) return `09${suffix}`;
   if (code >= 95) return `11${suffix}`;
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82) || (code >= 51 && code <= 57 && precipMm >= 0.2)) {
+    return code >= 80 ? `09${suffix}` : `10${suffix}`;
+  }
+  if (code === 45 || code === 48) return `50${suffix}`;
+  if (code === 3 || cloudCover > 75) return `03${suffix}`;
+  if (code === 1 || code === 2 || (code >= 51 && code <= 57 && cloudCover > 30)) return `02${suffix}`;
+  if (code === 0 || cloudCover <= 30) return `01${suffix}`;
   return `02${suffix}`;
 }
 
@@ -591,15 +592,16 @@ export async function fetchAllStatesWeather() {
       } catch {}
 
       try {
-        const omResp = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${e.lat}&longitude=${e.lon}&current=temperature_2m,weather_code,is_day`);
+        const omResp = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${e.lat}&longitude=${e.lon}&current=temperature_2m,weather_code,is_day,precipitation,rain,showers,cloud_cover`);
         if (omResp.ok) {
           const omData = await omResp.json();
           const cur = omData?.current;
           if (cur && typeof cur.temperature_2m === 'number') {
+            const pMm = Math.max(Number(cur.precipitation ?? 0) || 0, Number(cur.rain ?? 0) || 0, Number(cur.showers ?? 0) || 0);
             return {
               state: e,
               temp: Math.round(cur.temperature_2m),
-              iconCode: mapWmoToOpenWeatherIcon(Number(cur.weather_code ?? 1), Number(cur.is_day ?? 1))
+              iconCode: mapWmoToOpenWeatherIcon(Number(cur.weather_code ?? 1), Number(cur.is_day ?? 1), pMm, Number(cur.cloud_cover ?? 40))
             };
           }
         }

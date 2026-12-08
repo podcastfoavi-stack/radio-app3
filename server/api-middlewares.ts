@@ -180,7 +180,9 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
             const norm = stripped.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
             const displayMap: Record<string, string> = {
               'diante do altar': 'Diante do Altar',
-              'gospel retro': 'Gospel Retrô',
+              'pediu tocou': 'Pediu Tocou',
+              'programa sem parar': 'Pediu Tocou',
+              'sem parar': 'Pediu Tocou',
               'manha com cristo': 'Manhã Com Cristo',
               'gospel manha com cristo': 'Manhã Com Cristo',
               'gospel abc': 'Gospel ABC',
@@ -2908,7 +2910,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'jornal cafe com noticias',
     'manha com cristo',
     'diante do altar',
-    'gospel retro',
+    'pediu tocou',
+    'programa sem parar',
     'gospel abc',
     'gospel defg',
     'disco',
@@ -3047,7 +3050,6 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'manha com cristo': 'Manhã Com Cristo',
     'gospel manha com cristo': 'Manhã Com Cristo',
     'diante do altar': 'Diante do Altar',
-    'gospel retro': 'Gospel Retrô',
     'gospel abc': 'Gospel ABC',
     'gospel defg': 'Gospel DEFG',
     'disco': 'Disco',
@@ -3167,7 +3169,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'programa ademar denazetti': 'Programa Ademar Denazetti',
     'ademar denazetti': 'Ademar Denazetti',
     'roberto meirinho': 'Roberto Meirinho',
-    'sem parar': 'Sem Parar',
+    'pediu tocou': 'Pediu Tocou',
+    'programa sem parar': 'Pediu Tocou',
+    'sem parar': 'Pediu Tocou',
     'show bandas': 'Show Bandas',
     'show da manha': 'Show da Manhã',
     'show da tarde v2': 'Show da Tarde',
@@ -3232,7 +3236,14 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       .replace(/\b(De|Do|Da|Dos|Das|Com|Em|E)\b/g, (m) => m.toLowerCase());
   };
 
+  const isBlockedDomainOrAd = (raw: string): boolean => {
+    const s = String(raw || '').trim();
+    if (!s) return false;
+    return /(?:https?:\/\/|www\.|\.com\b|\.com\.br\b|\.net\b|\.org\b|natalhost|web\s*tv|webtv|crie\s+sua|painelaudiocast|shoutcast|streamlock)/i.test(s);
+  };
+
   const cleanProgramName = (raw: string): string => {
+    if (isBlockedDomainOrAd(raw)) return '';
     const namedTrack = resolveMpbTrackMeta(raw) || resolveDirectMusicTrackMeta(raw);
     if (namedTrack) return namedTrack.program;
     const base = (raw || '')
@@ -3272,7 +3283,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   const WEEKDAY_HOUR_BLOCKS = [
     { startHour: 0, endHour: 5, name: 'Insônia & The Music Off Time', startLabel: '00:00' },
     { startHour: 5, endHour: 7, name: 'Jornal Café com Notícias', startLabel: '05:00' },
-    { startHour: 7, endHour: 11, name: 'Manhã Com Cristo', startLabel: '07:00' },
+    { startHour: 7, endHour: 10, name: 'Manhã Com Cristo', startLabel: '07:00' },
+    { startHour: 10, endHour: 11, name: 'Pediu Tocou', startLabel: '10:00' },
     { startHour: 11, endHour: 18, name: 'Brasil Líder Mix', startLabel: '11:00' },
     { startHour: 18, endHour: 22, name: 'Jornal Repórter Brasil News', startLabel: '18:00' },
     { startHour: 22, endHour: 24, name: 'Falando de Amor & Love Songs', startLabel: '22:00' }
@@ -3295,6 +3307,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
   const isOfficialRadioProgram = (raw: string): boolean => {
     if (!isRealVoxhdTitle(raw)) return false;
+    if (isBlockedDomainOrAd(raw)) return false;
     if (resolveMpbTrackMeta(raw)) return true;
     const cleaned = normalizeScheduleKey(raw);
     for (const prog of OFFICIAL_RADIO_PROGRAMS) {
@@ -3498,6 +3511,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   };
 
   const isBreakBedTrack = (artist: string, song: string, voxhdRaw: string = ''): boolean => {
+    if (isBlockedDomainOrAd(`${artist} ${song}`) || isBlockedDomainOrAd(voxhdRaw)) {
+      return true;
+    }
     // Regra oficial: se houver metadado real da VoxHD, tudo o que NÃO for programa ou música oficial é intervalo
     if (isRealVoxhdTitle(voxhdRaw)) {
       return !isOfficialRadioProgram(voxhdRaw);
@@ -3534,6 +3550,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
   const isValidServerSong = (artist: string, song: string): boolean => {
     if (!artist || !song) return false;
+    if (isBlockedDomainOrAd(artist) || isBlockedDomainOrAd(song) || isBlockedDomainOrAd(`${artist} ${song}`)) return false;
     if (isBreakBedTrack(artist, song)) return false;
     const combined = normText(`${artist} ${song}`).toUpperCase();
     if (/\bBLOCO\w*\b/i.test(combined) || combined.includes('BLOCO')) return false;
@@ -3544,6 +3561,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       'AO VIVO', 'COMERCIAL', 'STREAM', 'VOXHD', 'PROGRAMA',
       'LOCUCAO', 'IDENTIFICADOR', 'SWEEPER', 'JINGLE', 'RADIO',
       'SOULPRODMUSIC', 'BLOCO', 'HORA CERTA', 'FELIZ NATAL',
+      'NATALHOST', 'WEB TV', 'WEBTV', 'CRIE SUA', 'PAINELAUDIOCAST',
       'CUIDA TU SUENO', 'MARAVILLOSA MUSICA', 'MUSICA PARA DORMIR',
       'PARA DORMIR', 'SONIDOS PARA DORMIR', 'DORMIR SIETE', 'RELAJANTE',
       'SLEEP MUSIC', 'DEEP SLEEP', 'LULLABY', 'MEDITATION', 'MEDITACAO',
@@ -3560,20 +3578,22 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
   const resolveDirectMusicTrackMeta = (
     raw: string,
-    now: number = Date.now()
+    now: number = Date.now(),
+    preferredProgram: string = ''
   ): { artist: string; song: string; program: string } | null => {
     const cleanRaw = (raw || '')
       .replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, '')
       .replace(/\s+/g, ' ')
       .trim();
     if (!cleanRaw || cleanRaw.length < 5) return null;
+    if (isBlockedDomainOrAd(cleanRaw)) return null;
     const normAll = normalizeScheduleKey(cleanRaw);
     if (!normAll) return null;
     if (
       /^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) ||
       /^\d+\s*[-–]\s*/.test(cleanRaw) ||
       /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) ||
-      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal)\b/i.test(normAll)
+      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal|natalhost|webtv|crie sua)\b/i.test(normAll)
     ) {
       return null;
     }
@@ -3596,12 +3616,16 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         .toLowerCase()
         .replace(/(?:^|\s)\S/g, (ch) => ch.toUpperCase());
     }
-    let activeProgram = 'Brasil Líder FM';
-    if (!isSpWeekend(new Date(now))) {
+    let activeProgram = '';
+    if (preferredProgram && !isBlockedDomainOrAd(preferredProgram)) {
+      activeProgram = preferredProgram.trim();
+    }
+    if (!activeProgram && !isSpWeekend(new Date(now))) {
       const h = getSpHourNumber(new Date(now));
       const blk = WEEKDAY_HOUR_BLOCKS.find((b) => h >= b.startHour && h < b.endHour) || WEEKDAY_HOUR_BLOCKS[0];
       if (blk) activeProgram = blk.name;
     }
+    if (!activeProgram) activeProgram = 'Brasil Líder FM';
     return { artist: artistPart, song: songPart, program: activeProgram };
   };
   void loadScheduleEntries();
@@ -3637,6 +3661,15 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     songs: []
   };
 
+  const sortDailySongsDesc = (songs: ServerDailySong[]): ServerDailySong[] => {
+    return [...songs].sort((a, b) => {
+      const ta = Number(a?.ts || 0);
+      const tb = Number(b?.ts || 0);
+      if (tb !== ta) return tb - ta;
+      return String(b?.hora || '').localeCompare(String(a?.hora || ''));
+    });
+  };
+
   const loadServerDailyStore = async () => {
     try {
       const fs = await import('fs');
@@ -3645,12 +3678,14 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         const parsed = JSON.parse(raw);
         const todayKey = getSpDateKey();
         if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.songs)) {
-          const validFiltered = parsed.songs
-            .filter((s: any) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica))
-            .map((s: any) => ({
-              ...s,
-              programa: s.programa ? cleanProgramName(String(s.programa)) : ''
-            }));
+          const validFiltered = sortDailySongsDesc(
+            parsed.songs
+              .filter((s: any) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica))
+              .map((s: any) => ({
+                ...s,
+                programa: s.programa ? cleanProgramName(String(s.programa)) : ''
+              }))
+          );
           dailyStore = {
             dateKey: todayKey,
             songs: validFiltered
@@ -3675,6 +3710,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     if (dailyStore.dateKey !== todayKey) {
       dailyStore = { dateKey: todayKey, songs: [] };
       void saveServerDailyStore();
+    } else if (dailyStore.songs.length > 1) {
+      dailyStore.songs = sortDailySongsDesc(dailyStore.songs);
     }
     return dailyStore;
   };
@@ -3721,6 +3758,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       programa: cleanProg,
       ts: now
     });
+    dailyStore.songs = sortDailySongsDesc(dailyStore.songs);
     if (dailyStore.songs.length > 250) {
       dailyStore.songs.length = 250;
     }
@@ -3734,6 +3772,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   let estimatedBreakDurationMs = 180000; // Fallback caso a grade ainda não tenha travado o índice
   let lastVoxhdCache = { raw: '', ts: 0 };
   let scheduleCursorIdx = -1;
+  let scheduleCursorConfidence = 0;
   let scheduleTrackStartedAt = 0;
   let lastScheduleSyncedNorm = '';
   const recentScheduleHistory: string[] = [];
@@ -3770,7 +3809,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
     try {
       const q = encodeURIComponent(`${artist} ${song}`.trim());
-      const resp = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=3`, {
+      const resp = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=6`, {
         signal: AbortSignal.timeout(2500)
       });
       if (resp.ok) {
@@ -3778,11 +3817,15 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         const results = Array.isArray(data?.results) ? data.results : [];
         const normArt = normText(artist);
         const normSng = normText(song);
-        const best = results.find((r: any) =>
-          normText(r?.trackName || '').includes(normSng) || normSng.includes(normText(r?.trackName || ''))
-        ) || results.find((r: any) =>
-          normText(r?.artistName || '').includes(normArt)
-        ) || results[0];
+        const matchingTracks = results.filter((r: any) =>
+          (normText(r?.trackName || '').includes(normSng) || normSng.includes(normText(r?.trackName || ''))) &&
+          (normText(r?.artistName || '').includes(normArt) || normArt.includes(normText(r?.artistName || '')))
+        );
+        const pool = matchingTracks.length > 0 ? matchingTracks : results;
+        const fullLength = pool.find((r: any) => Number(r?.trackTimeMillis || 0) >= 120000);
+        const best = fullLength || pool.reduce((acc: any, r: any) =>
+          Number(r?.trackTimeMillis || 0) > Number(acc?.trackTimeMillis || 0) ? r : acc
+        , pool[0]);
         const ms = Number(best?.trackTimeMillis || 0);
         if (ms > 0) {
           itunesDurationCache.set(key, ms);
@@ -3946,6 +3989,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
         if (bestIdx >= 0 && (tieCount === 1 || scheduleCursorIdx < 0 || bestScore >= 3)) {
           scheduleCursorIdx = bestIdx;
+          scheduleCursorConfidence = bestScore;
           scheduleTrackStartedAt = newest.startedAtMs > 0 ? newest.startedAtMs : now;
           lastScheduleSyncedNorm = newest.norm;
           recentScheduleHistory.length = 0;
@@ -4024,12 +4068,13 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           );
           if (!already) {
             const tsUse = row.startedAtMs > 0 ? row.startedAtMs : now;
+            const progAtTrack = findProgramForTimestamp(tsUse) || named.program || fallbackProg || '';
             dailyStore.songs.unshift({
               id: `srv_hist_${tsUse}_${Math.random().toString(36).slice(2, 6)}`,
               cantor: named.artist,
               musica: named.song,
               hora: getSpTimeHHMM(new Date(tsUse)),
-              programa: named.program || fallbackProg || 'MPB',
+              programa: progAtTrack,
               ts: tsUse
             });
             updatedDaily = true;
@@ -4049,7 +4094,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         }
       }
       if (updatedDaily) {
-        dailyStore.songs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        dailyStore.songs = sortDailySongsDesc(dailyStore.songs);
         void saveServerDailyStore();
       }
     } catch {}
@@ -4184,7 +4229,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'Pop Internacional',
     'Manhã Com Cristo',
     'Diante do Altar',
-    'Gospel Retrô',
+    'Pediu Tocou',
     'Sertanejo Classe A',
     'Baú Sertanejo',
     'Retrô Hits',
@@ -4252,7 +4297,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
     const excludeKey = normText(refProg);
 
-    if (total > 0 && scheduleCursorIdx >= 0) {
+    if (total > 0 && scheduleCursorIdx >= 0 && scheduleCursorConfidence >= 6) {
       const cur = SCHEDULE_ENTRIES[scheduleCursorIdx];
       const curBaseMs = scheduleTrackStartedAt > 0 ? scheduleTrackStartedAt : now;
       const elapsedCurrentMs = Math.max(0, now - curBaseMs);
@@ -4275,27 +4320,15 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       }
     }
 
-    if (refProg) {
-      const activeOrder = activeScheduleMode === 'weekend' ? WEEKEND_PROGRAM_ORDER : OFFICIAL_PROGRAM_ORDER;
-      const idx = activeOrder.findIndex((p) => normText(p) === excludeKey);
-      if (idx >= 0) {
-        const nextProg = activeOrder[(idx + 1) % activeOrder.length];
-        const slotFallback = activeScheduleMode === 'weekday' ? getNextWeekdayHourBlock(now) : null;
-        return {
-          nextDifferentProgram: nextProg,
-          startsAtMs: 0,
-          startTimeHHMM: slotFallback ? slotFallback.startLabel : ''
-        };
-      }
-    }
-
     if (activeScheduleMode === 'weekday') {
       const slotFallback = getNextWeekdayHourBlock(now);
-      return {
-        nextDifferentProgram: slotFallback.name,
-        startsAtMs: 0,
-        startTimeHHMM: slotFallback.startLabel
-      };
+      if (slotFallback && (!excludeKey || normText(slotFallback.name) !== excludeKey)) {
+        return {
+          nextDifferentProgram: slotFallback.name,
+          startsAtMs: 0,
+          startTimeHHMM: slotFallback.startLabel
+        };
+      }
     }
 
     return { nextDifferentProgram: '', startsAtMs: 0, startTimeHHMM: '' };
@@ -4425,8 +4458,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
 
     const cleanProg = cleanProgramName(voxhdRaw);
-    const mpbMeta = resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now);
-    const diffProj = getNextDifferentProgramInfo(now, cleanProg);
+    const liveRecentProg = findProgramForTimestamp(now) || cleanProgramName(cached.program || '') || cleanProg;
+    const mpbMeta = resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now, liveRecentProg);
+    const diffProj = getNextDifferentProgramInfo(now, mpbMeta ? mpbMeta.program : cleanProg);
     const wasInInterval = cached.isInterval;
     const posNow = scheduleCursorIdx >= 0 && SCHEDULE_ENTRIES[scheduleCursorIdx] ? SCHEDULE_ENTRIES[scheduleCursorIdx].num : 0;
     if (mpbMeta) {
@@ -4630,15 +4664,15 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
                   ? `${normText(cached.artist)}::${normText(cached.song)}`
                   : '';
 
-                // Verifica duração real da música no iTunes (descarta toques/efeitos/vinhetas < 2 min)
+                // Verifica duração real da música no iTunes (prioriza versões completas >= 2 min e descarta vinhetas/efeitos curtos < 2 min)
                 const itunesDurMs = await checkItunesTrackDurationMs(recArtist, recSong);
-                if (itunesDurMs > 0 && itunesDurMs < 115000) {
+                if (itunesDurMs > 0 && itunesDurMs < 120000) {
                   pendingCandidate = null;
                   cached.timestamp = now;
                   return;
                 }
 
-                // Exige confirmação sustentada em capturas consecutivas após a 1ª música; na inicialização vazia, confirma imediatamente após validar Shazam+iTunes
+                // Confirma rapidamente em capturas consecutivas (4s) para não passar de 2 min no ar sem reconhecer
                 if (candKey !== currentKey && dailyStore.songs.length > 0) {
                   if (!pendingCandidate || pendingCandidate.key !== candKey) {
                     pendingCandidate = {
@@ -4648,13 +4682,13 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
                       firstSeenAt: now,
                       hits: 1
                     };
-                    nextDelayOverride = 5500;
+                    nextDelayOverride = 3500;
                     cached.timestamp = now;
                     return;
                   }
                   pendingCandidate.hits += 1;
-                  if (pendingCandidate.hits < 2 || now - pendingCandidate.firstSeenAt < 10000) {
-                    nextDelayOverride = 5500;
+                  if (pendingCandidate.hits < 2 || now - pendingCandidate.firstSeenAt < 4000) {
+                    nextDelayOverride = 3500;
                     cached.timestamp = now;
                     return;
                   }
@@ -4921,8 +4955,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
               const voxhdNow = await getFreshVoxhdTitle(1200);
               if (!isBreakBedTrack(recArtist, recSong, voxhdNow) && isValidServerSong(recArtist, recSong)) {
                 const durMs = await checkItunesTrackDurationMs(recArtist, recSong);
-                if (durMs === 0 || durMs >= 115000) {
-                  const progNow = cleanProgramName(voxhdNow || cached.program || '') || 'Brasil Líder FM';
+                if (durMs === 0 || durMs >= 120000) {
+                  const recentLiveProg = findProgramForTimestamp(Date.now());
+                  const progNow = cleanProgramName(voxhdNow || recentLiveProg || cached.program || '') || 'Brasil Líder FM';
                   if (dailyStore.songs.length === 0) await loadServerDailyStore();
                   recordServerDailySong(recArtist, recSong, progNow);
                   cached = {
@@ -4955,13 +4990,125 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           }
           await syncFromPlayedHistory(Date.now(), latestPlayedHistoryNewestFirst.length === 0);
           const store = ensureDailyStoreFresh();
-          const enrichedSongs = store.songs.map((s) => ({
+          const enrichedSongs = sortDailySongsDesc(store.songs).map((s) => ({
             ...s,
             programa: s.programa
               ? cleanProgramName(s.programa)
               : (findProgramForTimestamp(s.ts) || cleanProgramName(cached.program || '') || '')
           }));
           res.end(JSON.stringify({ ...store, songs: enrichedSongs }));
+          return;
+        }
+
+        if (req.url && req.url.startsWith('/api/listeners/ping')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          const urlObj = new URL(req.url, 'http://localhost');
+          const rawSid = (urlObj.searchParams.get('sid') || '').trim();
+          const sid = /^[a-zA-Z0-9_-]{4,64}$/.test(rawSid) ? rawSid : '';
+          const nowTs = Date.now();
+          const listenersMap: Map<string, number> = (globalThis as any).__radioActiveListenersMap || new Map<string, number>();
+          (globalThis as any).__radioActiveListenersMap = listenersMap;
+          if (sid) {
+            listenersMap.set(sid, nowTs);
+          }
+          for (const [k, lastSeen] of listenersMap.entries()) {
+            if (nowTs - lastSeen > 110000) {
+              listenersMap.delete(k);
+            }
+          }
+          const realActive = Math.max(sid ? 1 : 0, listenersMap.size);
+          res.end(JSON.stringify({ realActive }));
+          return;
+        }
+
+        if (req.url && req.url.startsWith('/api/weather/sp')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'sp_weather_real_v1';
+          const cachedWeather = apiResponseCache.get(cacheKey);
+          if (cachedWeather && Date.now() - cachedWeather.ts < 180000) {
+            res.end(cachedWeather.body);
+            return;
+          }
+
+          let tempC: number | null = null;
+          let isDay = 1;
+          let wmoCode = 2;
+          let precipMm = 0;
+          let cloudCover = 40;
+          let condition = '';
+
+          const [metarRes, omRes] = await Promise.allSettled([
+            fetch('https://aviationweather.gov/api/data/metar?ids=SBSP&format=json', {
+              signal: AbortSignal.timeout(3500),
+              headers: { 'User-Agent': 'RadioBrasilLiderFM/1.0' }
+            }).then((r) => (r.ok ? r.json() : null)),
+            fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.548&longitude=-46.636&current=temperature_2m,weather_code,is_day,precipitation,rain,showers,cloud_cover&timezone=America/Sao_Paulo', {
+              signal: AbortSignal.timeout(3500)
+            }).then((r) => (r.ok ? r.json() : null))
+          ]);
+
+          if (omRes.status === 'fulfilled' && omRes.value?.current) {
+            const cur = omRes.value.current;
+            if (typeof cur.temperature_2m === 'number') tempC = cur.temperature_2m;
+            if (typeof cur.is_day === 'number') isDay = cur.is_day;
+            if (typeof cur.weather_code === 'number') wmoCode = cur.weather_code;
+            precipMm = Math.max(
+              Number(cur.precipitation ?? 0) || 0,
+              Number(cur.rain ?? 0) || 0,
+              Number(cur.showers ?? 0) || 0
+            );
+            if (typeof cur.cloud_cover === 'number') cloudCover = cur.cloud_cover;
+          }
+
+          if (metarRes.status === 'fulfilled' && Array.isArray(metarRes.value) && metarRes.value[0]) {
+            const m = metarRes.value[0];
+            if (typeof m.temp === 'number' && !isNaN(m.temp)) {
+              tempC = m.temp;
+            }
+            const wx = String(m.wxString || '').toUpperCase().trim();
+            const cover = String(m.cover || '').toUpperCase().trim();
+            if (/\bTS\b|TSRA|VCTS/.test(wx)) {
+              condition = 'Tempestade';
+              wmoCode = 95;
+            } else if (/(?:^|[+-])(?:RA|DZ|SHRA|SHSN|GR)\b/.test(wx)) {
+              condition = 'Chovendo';
+              wmoCode = 61;
+            } else if (/\b(?:FG|BR|HZ)\b/.test(wx)) {
+              condition = 'Neblina';
+              wmoCode = 45;
+            } else {
+              // Sem precipitação real observada no aeroporto de Congonhas (SBSP)
+              if (cover === 'OVC' || cover === 'BKN') {
+                condition = (tempC !== null && tempC <= 15) ? 'Frio e Nublado' : 'Nublado';
+                wmoCode = 3;
+              } else if (cover === 'SCT' || cover === 'FEW') {
+                if (cloudCover <= 25 && cover === 'FEW') {
+                  condition = isDay === 0 ? 'Noite Limpa' : 'Ensolarado';
+                  wmoCode = 0;
+                } else {
+                  condition = 'Parcialmente Nublado';
+                  wmoCode = 2;
+                }
+              } else {
+                condition = (tempC !== null && tempC <= 15) ? (isDay === 0 ? 'Noite Fria' : 'Frio') : (isDay === 0 ? 'Noite Limpa' : 'Ensolarado');
+                wmoCode = 0;
+              }
+            }
+          }
+
+          const payload = JSON.stringify({
+            temp: tempC !== null ? Math.round(tempC) : 25,
+            isDay,
+            wmoCode,
+            precipMm,
+            cloudCover,
+            condition
+          });
+          apiResponseCache.set(cacheKey, { body: payload, ts: Date.now() });
+          res.end(payload);
           return;
         }
 
@@ -9949,11 +10096,11 @@ export function registerExternalServices(middlewares: any) {
           return;
         }
 
-        // ESPN NBA Resultados e Calendário (https://www.espn.com.br/nba/calendario/_/data/20261201)
+        // ESPN NBA Resultados e Calendário dinâmico (https://www.espn.com.br/nba/calendario)
         if (req.url && req.url.startsWith('/api/espn/nba-resultados')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
-          const cachedNba = apiResponseCache.get('espn_nba_scoreboard_v2');
+          const cachedNba = apiResponseCache.get('espn_nba_scoreboard_v3');
           if (cachedNba && Date.now() - cachedNba.ts < 45000) {
             res.end(cachedNba.body);
             return;
@@ -9962,10 +10109,12 @@ export function registerExternalServices(middlewares: any) {
           const mergedEventsMap = new Map<string, any>();
           try {
             const nowDt = new Date();
-            const spDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(nowDt).replace(/-/g, '');
-            const spTomorrowDt = new Date(nowDt.getTime() + 86400000);
-            const spTomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(spTomorrowDt).replace(/-/g, '');
-            const candidateDates = Array.from(new Set([spDate, spTomorrow, '20261201']));
+            const fmtYmd = (d: Date) =>
+              new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d).replace(/-/g, '');
+            const spToday = fmtYmd(nowDt);
+            const spTomorrow = fmtYmd(new Date(nowDt.getTime() + 86400000));
+            const spDayAfter = fmtYmd(new Date(nowDt.getTime() + 2 * 86400000));
+            const candidateDates = Array.from(new Set([spToday, spTomorrow, spDayAfter]));
             const urls = [
               'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?lang=pt&region=br',
               ...candidateDates.map(d => `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?lang=pt&region=br&dates=${d}`)
@@ -10130,7 +10279,198 @@ export function registerExternalServices(middlewares: any) {
             updatedAt: new Date().toISOString(),
             games: games.filter(g => g.homeName && g.awayName)
           });
-          apiResponseCache.set('espn_nba_scoreboard_v2', { body: bodyStr, ts: Date.now() });
+          apiResponseCache.set('espn_nba_scoreboard_v3', { body: bodyStr, ts: Date.now() });
+          res.end(bodyStr);
+          return;
+        }
+
+        // ESPN NFL Resultados e Calendário (https://www.espn.com.br/nfl/calendario)
+        if (req.url && req.url.startsWith('/api/espn/nfl')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cachedNfl = apiResponseCache.get('espn_nfl_scoreboard_v1');
+          if (cachedNfl && Date.now() - cachedNfl.ts < 60000) {
+            res.end(cachedNfl.body);
+            return;
+          }
+          const nflMap = new Map<string, any>();
+          try {
+            const nowDt = new Date();
+            const fmtYmd = (d: Date) =>
+              new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d).replace(/-/g, '');
+            const weekRange = `${fmtYmd(new Date(nowDt.getTime() - 2 * 86400000))}-${fmtYmd(new Date(nowDt.getTime() + 6 * 86400000))}`;
+            const urls = [
+              'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?lang=pt&region=br',
+              `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?lang=pt&region=br&dates=${weekRange}`
+            ];
+            const resList = await Promise.allSettled(
+              urls.map(u => fetch(u, { signal: AbortSignal.timeout(6500), headers: { 'User-Agent': 'Mozilla/5.0' } }))
+            );
+            for (const rr of resList) {
+              if (rr.status !== 'fulfilled' || !rr.value.ok) continue;
+              try {
+                const j: any = await rr.value.json();
+                for (const ev of (Array.isArray(j?.events) ? j.events : [])) {
+                  const id = String(ev?.id || '').trim();
+                  if (id && !nflMap.has(id)) nflMap.set(id, ev);
+                }
+              } catch {}
+            }
+          } catch {}
+
+          const games = Array.from(nflMap.values()).sort((a: any, b: any) => {
+            const stA = String(a?.status?.type?.state || 'pre');
+            const stB = String(b?.status?.type?.state || 'pre');
+            const rank = (s: string) => (s === 'in' ? 0 : (s === 'pre' ? 1 : 2));
+            if (rank(stA) !== rank(stB)) return rank(stA) - rank(stB);
+            return new Date(a?.date || 0).getTime() - new Date(b?.date || 0).getTime();
+          }).slice(0, 20).map((ev: any) => {
+            const comp = ev?.competitions?.[0];
+            const competitors = Array.isArray(comp?.competitors) ? comp.competitors : [];
+            const home = competitors.find((c: any) => c.homeAway === 'home') || competitors[0];
+            const away = competitors.find((c: any) => c.homeAway === 'away') || competitors[1];
+            const stType = ev?.status?.type || comp?.status?.type || {};
+            const state = String(stType.state || 'pre');
+            const isLive = state === 'in';
+            const isFinal = state === 'post';
+            let dayLabel = '';
+            let timeLabel = '';
+            if (ev?.date) {
+              try {
+                const dt = new Date(ev.date);
+                if (!isNaN(dt.getTime())) {
+                  dayLabel = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }).format(dt);
+                  timeLabel = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).format(dt);
+                }
+              } catch {}
+            }
+            let statusText = String(stType.shortDetail || stType.detail || timeLabel || 'NFL').trim();
+            if (isFinal) statusText = statusText.replace(/^Final$/i, 'ENCERRADO');
+            if (isLive && !statusText) statusText = 'AO VIVO';
+            return {
+              id: String(ev?.id || `nfl_${Math.random().toString(36).slice(2, 8)}`),
+              dateIso: String(ev?.date || ''),
+              dayLabel,
+              timeLabel,
+              homeName: String(home?.team?.shortDisplayName || home?.team?.displayName || '').trim(),
+              homeAbbr: String(home?.team?.abbreviation || '').trim(),
+              homeLogo: String(home?.team?.logo || '').trim(),
+              homeScore: state === 'pre' ? null : String(home?.score ?? '0'),
+              awayName: String(away?.team?.shortDisplayName || away?.team?.displayName || '').trim(),
+              awayAbbr: String(away?.team?.abbreviation || '').trim(),
+              awayLogo: String(away?.team?.logo || '').trim(),
+              awayScore: state === 'pre' ? null : String(away?.score ?? '0'),
+              state,
+              isLive,
+              isFinal,
+              statusText
+            };
+          }).filter(g => g.homeName && g.awayName);
+
+          const bodyStr = JSON.stringify({ updatedAt: new Date().toISOString(), games });
+          apiResponseCache.set('espn_nfl_scoreboard_v1', { body: bodyStr, ts: Date.now() });
+          res.end(bodyStr);
+          return;
+        }
+
+        // ESPN MMA Fightcenter (https://www.espn.com.br/mma/fightcenter)
+        if (req.url && req.url.startsWith('/api/espn/mma-fightcenter')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cachedMma = apiResponseCache.get('espn_mma_fightcenter_v1');
+          if (cachedMma && Date.now() - cachedMma.ts < 60000) {
+            res.end(cachedMma.body);
+            return;
+          }
+
+          const bouts: Array<{
+            id: string;
+            eventTitle: string;
+            weightClass: string;
+            dayLabel: string;
+            timeLabel: string;
+            statusText: string;
+            state: string;
+            isLive: boolean;
+            isFinal: boolean;
+            fighter1Name: string;
+            fighter1Photo: string;
+            fighter1Record: string;
+            fighter2Name: string;
+            fighter2Photo: string;
+            fighter2Record: string;
+          }> = [];
+
+          try {
+            const mmaResp = await fetch('https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?lang=pt&region=br', {
+              signal: AbortSignal.timeout(6500),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (mmaResp.ok) {
+              const mmaJson: any = await mmaResp.json();
+              const events = Array.isArray(mmaJson?.events) ? mmaJson.events : [];
+              for (const ev of events.slice(0, 4)) {
+                const eventTitle = String(ev?.shortName || ev?.name || 'UFC / MMA').trim();
+                let dayLabel = '';
+                let timeLabel = '';
+                if (ev?.date) {
+                  try {
+                    const dt = new Date(ev.date);
+                    if (!isNaN(dt.getTime())) {
+                      dayLabel = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }).format(dt);
+                      timeLabel = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).format(dt);
+                    }
+                  } catch {}
+                }
+                const comps = Array.isArray(ev?.competitions) ? ev.competitions : [];
+                for (const comp of comps.slice(0, 12)) {
+                  const athletes = Array.isArray(comp?.competitors) ? comp.competitors : [];
+                  const f1 = athletes[0];
+                  const f2 = athletes[1];
+                  if (!f1 || !f2) continue;
+                  const f1Name = String(f1?.athlete?.displayName || f1?.athlete?.shortName || '').trim();
+                  const f2Name = String(f2?.athlete?.displayName || f2?.athlete?.shortName || '').trim();
+                  if (!f1Name || !f2Name) continue;
+                  const f1Id = String(f1?.athlete?.id || '').trim();
+                  const f2Id = String(f2?.athlete?.id || '').trim();
+                  const f1Photo = String(
+                    f1?.athlete?.headshot?.href ||
+                    f1?.athlete?.headshot ||
+                    (f1Id ? `https://a.espncdn.com/i/headshots/mma/players/full/${f1Id}.png` : '')
+                  ).trim();
+                  const f2Photo = String(
+                    f2?.athlete?.headshot?.href ||
+                    f2?.athlete?.headshot ||
+                    (f2Id ? `https://a.espncdn.com/i/headshots/mma/players/full/${f2Id}.png` : '')
+                  ).trim();
+                  const stType = comp?.status?.type || ev?.status?.type || {};
+                  const state = String(stType?.state || 'pre');
+                  const weightClass = String(comp?.type?.text || comp?.type?.abbreviation || '').trim();
+                  const statusText = String(stType?.shortDetail || stType?.detail || timeLabel || 'MMA').trim();
+                  bouts.push({
+                    id: String(comp?.id || `${ev?.id}_${bouts.length}`),
+                    eventTitle,
+                    weightClass,
+                    dayLabel,
+                    timeLabel,
+                    statusText: state === 'post' ? statusText.replace(/^Final$/i, 'ENCERRADA') : statusText,
+                    state,
+                    isLive: state === 'in',
+                    isFinal: state === 'post',
+                    fighter1Name: f1Name,
+                    fighter1Photo: f1Photo,
+                    fighter1Record: String(f1?.records?.[0]?.summary || '').trim(),
+                    fighter2Name: f2Name,
+                    fighter2Photo: f2Photo,
+                    fighter2Record: String(f2?.records?.[0]?.summary || '').trim()
+                  });
+                }
+              }
+            }
+          } catch {}
+
+          const bodyStr = JSON.stringify({ updatedAt: new Date().toISOString(), bouts });
+          apiResponseCache.set('espn_mma_fightcenter_v1', { body: bodyStr, ts: Date.now() });
           res.end(bodyStr);
           return;
         }
@@ -10657,7 +10997,7 @@ export function registerExternalServices(middlewares: any) {
           return;
         }
 
-        // Timeline contínua 24h para as 3 playlists em sequência da página Início
+        // Timeline contínua 24h para as 26 playlists em sequência da página Início
         if (req.url && req.url.startsWith('/api/youtube/playlist-timeline')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
@@ -10667,9 +11007,39 @@ export function registerExternalServices(middlewares: any) {
           const defaultLists = [
             'PL0fnVLC14IwwrqxmluAw6lzW6XF7hNVKf',
             'PLI4c3uchCI7UQxnvjwpN-bfXcyg3M6fKh',
-            'PL0NPylh1s2DKzOFgk_cDW-ay-ClxnppW-'
+            'PL0NPylh1s2DKzOFgk_cDW-ay-ClxnppW-',
+            'PLGKUTvaublRWQqPPR94GF84IO1WayIUgJ',
+            'PLKbUCgGyA9Vj15TUl9zYMuurdhCPIMVuc',
+            'PLLxaXsI6D7eJe4oQhBsK_zmo633juMfd-',
+            'PL0VFGkqlYy0BE5oxJiYwcj0b3t3F9prGz',
+            'PLmyAPRLQRJ6lMbAdXYGuyZ627Y9RoX25i',
+            'PLOpyVHYg_wjuVo-wnoewywSBzOQ2QxZ19',
+            'PLI7qLLUHFCTamQazR9X3l6ZlpD108qqMH',
+            'PLjwDi_dm6srmei88USvQnW6fpyI64JyPZ',
+            'PLjwDi_dm6srlAU54JHsDwaMWb9jmTvysq',
+            'PL_Q15fKxrBb4pxTp2zQm6zZU3-h4dlm05',
+            'PLPl-cIhgPUXPXuoqxDbR52mcQ3RwbwwHi',
+            'PLrzuA2--JVdSPr5FdYtBixGMw9uCWfsSi',
+            'PLk1Px8r0lYVUSkkPKSWI_aYLc05tcJ5Wk',
+            'PLheCHwt6dKsV1mMqRGro0JZapzlDO8fR1',
+            'PLMjwKxlkmGEeGcEuqZBy08pgkc6JuFXHA',
+            'PLoaQLiDfb8DZyJzxSDBKdD6RRhA3TExcl',
+            'PLYC4lusNk7gr7KHZ5pfhQqtdQoUKSGxZw',
+            'PLDwF6sMWu2c0Pt0UlmNRlAO0HBFysAZ38',
+            'PLDaS41swcpUg9JlAYTuvWB4Vb-7iSTIQa',
+            'PLpaVAqr9bdTSqt4s9RDLqM_TZJpCLeEnP',
+            'PLnEnDWOsGnuyzFdm6qjUSNSHoa2RnHphU',
+            'PLIyhNxA0JmuwYmkaoclIqR6lQfV2GGXsw',
+            'PLoqcme0Bi2Mw6Lyml1rGTwWugTxh-Kk1f'
           ];
-          const defaultAnchors = ['k6M5C-oKw9k', '0habxsuXW4g', 's1ysoohV_zA'];
+          const defaultAnchors = [
+            'k6M5C-oKw9k', '0habxsuXW4g', 's1ysoohV_zA',
+            'umMIcZODm2k', 'KnKL6lM1q40', 'IhZo29wScUs', 'KQ6zr6kCPj8', 'TIy3n2b7V9k',
+            'v7rXgogsqs0', 'apgVoAfDELc', 'Tqdi6BZUWr4', 'kNJPalON82E', 'LYsaKn8FRhc',
+            'L3b2gRB7YVc', 'ZBlFB8_nelU', 'OH6mv_pCZFU', 'inI4ifVJ0NU', 't8FLEIFIAfQ',
+            'v26bo3dX08Y', 'i_hHtddroyk', 'v9mGFXaL5z4', 'GdiWYvwh86c', 'Tw6vosUnGdc',
+            '8XNaPX6MKlU', 'EDxR5OzuKgE', 'DyGNfbKkMVE'
+          ];
           const rawLists = urlObj.searchParams.get('lists') || urlObj.searchParams.get('list') || '';
           const rawAnchors = urlObj.searchParams.get('anchors') || urlObj.searchParams.get('anchor') || '';
           const playlistIds = rawLists
@@ -10679,7 +11049,7 @@ export function registerExternalServices(middlewares: any) {
             ? rawAnchors.split(',').map(s => s.trim())
             : defaultAnchors;
 
-          const cacheKey = `yt_timeline_v3_${playlistIds.join('_')}_${anchors.join('_')}`;
+          const cacheKey = `yt_timeline_v4_${playlistIds.length}_${playlistIds.slice(0, 4).join('_')}`;
           const cached = apiResponseCache.get(cacheKey);
           const EPOCH_START_SEC = 1700000000;
 
@@ -10695,7 +11065,7 @@ export function registerExternalServices(middlewares: any) {
             const listVideos: Array<{ videoId: string; title: string; durationSec: number }> = [];
             try {
               const rssResp = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(plId)}`, {
-                signal: AbortSignal.timeout(5500),
+                signal: AbortSignal.timeout(4500),
                 headers: { 'User-Agent': 'Mozilla/5.0' }
               });
               if (rssResp.ok) {
@@ -10716,31 +11086,44 @@ export function registerExternalServices(middlewares: any) {
                 }
               }
             } catch {}
-            if (listVideos.length > 0 && anchorId) {
+            if (anchorId) {
               const anchorIdx = listVideos.findIndex((v) => v.videoId === anchorId);
               if (anchorIdx > 0) {
-                return [...listVideos.slice(anchorIdx), ...listVideos.slice(0, anchorIdx)];
+                return [...listVideos.slice(anchorIdx), ...listVideos.slice(0, anchorIdx)].slice(0, 10);
+              }
+              if (anchorIdx === -1) {
+                return [{ videoId: anchorId, title: 'Brasil Líder TV', durationSec: 240 }, ...listVideos].slice(0, 10);
               }
             }
-            return listVideos;
+            return listVideos.slice(0, 10);
           };
 
           const playlistResults = await Promise.all(
             playlistIds.map((plId, idx) => fetchSinglePlaylist(plId, anchors[idx] || ''))
           );
-          let videos: Array<{ videoId: string; title: string; durationSec: number }> = playlistResults.flat();
+          const dedupSeen = new Set<string>();
+          let videos: Array<{ videoId: string; title: string; durationSec: number }> = [];
+          const maxLen = Math.max(0, ...playlistResults.map(r => r.length));
+          for (let round = 0; round < maxLen; round++) {
+            for (let pIdx = 0; pIdx < playlistResults.length; pIdx++) {
+              const cand = playlistResults[pIdx][round];
+              if (cand && cand.videoId && !dedupSeen.has(cand.videoId)) {
+                dedupSeen.add(cand.videoId);
+                videos.push(cand);
+              }
+            }
+          }
 
           if (videos.length === 0) {
             videos = [
               { videoId: 'k6M5C-oKw9k', title: 'Ne-Yo - Miss Independent', durationSec: 240 },
-              { videoId: 'GJ26gAc7BtU', title: 'Chris Brown - Say Goodbye', durationSec: 260 },
-              { videoId: 'eNII9PDlFJ0', title: 'Chris Brown - Kiss Kiss', durationSec: 250 },
               { videoId: '0habxsuXW4g', title: 'Mariah Carey - We Belong Together', durationSec: 205 },
-              { videoId: '8XNaPX6MKlU', title: 'Mary J. Blige - Be Without You', durationSec: 250 },
-              { videoId: 'H64QG4UsrGI', title: 'Mario - Let Me Love You', durationSec: 255 },
               { videoId: 's1ysoohV_zA', title: 'The Human League - Human', durationSec: 225 },
-              { videoId: 'uPudE8nDog0', title: "The Human League - Don't You Want Me", durationSec: 235 },
-              { videoId: 'p3j2NYZ8FKs', title: 'Pet Shop Boys - West End Girls', durationSec: 245 }
+              ...defaultAnchors.slice(3).map((vid, idx) => ({
+                videoId: vid,
+                title: `Clipe Musical ${idx + 4}`,
+                durationSec: 240
+              }))
             ];
           } else {
             const probeLimit = Math.min(videos.length, 45);

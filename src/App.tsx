@@ -241,12 +241,13 @@ export default function App() {
       <div className="ticker-filter-dots-bar" id="tickerFilterDotsBar" aria-label="Filtrar assunto do letreiro">
         <button
           type="button"
+          id="tickerFilterPinnedBtn"
           className="ticker-filter-dot-btn ticker-filter-pinned-btn is-active"
           data-topic="all"
-          title="Voltar ao letreiro principal"
+          title="Voltar ao letreiro principal (recomeçar do 1º assunto)"
           onClick={() => (window as any).setTickerTopicFilter?.('all')}
         >
-          <span className="ticker-filter-green-dot" />
+          <span className="ticker-filter-green-dot" id="tickerPrincipalActiveNum">1</span>
           <span>Principal</span>
         </button>
         <div className="ticker-filter-dots-scroll-viewport">
@@ -257,7 +258,9 @@ export default function App() {
                   { topic: 'clima', label: 'Clima Tempo' },
                   { topic: 'estacao_ano', label: 'Estação do Ano' },
                   { topic: 'espn', label: 'ESPN Futebol' },
-                  { topic: 'espn_nba', label: 'NBA Resultados' },
+                  { topic: 'espn_nba', label: 'NBA Calendário' },
+                  { topic: 'espn_nfl', label: 'NFL Calendário' },
+                  { topic: 'espn_mma', label: 'MMA Fightcenter' },
                   { topic: 'lance', label: 'Lance!' },
                   { topic: 'dazn', label: 'DAZN News' },
                   { topic: 'onefootball', label: 'OneFootball' },
@@ -323,7 +326,7 @@ export default function App() {
                   { topic: 'tv_agora', label: 'Na TV Agora' },
                   { topic: 'saimo_tv', label: 'Saimo TV' },
                   { topic: 'ofertas', label: 'Ofertas' }
-                ].map((item) => (
+                ].map((item, topicIdx) => (
                   <button
                     key={`${dupIdx}_${item.topic}`}
                     type="button"
@@ -332,7 +335,7 @@ export default function App() {
                     title={`Filtrar letreiro: ${item.label}`}
                     onClick={() => (window as any).setTickerTopicFilter?.(item.topic)}
                   >
-                    <span className="ticker-filter-green-dot" />
+                    <span className="ticker-filter-green-dot">{topicIdx + 1}</span>
                     <span>{item.label}</span>
                   </button>
                 ))}
@@ -391,7 +394,7 @@ export default function App() {
                 window.goTo?.('page-futebol');
               }}
             >
-              Futebol na TV
+              Placar Esportivo
             </a>
             <a
               className="nav-link"
@@ -450,6 +453,17 @@ export default function App() {
             </a>
           </div>
           <div className="nav-actions">
+            <button
+              type="button"
+              id="btnProgramNotif"
+              className="player-notif-btn"
+              title="Ativar notificações da Rádio Brasil Líder FM"
+              aria-label="Ativar notificações"
+              onClick={() => (window as any).toggleProgramNotifications?.()}
+            >
+              <i className="fa-solid fa-bell" />
+              <span className="player-notif-label" id="btnProgramNotifLabel">Notificações</span>
+            </button>
             <button aria-label="Menu" className="menu-toggle" onClick={() => window.openDrawer?.()}>
               <i className="fa-solid fa-bars" />
             </button>
@@ -504,7 +518,7 @@ export default function App() {
               window.goTo?.('page-futebol');
             }}
           >
-            Futebol na TV <i className="fa-solid fa-chevron-right" />
+            Placar Esportivo <i className="fa-solid fa-chevron-right" />
           </a>
           <a
             className="drawer-link"
@@ -730,6 +744,36 @@ export default function App() {
                 {/* Preenchido dinamicamente */}
               </div>
             </div>
+
+            {/* CALENDÁRIO NFL (ESPN) */}
+            <div id="espn-nfl-calendar-wrap" style={{ marginTop: '34px', width: '100%' }}>
+              <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(1,51,105,0.12)', color: '#013369', fontSize: '11px', fontWeight: 900, padding: '5px 14px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' }}>
+                  <span>CALENDÁRIO E RESULTADOS NFL • ESPN</span>
+                </div>
+                <h3 style={{ fontSize: 'clamp(16px, 3.6vw, 21px)', fontWeight: 900, color: 'var(--blue-deep)', margin: 0 }}>
+                  Jogos e Escudos da NFL
+                </h3>
+              </div>
+              <div id="espnNflCalendarContainer" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px', width: '100%' }}>
+                {/* Preenchido dinamicamente */}
+              </div>
+            </div>
+
+            {/* MMA FIGHTCENTER (ESPN) */}
+            <div id="espn-mma-calendar-wrap" style={{ marginTop: '34px', width: '100%' }}>
+              <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(210,10,10,0.12)', color: '#b91c1c', fontSize: '11px', fontWeight: 900, padding: '5px 14px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' }}>
+                  <span>MMA FIGHTCENTER • ESPN</span>
+                </div>
+                <h3 style={{ fontSize: 'clamp(16px, 3.6vw, 21px)', fontWeight: 900, color: 'var(--blue-deep)', margin: 0 }}>
+                  Card e Confrontos ao Vivo no MMA / UFC
+                </h3>
+              </div>
+              <div id="espnMmaCalendarContainer" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px', width: '100%' }}>
+                {/* Preenchido dinamicamente */}
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -840,11 +884,17 @@ export default function App() {
                 <div className="prog-host"><div className="avatar-mini">JC</div>Informação &amp; Pop Internacional</div>
                 <p className="prog-desc">Jornal Café com Notícias, Jornal Repórter Brasil News, Disco, 80s Pop e Pop Internacional para começar o dia informado.</p>
               </div>
-              <div className="prog-card" data-start-hour="7" data-end-hour="11">
-                <div className="prog-time"><span className="prog-time-text">07h às 11h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+              <div className="prog-card" data-start-hour="7" data-end-hour="10">
+                <div className="prog-time"><span className="prog-time-text">07h às 10h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
                 <h3 className="prog-name">Manhã Com Cristo</h3>
                 <div className="prog-host"><div className="avatar-mini">MC</div>Louvor &amp; Fé</div>
-                <p className="prog-desc">Manhã Com Cristo, Diante do Altar, Gospel Retrô, Oro Por Você e mensagens diárias de fé e esperança.</p>
+                <p className="prog-desc">Manhã Com Cristo, Diante do Altar, Oro Por Você e mensagens diárias de fé e esperança.</p>
+              </div>
+              <div className="prog-card" data-start-hour="10" data-end-hour="11">
+                <div className="prog-time"><span className="prog-time-text">10h às 11h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Pediu Tocou</h3>
+                <div className="prog-host"><div className="avatar-mini">PT</div>Clássicos dos Anos 80</div>
+                <p className="prog-desc">Das 10h às 11h: Pediu Tocou tocando as músicas dos Anos 80. Confira!</p>
               </div>
               <div className="prog-card" data-start-hour="11" data-end-hour="18">
                 <div className="prog-time"><span className="prog-time-text">11h às 18h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
@@ -1093,10 +1143,11 @@ export default function App() {
 
       {/* ANÚNCIOS E OFERTAS DO ATACADÃO NO RODAPÉ */}
       <div id="rodape-atacadao-section" style={{ width: '100%', maxWidth: '1240px', margin: '44px auto 20px auto', padding: '0 16px', boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginBottom: '14px', background: 'transparent', border: 'none', padding: 0 }}>
-          <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--blue-deep)', margin: 0, letterSpacing: '-0.3px' }}>
-            Promoções Atacadão, Sadia & Perdigão
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', marginBottom: '20px', background: 'transparent', border: 'none', padding: 0 }}>
+          <h3 style={{ fontSize: 'clamp(22px, 4vw, 28px)', fontWeight: 900, color: 'var(--blue-deep)', margin: '0 0 8px 0', letterSpacing: '-0.4px', textTransform: 'uppercase' }}>
+            Ofertas
           </h3>
+          <div style={{ width: '72px', height: '4px', borderRadius: '99px', background: 'linear-gradient(90deg, var(--green), var(--yellow))' }} />
         </div>
         <div className="apoiadores-marquee-container" style={{ padding: '4px 0 16px 0' }}>
           <div className="apoiadores-marquee-track">

@@ -213,9 +213,9 @@ export const curiosidadesFutebol = [
 
 export const curiosidadesDoDiaCompletas = [
   {
-    tema: 'CIÊNCIA & NATUREZA',
-    titulo: 'Por que o céu é azul?',
-    conteudo: 'A luz do Sol viaja em ondas de várias cores. Quando ela atinge a atmosfera terrestre, os comprimentos de onda azuis, que são menores e mais rápidos, são espalhados com muito mais facilidade pelos gases do ar (efeito Rayleigh), tingindo todo o céu de azul.'
+    tema: 'CORPO HUMANO & RECORDES',
+    titulo: 'O coração humano bate mais de 100 mil vezes por dia',
+    conteudo: 'Todos os dias, o coração bombeia cerca de 7.500 litros de sangue por todo o organismo, batendo em média 100.000 vezes diariamente sem descanso durante toda a vida.'
   },
   {
     tema: 'HISTÓRIA & GASTRONOMIA',
@@ -3611,7 +3611,8 @@ export const CLICKBUS_PROMOCOES_DATA = [
 export const GRADE_PROGRAMACAO_HORARIOS = [
   { startHour: 0, endHour: 5, horaTexto: '00h às 05h', nome: 'Insônia & The Music Off Time', locutor: 'Programação da Madrugada', descricao: 'Clássicos românticos, R&B, Disco, 80s Pop, Insônia e The Music Off Time durante toda a madrugada.' },
   { startHour: 5, endHour: 7, horaTexto: '05h às 07h', nome: 'Jornal Café com Notícias', locutor: 'Informação & Pop Internacional', descricao: 'Jornal Café com Notícias, Jornal Repórter Brasil News, Disco, 80s Pop e Pop Internacional para começar o dia informado.' },
-  { startHour: 7, endHour: 11, horaTexto: '07h às 11h', nome: 'Manhã Com Cristo', locutor: 'Louvor & Fé', descricao: 'Manhã Com Cristo, Diante do Altar, Gospel Retrô, Oro Por Você e mensagens diárias de fé e esperança.' },
+  { startHour: 7, endHour: 10, horaTexto: '07h às 10h', nome: 'Manhã Com Cristo', locutor: 'Louvor & Fé', descricao: 'Manhã Com Cristo, Diante do Altar, Oro Por Você e mensagens diárias de fé e esperança.' },
+  { startHour: 10, endHour: 11, horaTexto: '10h às 11h', nome: 'Pediu Tocou', locutor: 'Clássicos dos Anos 80', descricao: 'Das 10h às 11h: Pediu Tocou tocando as músicas dos Anos 80. Confira!' },
   { startHour: 11, endHour: 18, horaTexto: '11h às 18h', nome: 'Brasil Líder Mix', locutor: 'Sucessos ao Vivo', descricao: 'Sertanejo Classe A, Baú Sertanejo, Retrô Hits, Vibe Mix, Pop Play, Top Play, Music Pop e Nitro Music.' },
   { startHour: 18, endHour: 22, horaTexto: '18h às 22h', nome: 'Jornal Repórter Brasil News', locutor: 'Jornalismo & Românticas', descricao: 'Resumo jornalístico no Jornal Repórter Brasil News seguido de Falando de Amor, Love Nejo e Cidade Love.' },
   { startHour: 22, endHour: 24, horaTexto: '22h às 00h', nome: 'Falando de Amor & Love Songs', locutor: 'Clima Romântico', descricao: 'Falando de Amor, Love Music, Love Songs e R&B para encerrar a noite na melhor companhia.' }

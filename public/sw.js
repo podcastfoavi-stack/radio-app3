@@ -1,3 +1,7 @@
+try {
+  importScripts('https://cdn.pushalert.co/sw-90959.js');
+} catch (e) {}
+
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
