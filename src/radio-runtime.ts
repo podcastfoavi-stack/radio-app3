@@ -1966,20 +1966,7 @@ export function initRadioRuntime() {
   }
 
   function syncProgramNotifButtonUI() {
-    const btn = $('btnProgramNotif');
-    const lbl = $('btnProgramNotifLabel');
-    if (btn) {
-      if (programNotifEnabled) {
-        btn.classList.add('is-enabled');
-        btn.setAttribute('title', 'Notificações ativadas — clique para gerenciar');
-      } else {
-        btn.classList.remove('is-enabled');
-        btn.setAttribute('title', 'Ativar notificações da Rádio Brasil Líder FM');
-      }
-    }
-    if (lbl) {
-      lbl.textContent = programNotifEnabled ? 'Avisos ON' : 'Notificações';
-    }
+    // Notificações gerenciadas exclusivamente pelo PushAlert Unified Code no <head>
   }
   syncProgramNotifButtonUI();
 

@@ -453,17 +453,6 @@ export default function App() {
             </a>
           </div>
           <div className="nav-actions">
-            <button
-              type="button"
-              id="btnProgramNotif"
-              className="player-notif-btn"
-              title="Ativar notificações da Rádio Brasil Líder FM"
-              aria-label="Ativar notificações"
-              onClick={() => (window as any).toggleProgramNotifications?.()}
-            >
-              <i className="fa-solid fa-bell" />
-              <span className="player-notif-label" id="btnProgramNotifLabel">Notificações</span>
-            </button>
             <button aria-label="Menu" className="menu-toggle" onClick={() => window.openDrawer?.()}>
               <i className="fa-solid fa-bars" />
             </button>
