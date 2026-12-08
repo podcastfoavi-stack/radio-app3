@@ -2896,7 +2896,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'lana del rey blue jeans': { artist: 'Lana Del Rey', song: 'Blue Jeans', program: 'Pop Internacional' },
     'leo da silva make me wanna': { artist: 'Leo Da Silva', song: 'Make Me Wanna', program: 'Pop Internacional' },
     'maroon 5 girls like you': { artist: 'Maroon 5', song: 'Girls Like You', program: 'Pop Internacional' },
-    'marshmello friends': { artist: 'Marshmello', song: 'Friends', program: 'Pop Internacional' },
+    'marshmello friends': { artist: 'Marshmello & Anne-Marie', song: 'Friends', program: 'Pop Internacional' },
+    'marshmello anne marie friends': { artist: 'Marshmello & Anne-Marie', song: 'Friends', program: 'Pop Internacional' },
     'martin christoph love you back': { artist: 'Martin Christoph', song: 'Love You Back', program: 'Pop Internacional' },
     'alanis morissete king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
     'alanis morissette king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
@@ -3202,10 +3203,10 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       .trim();
 
   const resolveMpbTrackMeta = (raw: string): { artist: string; song: string; program: string } | null => {
-    const clean = normalizeScheduleKey(raw).replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    const clean = normalizeScheduleKey(raw).replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (!clean || clean.includes('feliz natal') || clean.includes('vinheta')) return null;
     for (const [key, meta] of Object.entries(WEEKEND_MPB_TRACKS)) {
-      const keyClean = key.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      const keyClean = key.replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (clean === keyClean || clean.includes(keyClean)) {
         return { artist: meta.artist, song: meta.song, program: meta.program || 'MPB' };
       }
@@ -3670,6 +3671,54 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     });
   };
 
+  const getExpectedScheduleProgramForTs = (tsMs: number): string => {
+    try {
+      const d = new Date(tsMs || Date.now());
+      if (isSpWeekend(d)) return '';
+      const h = getSpHourNumber(d);
+      const blk = WEEKDAY_HOUR_BLOCKS.find((b) => h >= b.startHour && h < b.endHour);
+      return blk ? blk.name : '';
+    } catch {
+      return '';
+    }
+  };
+
+  const sanitizeDailySongProgram = (cantor: string, musica: string, programaRaw: string, tsMs: number): string => {
+    const mpbMatch = resolveMpbTrackMeta(`${cantor} ${musica}`);
+    if (mpbMatch?.program) return mpbMatch.program;
+
+    const d = new Date(tsMs || Date.now());
+    const weekend = isSpWeekend(d);
+    const h = getSpHourNumber(d);
+    let cleaned = cleanProgramName(programaRaw || '');
+
+    if (!weekend) {
+      if (h === 10) {
+        if (!cleaned || cleaned === 'Manhã Com Cristo' || cleaned === '80s Pop' || cleaned === 'Programa Sem Parar') {
+          return 'Pediu Tocou';
+        }
+      } else if (h >= 7 && h < 10) {
+        if (cleaned === 'Sertanejo Classe A' || cleaned === 'Baú Sertanejo') {
+          return 'Diante do Altar';
+        }
+        if (!cleaned) return 'Manhã Com Cristo';
+      } else if (h >= 5 && h < 7) {
+        if (!cleaned) return 'Jornal Café com Notícias';
+      } else if (h >= 11 && h < 18) {
+        if (!cleaned || cleaned === 'Pediu Tocou' || cleaned === 'Manhã Com Cristo') {
+          return 'Brasil Líder Mix';
+        }
+      } else if (h >= 18 && h < 22) {
+        if (!cleaned) return 'Jornal Repórter Brasil News';
+      } else if (h >= 22) {
+        if (!cleaned) return 'Falando de Amor & Love Songs';
+      } else if (h < 5) {
+        if (!cleaned) return 'Insônia & The Music Off Time';
+      }
+    }
+    return cleaned || getExpectedScheduleProgramForTs(tsMs) || '';
+  };
+
   const loadServerDailyStore = async () => {
     try {
       const fs = await import('fs');
@@ -3678,19 +3727,25 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         const parsed = JSON.parse(raw);
         const todayKey = getSpDateKey();
         if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.songs)) {
+          let changed = false;
           const validFiltered = sortDailySongsDesc(
             parsed.songs
               .filter((s: any) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica))
-              .map((s: any) => ({
-                ...s,
-                programa: s.programa ? cleanProgramName(String(s.programa)) : ''
-              }))
+              .map((s: any) => {
+                const tsNum = Number(s.ts || Date.now());
+                const fixedProg = sanitizeDailySongProgram(String(s.cantor), String(s.musica), String(s.programa || ''), tsNum);
+                if (fixedProg !== String(s.programa || '')) changed = true;
+                return {
+                  ...s,
+                  programa: fixedProg
+                };
+              })
           );
           dailyStore = {
             dateKey: todayKey,
             songs: validFiltered
           };
-          if (validFiltered.length !== parsed.songs.length) {
+          if (changed || validFiltered.length !== parsed.songs.length) {
             void saveServerDailyStore();
           }
         }
@@ -3718,11 +3773,12 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
   const recordServerDailySong = (cantor: string, musica: string, programa: string = '') => {
     ensureDailyStoreFresh();
+    if (cached.isInterval) return;
     if (!isValidServerSong(cantor, musica)) return;
     const cleanCantor = cantor.trim();
     const cleanMusica = musica.trim();
-    const cleanProg = cleanProgramName(programa);
     const now = Date.now();
+    const cleanProg = sanitizeDailySongProgram(cleanCantor, cleanMusica, programa, now);
     const recentSame = dailyStore.songs.find(
       (s) =>
         s.cantor.toLowerCase() === cleanCantor.toLowerCase() &&
@@ -3730,7 +3786,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         now - (s.ts || 0) < 10 * 60 * 1000
     );
     if (recentSame) {
-      if (!recentSame.programa && cleanProg) {
+      if (cleanProg && recentSame.programa !== cleanProg) {
         recentSame.programa = cleanProg;
         void saveServerDailyStore();
       }
@@ -3743,7 +3799,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       top.cantor.toLowerCase() === cleanCantor.toLowerCase() &&
       top.musica.toLowerCase() === cleanMusica.toLowerCase()
     ) {
-      if (!top.programa && cleanProg) {
+      if (cleanProg && top.programa !== cleanProg) {
         top.programa = cleanProg;
         void saveServerDailyStore();
       }
@@ -3865,16 +3921,23 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
   const findProgramForTimestamp = (tsMs: number): string => {
     if (latestPlayedHistoryNewestFirst.length > 0 && tsMs > 0) {
-      // newestFirst[0] is most recent; iterate from newest to oldest finding startedAtMs <= tsMs + 15000
       for (const row of latestPlayedHistoryNewestFirst) {
-        if (row.startedAtMs > 0 && row.startedAtMs <= tsMs + 15000 && row.isProgram && row.programDisplay) {
+        if (
+          row.startedAtMs > 0 &&
+          row.startedAtMs <= tsMs + 15000 &&
+          tsMs - row.startedAtMs <= 35 * 60 * 1000 &&
+          row.isProgram &&
+          row.programDisplay
+        ) {
           return row.programDisplay;
         }
       }
-      const anyProg = latestPlayedHistoryNewestFirst.find((r) => r.isProgram && r.programDisplay);
-      if (anyProg) return anyProg.programDisplay;
     }
-    return cleanProgramName(cached.program || '') || '';
+    const now = Date.now();
+    if (tsMs > 0 && Math.abs(now - tsMs) <= 120000 && cached.program && !cached.isInterval) {
+      return cleanProgramName(cached.program);
+    }
+    return getExpectedScheduleProgramForTs(tsMs) || cleanProgramName(cached.program || '') || '';
   };
 
   const isKnownCommercialSpotTitle = (rawTitle: string): boolean => {
@@ -4001,47 +4064,6 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         }
       }
 
-      if (SCHEDULE_ENTRIES.length > 0 && scheduleCursorIdx >= 0 && scheduleTrackStartedAt > 0) {
-        const spTodayMidnight = Date.parse(`${getSpDateKey(new Date(now))}T00:00:00-03:00`);
-        let cursorMs = scheduleTrackStartedAt;
-        const reconstructed: VoxhdPlayedEntry[] = [...parsed];
-        const total = SCHEDULE_ENTRIES.length;
-        for (let step = 1; step <= 180; step++) {
-          const prevIdx = (scheduleCursorIdx - step + total * 5) % total;
-          const prevEntry = SCHEDULE_ENTRIES[prevIdx];
-          if (!prevEntry) break;
-          cursorMs -= Math.max(5, prevEntry.durationSec || 60) * 1000;
-          if (!Number.isNaN(spTodayMidnight) && cursorMs < spTodayMidnight) break;
-          if (!prevEntry.isProgram || !prevEntry.programDisplay) continue;
-          const existsSame = reconstructed.some(
-            (r) =>
-              r.isProgram &&
-              normText(r.programDisplay) === normText(prevEntry.programDisplay) &&
-              Math.abs((r.startedAtMs || 0) - cursorMs) < 10 * 60 * 1000
-          );
-          if (!existsSame) {
-            const hhmmss = new Intl.DateTimeFormat('pt-BR', {
-              timeZone: 'America/Sao_Paulo',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: false
-            }).format(new Date(cursorMs));
-            reconstructed.push({
-              time: hhmmss,
-              title: prevEntry.programDisplay,
-              norm: normalizeScheduleKey(prevEntry.programDisplay),
-              isProgram: true,
-              programDisplay: prevEntry.programDisplay,
-              startedAtMs: cursorMs,
-              isCurrent: false
-            });
-          }
-        }
-        reconstructed.sort((a, b) => (b.startedAtMs || 0) - (a.startedAtMs || 0));
-        latestPlayedHistoryNewestFirst = reconstructed.slice(0, 40);
-      }
-
       if (newest && !newest.isProgram) {
         let blockStartIdx = chronological.length - 1;
         while (blockStartIdx > 0 && !chronological[blockStartIdx - 1].isProgram) {
@@ -4054,7 +4076,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         }
       }
 
-      // Backfill program names & known named tracks from Shoutcast played history
+      // Backfill program names & known named tracks from real Shoutcast played history
       let updatedDaily = false;
       const fallbackProg = latestPlayedHistoryNewestFirst.find((r) => r.isProgram && r.programDisplay)?.programDisplay || cleanProgramName(cached.program || '');
       for (const row of chronological) {
@@ -4068,7 +4090,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           );
           if (!already) {
             const tsUse = row.startedAtMs > 0 ? row.startedAtMs : now;
-            const progAtTrack = findProgramForTimestamp(tsUse) || named.program || fallbackProg || '';
+            const progAtTrack = sanitizeDailySongProgram(named.artist, named.song, named.program || findProgramForTimestamp(tsUse) || fallbackProg, tsUse);
             dailyStore.songs.unshift({
               id: `srv_hist_${tsUse}_${Math.random().toString(36).slice(2, 6)}`,
               cantor: named.artist,
@@ -4085,12 +4107,10 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         dailyStore.songs.length = 250;
       }
       for (const s of dailyStore.songs) {
-        if (!s.programa) {
-          const matchedProg = findProgramForTimestamp(s.ts) || fallbackProg;
-          if (matchedProg) {
-            s.programa = matchedProg;
-            updatedDaily = true;
-          }
+        const fixedProg = sanitizeDailySongProgram(s.cantor, s.musica, s.programa || findProgramForTimestamp(s.ts) || fallbackProg, s.ts);
+        if (fixedProg && fixedProg !== s.programa) {
+          s.programa = fixedProg;
+          updatedDaily = true;
         }
       }
       if (updatedDaily) {
@@ -4411,6 +4431,46 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     return lastVoxhdCache.raw || '';
   };
 
+  const PUSHALERT_LOCK_FILE = '/tmp/radio_pushalert_last_event.json';
+  let serverRadioBootstrapped = false;
+  let lastPushRadioState: 'unknown' | 'program' | 'interval' = 'unknown';
+  let lastPushProgramName = '';
+
+  const sendPushAlertBroadcast = async (title: string, message: string, eventKey: string) => {
+    const apiKey = String(process.env.PUSHALERT_API_KEY || '').trim();
+    if (!apiKey) return;
+    const now = Date.now();
+    try {
+      const fs = await import('fs');
+      if (fs.existsSync(PUSHALERT_LOCK_FILE)) {
+        const prev = JSON.parse(fs.readFileSync(PUSHALERT_LOCK_FILE, 'utf-8'));
+        if (prev && prev.eventKey === eventKey && now - Number(prev.ts || 0) < 45000) {
+          return;
+        }
+      }
+      fs.writeFileSync(PUSHALERT_LOCK_FILE, JSON.stringify({ eventKey, ts: now }), 'utf-8');
+    } catch {}
+
+    try {
+      const appUrl = String(process.env.APP_URL || 'https://radio-app3.vercel.app').trim();
+      const params = new URLSearchParams();
+      params.set('title', title.slice(0, 64));
+      params.set('message', message.slice(0, 180));
+      params.set('url', appUrl);
+      params.set('icon', 'https://image.singular.live/ac460c37840392a53fe5eb678e5f993d/images/6bfuHHblscTbvXLTnnB369_w1920h2025.png');
+
+      await fetch('https://api.pushalert.co/rest/v1/send', {
+        method: 'POST',
+        headers: {
+          Authorization: `api_key=${apiKey}`,
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: params.toString(),
+        signal: AbortSignal.timeout(4000)
+      });
+    } catch {}
+  };
+
   const applyVoxhdLiveState = (voxhdRaw: string, now: number): { known: boolean; isProgram: boolean; justReturned: boolean } => {
     if (!isRealVoxhdTitle(voxhdRaw)) {
       return { known: false, isProgram: false, justReturned: false };
@@ -4418,14 +4478,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
     syncScheduleCursor(voxhdRaw, now);
 
-    const activePlayedRow = latestPlayedHistoryNewestFirst[0];
-    const isDynamicPlayedProgram = Boolean(
-      activePlayedRow &&
-      activePlayedRow.isProgram &&
-      normalizeScheduleKey(voxhdRaw) === activePlayedRow.norm
-    );
-
     if (!isOfficialRadioProgram(voxhdRaw)) {
+      const enteredIntervalNow = !cached.isInterval;
       if (!intervalStartedAt) {
         intervalStartedAt = now;
         intervalVoxhdRaw = voxhdRaw;
@@ -4454,6 +4508,17 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         returnedFromIntervalAt: 0,
         timestamp: now
       };
+      if (!serverRadioBootstrapped) {
+        serverRadioBootstrapped = true;
+        lastPushRadioState = 'interval';
+      } else if (enteredIntervalNow && lastPushRadioState !== 'interval') {
+        lastPushRadioState = 'interval';
+        void sendPushAlertBroadcast(
+          '⏸️ Intervalo Comercial — Brasil Líder FM',
+          'A Rádio Brasil Líder FM 87,9 entrou no intervalo. Já já voltamos ao vivo!',
+          `interval_enter_${Math.floor(now / 60000)}`
+        );
+      }
       return { known: true, isProgram: false, justReturned: false };
     }
 
@@ -4463,6 +4528,30 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     const diffProj = getNextDifferentProgramInfo(now, mpbMeta ? mpbMeta.program : cleanProg);
     const wasInInterval = cached.isInterval;
     const posNow = scheduleCursorIdx >= 0 && SCHEDULE_ENTRIES[scheduleCursorIdx] ? SCHEDULE_ENTRIES[scheduleCursorIdx].num : 0;
+    const progNowFinal = (mpbMeta ? mpbMeta.program : cleanProg) || 'Brasil Líder FM';
+
+    if (!serverRadioBootstrapped) {
+      serverRadioBootstrapped = true;
+      lastPushRadioState = 'program';
+      lastPushProgramName = progNowFinal;
+    } else if (wasInInterval || lastPushRadioState === 'interval') {
+      lastPushRadioState = 'program';
+      lastPushProgramName = progNowFinal;
+      void sendPushAlertBroadcast(
+        '▶️ Voltamos do Intervalo — Brasil Líder FM',
+        `Voltamos à programação ao vivo! No ar agora: ${progNowFinal}`,
+        `interval_return_${progNowFinal}_${Math.floor(now / 60000)}`
+      );
+    } else if (progNowFinal && progNowFinal !== lastPushProgramName && isOfficialRadioProgram(progNowFinal)) {
+      lastPushRadioState = 'program';
+      lastPushProgramName = progNowFinal;
+      void sendPushAlertBroadcast(
+        `🎙️ Começou: ${progNowFinal}`,
+        `No ar agora na Rádio Brasil Líder FM 87,9: ${progNowFinal}`,
+        `program_start_${progNowFinal}_${Math.floor(now / 60000)}`
+      );
+    }
+
     if (mpbMeta) {
       intervalStartedAt = 0;
       intervalVoxhdRaw = '';
@@ -4567,8 +4656,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       const voxhdBefore = await getFreshVoxhdTitle(900);
       const liveCheck = applyVoxhdLiveState(voxhdBefore, Date.now());
 
-      // Se a VoxHD confirma que estamos em intervalo (qualquer faixa fora dos 15 programas), não roda Shazam em comerciais
-      if (liveCheck.known && !liveCheck.isProgram) {
+      // Se a VoxHD confirma que estamos em intervalo (qualquer faixa fora dos programas oficiais) ou em estado de intervalo, nunca roda Shazam
+      if ((liveCheck.known && !liveCheck.isProgram) || cached.isInterval) {
+        pendingCandidate = null;
         return;
       }
 
@@ -4596,9 +4686,10 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       });
 
       // Revalida VoxHD após a captura do áudio para nunca sobrescrever um intervalo recém-iniciado
-      const voxhdAfter = await getFreshVoxhdTitle(900);
+      const voxhdAfter = await getFreshVoxhdTitle(500);
       const afterCheck = applyVoxhdLiveState(voxhdAfter, Date.now());
-      if (afterCheck.known && !afterCheck.isProgram) {
+      if ((afterCheck.known && !afterCheck.isProgram) || cached.isInterval) {
+        pendingCandidate = null;
         return;
       }
 
@@ -4613,9 +4704,10 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             const samples = s16LEToSamplesArray(rawBuf);
             const res = await shazamInstance.fullRecognizeSong(samples);
 
-            const voxhdFinal = await getFreshVoxhdTitle(900);
+            const voxhdFinal = await getFreshVoxhdTitle(500);
             const finalCheck = applyVoxhdLiveState(voxhdFinal, Date.now());
-            if (finalCheck.known && !finalCheck.isProgram) {
+            if ((finalCheck.known && !finalCheck.isProgram) || cached.isInterval || !isOfficialRadioProgram(voxhdFinal || voxhdAfter || voxhdBefore)) {
+              pendingCandidate = null;
               return;
             }
 
@@ -4929,6 +5021,12 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
           try {
+            const voxhdPre = await getFreshVoxhdTitle(500);
+            const preCheck = applyVoxhdLiveState(voxhdPre, Date.now());
+            if ((preCheck.known && !preCheck.isProgram) || cached.isInterval) {
+              res.end(JSON.stringify({ recognized: false, isInterval: true }));
+              return;
+            }
             let rawBuf: Buffer;
             if (Buffer.isBuffer(req.body)) {
               rawBuf = req.body;
@@ -4952,12 +5050,18 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             if (result?.track?.title && result?.track?.subtitle) {
               const recArtist = sanitizeMusicLabel(result.track.subtitle);
               const recSong = sanitizeMusicLabel(result.track.title);
-              const voxhdNow = await getFreshVoxhdTitle(1200);
+              const voxhdNow = await getFreshVoxhdTitle(500);
+              const nowCheck = applyVoxhdLiveState(voxhdNow, Date.now());
+              if ((nowCheck.known && !nowCheck.isProgram) || cached.isInterval || (voxhdNow && !isOfficialRadioProgram(voxhdNow))) {
+                res.end(JSON.stringify({ recognized: false, isInterval: true }));
+                return;
+              }
               if (!isBreakBedTrack(recArtist, recSong, voxhdNow) && isValidServerSong(recArtist, recSong)) {
                 const durMs = await checkItunesTrackDurationMs(recArtist, recSong);
                 if (durMs === 0 || durMs >= 120000) {
-                  const recentLiveProg = findProgramForTimestamp(Date.now());
-                  const progNow = cleanProgramName(voxhdNow || recentLiveProg || cached.program || '') || 'Brasil Líder FM';
+                  const nowMs = Date.now();
+                  const recentLiveProg = findProgramForTimestamp(nowMs);
+                  const progNow = sanitizeDailySongProgram(recArtist, recSong, voxhdNow || recentLiveProg || cached.program || '', nowMs) || 'Brasil Líder FM';
                   if (dailyStore.songs.length === 0) await loadServerDailyStore();
                   recordServerDailySong(recArtist, recSong, progNow);
                   cached = {
@@ -4967,7 +5071,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
                     program: progNow,
                     isMusic: true,
                     isInterval: false,
-                    timestamp: Date.now()
+                    timestamp: nowMs
                   };
                   res.end(JSON.stringify({ recognized: true, artist: recArtist, song: recSong, program: progNow, songs: ensureDailyStoreFresh().songs }));
                   return;
@@ -4990,12 +5094,12 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           }
           await syncFromPlayedHistory(Date.now(), latestPlayedHistoryNewestFirst.length === 0);
           const store = ensureDailyStoreFresh();
-          const enrichedSongs = sortDailySongsDesc(store.songs).map((s) => ({
-            ...s,
-            programa: s.programa
-              ? cleanProgramName(s.programa)
-              : (findProgramForTimestamp(s.ts) || cleanProgramName(cached.program || '') || '')
-          }));
+          const enrichedSongs = sortDailySongsDesc(store.songs)
+            .filter((s) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica))
+            .map((s) => ({
+              ...s,
+              programa: sanitizeDailySongProgram(s.cantor, s.musica, s.programa || findProgramForTimestamp(s.ts) || '', s.ts)
+            }));
           res.end(JSON.stringify({ ...store, songs: enrichedSongs }));
           return;
         }

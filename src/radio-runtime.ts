@@ -414,7 +414,8 @@ export function initRadioRuntime() {
     'lana del rey blue jeans': { artist: 'Lana Del Rey', song: 'Blue Jeans', program: 'Pop Internacional' },
     'leo da silva make me wanna': { artist: 'Leo Da Silva', song: 'Make Me Wanna', program: 'Pop Internacional' },
     'maroon 5 girls like you': { artist: 'Maroon 5', song: 'Girls Like You', program: 'Pop Internacional' },
-    'marshmello friends': { artist: 'Marshmello', song: 'Friends', program: 'Pop Internacional' },
+    'marshmello friends': { artist: 'Marshmello & Anne-Marie', song: 'Friends', program: 'Pop Internacional' },
+    'marshmello anne marie friends': { artist: 'Marshmello & Anne-Marie', song: 'Friends', program: 'Pop Internacional' },
     'martin christoph love you back': { artist: 'Martin Christoph', song: 'Love You Back', program: 'Pop Internacional' },
     'alanis morissete king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
     'alanis morissette king of pain': { artist: 'Alanis Morissette', song: 'King of Pain', program: 'Pop' },
@@ -426,12 +427,12 @@ export function initRadioRuntime() {
 
   function resolveClientMpbTrackMeta(rawMeta: string): { artist: string; song: string; program: string } | null {
     const clean = normBreakText((rawMeta || '').replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, ''))
-      .replace(/,/g, ' ')
+      .replace(/[,;]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
     if (!clean || clean.includes('feliz natal') || clean.includes('vinheta')) return null;
     for (const [key, meta] of Object.entries(WEEKEND_MPB_TRACKS_CLIENT)) {
-      const keyClean = key.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      const keyClean = key.replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (clean === keyClean || clean.includes(keyClean)) {
         return { artist: meta.artist, song: meta.song, program: meta.program || 'MPB' };
       }
@@ -971,16 +972,18 @@ export function initRadioRuntime() {
   let currentIntervalPhraseIdx = 0;
 
   function isJournalismBreakContext(): boolean {
-    const candidates = [
-      currentProgramName,
-      currentLedPlayedProgram,
-      nextIntervalProgramName,
-      nextDifferentProgramName,
-      latestServerPlayedPrograms?.[0]?.program || ''
-    ];
-    return candidates.some((name) =>
-      /rep[oó]rter\s*brasil|jornal|caf[eé]\s*com\s*not[ií]cias/i.test(String(name || ''))
-    );
+    try {
+      const spDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date());
+      if (spDay === 'Sat' || spDay === 'Sun') return false;
+      const spHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date()), 10) % 24;
+      const inMorningNews = spHour >= 5 && spHour < 7;
+      const inEveningNews = spHour >= 18 && spHour < 22;
+      if (!inMorningNews && !inEveningNews) return false;
+    } catch {
+      return false;
+    }
+    const active = cleanProgramName(currentProgramName || '');
+    return /rep[oó]rter\s*brasil|caf[eé]\s*com\s*not[ií]cias/i.test(active);
   }
 
   function getCurrentIntervalPhrase(): string {
@@ -991,20 +994,17 @@ export function initRadioRuntime() {
   }
 
   function formatNextProgramSuffixText(): string {
-    const targetProg = nextIntervalProgramName || nextDifferentProgramName;
-    const horaPart = nextDifferentProgramTime ? ` às ${nextDifferentProgramTime}` : '';
+    const targetProg = nextIntervalProgramName || '';
     return targetProg
-      ? `• A seguir: ${targetProg}${horaPart}`
-      : '• Programação Rádio Brasil Líder FM ao vivo 24h';
+      ? `• A seguir: ${targetProg}`
+      : '• Rádio Brasil Líder FM 87,9 ao vivo 24h';
   }
 
   function buildIntervalLetreiroItemHtml(_msRemaining?: number): string {
     const frase = escapeDailyHtml(getCurrentIntervalPhrase());
-    const sufixo = escapeDailyHtml(formatNextProgramSuffixText());
     return `<div class="ticker-item ticker-interval-countdown-item" style="display:inline-flex; align-items:center; gap:8px;">` +
-      `<span style="background:linear-gradient(135deg,#8e24aa,#4a148c); color:#ffffff; font-weight:900; font-size:10.5px; padding:2px 8px; border-radius:4px; text-transform:uppercase; border:1px solid rgba(255,215,0,0.45);">INTERVALO COMERCIAL</span>` +
+      `<span style="background:linear-gradient(135deg,#8e24aa,#4a148c); color:#ffffff; font-weight:900; font-size:10.5px; padding:2px 8px; border-radius:4px; text-transform:uppercase; border:1px solid rgba(255,215,0,0.45);">INTERVALO</span>` +
       `<strong data-live-interval-countdown="1" style="color:#ffd700; font-weight:900; font-size:13.5px;">${frase}</strong>` +
-      `<span data-live-interval-next="1" style="color:#00ff88; font-weight:800; font-size:12px;">${sufixo}</span>` +
     `</div>`;
   }
 
@@ -1017,17 +1017,11 @@ export function initRadioRuntime() {
       return;
     }
     const frase = getCurrentIntervalPhrase();
-    const targetProg = nextIntervalProgramName || nextDifferentProgramName;
-    const horaPart = nextDifferentProgramTime ? ` • às ${nextDifferentProgramTime}` : '';
-    const nextHtml = targetProg
-      ? `<div style="width:100%; display:block; color:#002776; font-weight:900; font-size:12.5px; line-height:1.35; margin-top:2px;">• A seguir: ${escapeDailyHtml(targetProg)}${escapeDailyHtml(horaPart)}</div>`
-      : '';
     bannerEl.innerHTML = `
       <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; width:100%;">
         <span class="daily-played-interval-badge"><span class="daily-played-interval-dot"></span> INTERVALO</span>
         <span class="daily-played-interval-countdown">${escapeDailyHtml(frase)}</span>
       </div>
-      ${nextHtml}
     `;
     bannerEl.classList.add('is-visible');
   }
@@ -1157,15 +1151,27 @@ export function initRadioRuntime() {
         });
       if (validServer.length > 0) {
         const merged = [...validServer];
-        const seenMerged = new Set(validServer.map((s) => `${getTrackLikeKey(s.cantor, s.musica)}::${s.hora}`));
+        const isDuplicateInMerged = (cantor: string, musica: string, hora: string, ts?: number): boolean => {
+          const lk = getTrackLikeKey(cantor, musica);
+          const itemTs = typeof ts === 'number' && ts > 0 ? ts : getDailySongSortTs({ hora, ts });
+          return merged.some((m) => {
+            if (getTrackLikeKey(m.cantor, m.musica) !== lk) return false;
+            if (m.hora === hora) return true;
+            const mTs = getDailySongSortTs(m);
+            return itemTs > 0 && mTs > 0 && Math.abs(itemTs - mTs) <= 120000;
+          });
+        };
         for (const localItem of dailyPlayedSongsStore.songs) {
-          const mk = `${getTrackLikeKey(localItem.cantor, localItem.musica)}::${localItem.hora}`;
-          if (!seenMerged.has(mk) && isMusicaRealValida(localItem.cantor, localItem.musica)) {
-            seenMerged.add(mk);
+          if (!isMusicaRealValida(localItem.cantor, localItem.musica)) continue;
+          if (!isDuplicateInMerged(localItem.cantor, localItem.musica, localItem.hora, localItem.ts)) {
             merged.push(localItem);
           }
         }
         dailyPlayedSongsStore.songs = sortClientDailySongsDesc(merged).slice(0, 250);
+        saveDailyPlayedSongs();
+        renderDailyPlayedSongsPanel();
+      } else if (srv.songs.length === 0 && dailyPlayedSongsStore.songs.length > 0) {
+        dailyPlayedSongsStore.songs = dailyPlayedSongsStore.songs.filter((s) => isMusicaRealValida(s.cantor, s.musica));
         saveDailyPlayedSongs();
         renderDailyPlayedSongsPanel();
       }
@@ -1173,6 +1179,7 @@ export function initRadioRuntime() {
   }
 
   function registrarMusicaTocadaDoDia(hora: string, cantor: string, musica: string, programa: string = '') {
+    if (radioInInterval) return;
     checkDailySongsRollover();
     const cleanCantor = stripBlocoArtifacts(cantor || '');
     const cleanMusica = stripBlocoArtifacts(musica || '');
@@ -1842,11 +1849,16 @@ export function initRadioRuntime() {
   let lastIntervalNotifAt = 0;
   let lastIntervalReturnNotifAt = 0;
   let notifSwRegistration: ServiceWorkerRegistration | null = null;
+  let lastKnownPermission: string = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
 
   async function ensureNotifServiceWorker(): Promise<ServiceWorkerRegistration | null> {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
     try {
-      let reg: ServiceWorkerRegistration | undefined = notifSwRegistration || await navigator.serviceWorker.getRegistration('/sw.js');
+      let reg: ServiceWorkerRegistration | undefined =
+        notifSwRegistration ||
+        (await navigator.serviceWorker.getRegistration('/')) ||
+        (await navigator.serviceWorker.getRegistration('/sw.js')) ||
+        (await navigator.serviceWorker.getRegistration());
       if (!reg) {
         reg = await navigator.serviceWorker.register('/sw.js');
       }
@@ -1891,16 +1903,45 @@ export function initRadioRuntime() {
     } catch {}
   }
 
-  try {
-    const savedPref = localStorage.getItem('radio_program_notif_enabled');
-    if (savedPref === '1') {
+  function syncNotificationPermissionState(triggerWelcomeIfNewlyGranted: boolean = false): boolean {
+    if (typeof Notification === 'undefined') return false;
+    const perm = Notification.permission;
+    const becameGranted = perm === 'granted' && lastKnownPermission !== 'granted';
+    lastKnownPermission = perm;
+    if (perm === 'granted') {
       programNotifEnabled = true;
-    } else if (savedPref === '0') {
-      programNotifEnabled = false;
-    } else {
-      programNotifEnabled = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+      try { localStorage.setItem('radio_program_notif_enabled', '1'); } catch {}
+      if (triggerWelcomeIfNewlyGranted && becameGranted) {
+        void ensureNotifServiceWorker().then(() =>
+          dispatchDevicePushNotification(
+            'Rádio Brasil Líder FM 87,9 — Avisos Ativos',
+            'Você receberá na barra do celular quando começar cada programa, entrar no intervalo e voltar ao vivo!',
+            `radio-push-ready-${Date.now()}`,
+            NOTIF_ICON_URL
+          )
+        );
+      }
+      return true;
     }
+    programNotifEnabled = false;
+    return false;
+  }
+
+  syncNotificationPermissionState(false);
+
+  try {
+    const wAny = window as any;
+    wAny.pushalertbyiw = wAny.pushalertbyiw || [];
+    wAny.pushalertbyiw.push([
+      'onSuccess',
+      () => {
+        syncNotificationPermissionState(true);
+      }
+    ]);
   } catch {}
+  setInterval(() => {
+    syncNotificationPermissionState(true);
+  }, 3000);
 
   function playGentleProgramAlertChime() {
     try {
@@ -1971,7 +2012,7 @@ export function initRadioRuntime() {
   syncProgramNotifButtonUI();
 
   async function dispatchDevicePushNotification(title: string, body: string, tag: string, iconUrl: string) {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    if (!syncNotificationPermissionState(false)) return;
     const opts: any = {
       body,
       icon: iconUrl,
@@ -1979,7 +2020,7 @@ export function initRadioRuntime() {
       tag,
       renotify: true,
       silent: false,
-      vibrate: [180, 70, 180],
+      vibrate: [200, 80, 200],
       requireInteraction: false,
       data: { url: window.location.href }
     };
@@ -2019,7 +2060,6 @@ export function initRadioRuntime() {
       return;
     }
 
-    // Solicita permissão SINCRONAMENTE antes de qualquer await para preservar o gesto do usuário no celular
     try {
       const pa = (window as any).PushAlertCo;
       if (pa && typeof pa.forceSubscribe === 'function') {
@@ -2036,6 +2076,7 @@ export function initRadioRuntime() {
     }
 
     await ensureNotifServiceWorker();
+    syncNotificationPermissionState(false);
 
     programNotifEnabled = true;
     programNotifBootstrapped = true;
@@ -2073,15 +2114,15 @@ export function initRadioRuntime() {
       lastNotifiedOfficialProgram = cleaned;
       return;
     }
-    if (!isTestActivation && cleaned === lastNotifiedOfficialProgram) return;
+    if (!isTestActivation && cleaned === lastNotifiedOfficialProgram && !customTitle) return;
     lastNotifiedOfficialProgram = cleaned;
 
-    const title = customTitle || 'Brasil Líder FM 87,9 — No Ar Agora';
+    const title = customTitle || `🎙️ Começou: ${cleaned} — Brasil Líder FM`;
     const body = customBody || (isTestActivation
       ? `Avisos ativados! Programa no ar: ${cleaned}`
-      : `Começou agora: ${cleaned}`);
+      : `No ar agora na Brasil Líder FM 87,9: ${cleaned}`);
 
-    if (!programNotifEnabled) return;
+    if (!syncNotificationPermissionState(false) && !programNotifEnabled) return;
     playGentleProgramAlertChime();
 
     try {
@@ -2098,7 +2139,7 @@ export function initRadioRuntime() {
     await dispatchDevicePushNotification(
       title,
       body,
-      `program-start-${cleaned.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      `program-start-${cleaned.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
       NOTIF_ICON_URL
     );
   }
@@ -2430,12 +2471,14 @@ export function initRadioRuntime() {
 
       if (phase === 'intervalo_led' && radioInInterval) {
         const phrase = getCurrentIntervalPhrase() || 'Estamos no intervalo comercial, já voltamos!';
-        const horaSeguirLed = nextDifferentProgramTime ? ` ÀS ${nextDifferentProgramTime}` : '';
-        const nextSuffix = nextProgClean && nextDifferentProgramTime ? ` • A SEGUIR: ${nextProgClean.toUpperCase()}${horaSeguirLed}` : '';
-        const txtMsg = `${phrase.toUpperCase()}${nextSuffix}`;
+        const txtMsg = phrase.toUpperCase();
         const htmlMsg = `<span style="color:#ffdf00; font-weight:900; margin-right:6px;">INTERVALO:</span> <span style="color:#ffffff; font-weight:800;">${escapeDailyHtml(txtMsg)}</span>`;
         triggerSingleScrollPass(htmlMsg, txtMsg.length + 12, () => {
-          runPhase(spLedWeather.tempText ? 'clima_sp' : 'hora');
+          if (radioInInterval) {
+            runPhase('intervalo_led');
+          } else {
+            runPhase('programa');
+          }
         });
         return;
       }
@@ -2537,6 +2580,7 @@ export function initRadioRuntime() {
   }
 
   function updatePlayerLed(cantor: string, musica: string) {
+    if (radioInInterval) return;
     let cleanCantor = (cantor || 'Brasil Líder FM').trim();
     let cleanMusica = (musica || 'Ao Vivo 24h').trim();
     if (
@@ -3796,26 +3840,28 @@ export function initRadioRuntime() {
       recognizedArtistName = '';
       recognizedSongName = '';
       currentArtistName = 'Brasil Líder FM 87,9';
-      currentSongName = 'Ao Vivo 24h';
+      currentSongName = 'Intervalo Comercial';
+    }
+
+    const statusElInt = $('playerStatus');
+    if (statusElInt && isPlaying) {
+      statusElInt.innerHTML = `<span class="dot"></span> INTERVALO COMERCIAL`;
+      statusElInt.title = 'Intervalo Comercial — Brasil Líder FM 87,9';
     }
 
     if (enteredInterval) {
-      // Escolhe UMA única frase fixa para este intervalo comercial e exibe no LED do Player (nunca no letreiro de cima)
+      // Escolhe UMA única frase fixa para este intervalo comercial e exibe no LED e no banner (nunca reconhece música)
       currentIntervalPhraseIdx = (currentIntervalPhraseIdx + 1) % INTERVAL_PHRASES_POOL.length;
       tickerAlertQueue = tickerAlertQueue.filter(
         (a) => a.type !== 'intervalo_radio' && a.type !== 'retorno_programacao'
       );
       startLedSequenceCycle(true, 'intervalo_led');
-      if (radioStateBootstrapped && programNotifEnabled && (now - lastIntervalNotifAt > 60000)) {
+      if (radioStateBootstrapped && syncNotificationPermissionState(false) && (now - lastIntervalNotifAt > 20000)) {
         lastIntervalNotifAt = now;
-        const nextLabel = nextIntervalProgramName || '';
-        const horaPart = nextDifferentProgramTime ? ` (${nextDifferentProgramTime})` : '';
-        const intervalBody = nextLabel
-          ? `Momento comercial no ar. A seguir: ${nextLabel}${horaPart}`
-          : 'Momento comercial no ar. Já já voltamos ao vivo!';
+        playGentleProgramAlertChime();
         void dispatchDevicePushNotification(
-          'Brasil Líder FM 87,9 — Intervalo Comercial',
-          intervalBody,
+          '⏸️ Intervalo Comercial — Brasil Líder FM',
+          'A Rádio Brasil Líder FM 87,9 entrou no intervalo. Já já voltamos ao vivo!',
           `radio-interval-${now}`,
           NOTIF_ICON_URL
         );
@@ -3830,12 +3876,6 @@ export function initRadioRuntime() {
   function exitRadioIntervalState(programNameRaw: string = '', _songArtist: string = '', _songTitle: string = '') {
     const wasInInterval = radioInInterval;
     const cleanedProg = cleanProgramName(programNameRaw);
-    const prevNotified = lastNotifiedOfficialProgram;
-    const progChangedOnReturn = Boolean(
-      cleanedProg &&
-      isOfficialRadioProgram(cleanedProg) &&
-      cleanedProg !== prevNotified
-    );
 
     if (cleanedProg && isOfficialRadioProgram(cleanedProg)) {
       const progChangedOnExit = cleanedProg !== currentProgramName;
@@ -3850,34 +3890,34 @@ export function initRadioRuntime() {
           hour12: false
         }).format(new Date());
       }
-      if (wasInInterval && progChangedOnReturn) {
-        void notifyProgramStarted(
-          cleanedProg,
-          false,
-          'Brasil Líder FM 87,9 — Volta do Intervalo',
-          `Voltamos do intervalo com: ${cleanedProg}`
-        );
-      } else {
-        void notifyProgramStarted(cleanedProg);
-      }
     }
 
-    if (!wasInInterval) return;
+    if (!wasInInterval) {
+      if (cleanedProg && isOfficialRadioProgram(cleanedProg)) {
+        void notifyProgramStarted(cleanedProg);
+      }
+      return;
+    }
 
     radioInInterval = false;
     radioIntervalEndAt = 0;
     nextIntervalProgramName = '';
     justReturnedFromIntervalUntil = Date.now() + 45000;
+    if (cleanedProg && isOfficialRadioProgram(cleanedProg)) {
+      programNotifBootstrapped = true;
+      lastNotifiedOfficialProgram = cleanedProg;
+    }
     renderDailyPlayedIntervalBanner();
     renderPedidoMusicalTicker();
     tickerAlertQueue = tickerAlertQueue.filter((a) => a.type !== 'intervalo_radio' && a.type !== 'retorno_programacao');
 
-    if (radioStateBootstrapped && programNotifEnabled && !progChangedOnReturn && (Date.now() - lastIntervalReturnNotifAt > 60000)) {
+    if (radioStateBootstrapped && syncNotificationPermissionState(false) && (Date.now() - lastIntervalReturnNotifAt > 20000)) {
       lastIntervalReturnNotifAt = Date.now();
       const activeProg = cleanedProg || currentProgramName || 'Programação Ao Vivo';
+      playGentleProgramAlertChime();
       void dispatchDevicePushNotification(
-        'Brasil Líder FM 87,9 — Volta do Intervalo',
-        `Voltamos do intervalo! No ar: ${activeProg}`,
+        '▶️ Voltamos do Intervalo — Brasil Líder FM',
+        `Voltamos à programação ao vivo! No ar agora: ${activeProg}`,
         `radio-interval-return-${lastIntervalReturnNotifAt}`,
         NOTIF_ICON_URL
       );
@@ -3963,6 +4003,7 @@ export function initRadioRuntime() {
           pollAudioRecognitionNowPlaying();
         }
       } else if (isOfficialProg) {
+        const wasInBreakBeforeExit = radioInInterval;
         const progChanged = cleanedProg && cleanedProg !== currentProgramName;
         if (cleanedProg) {
           currentProgramName = cleanedProg;
@@ -3975,7 +4016,9 @@ export function initRadioRuntime() {
               minute: '2-digit',
               hour12: false
             }).format(new Date());
-            void notifyProgramStarted(cleanedProg);
+            if (!wasInBreakBeforeExit) {
+              void notifyProgramStarted(cleanedProg);
+            }
             const statusEl = $('playerStatus');
             if (statusEl && isPlaying) {
               statusEl.innerHTML = `<span class="dot"></span> ${escapeDailyHtml(cleanedProg.toUpperCase())}`;
@@ -3985,7 +4028,7 @@ export function initRadioRuntime() {
             renderPedidoMusicalTicker();
           }
         }
-        if (mpbMetaClient) {
+        if (mpbMetaClient && !wasInBreakBeforeExit) {
           const changedMpb = mpbMetaClient.artist !== recognizedArtistName || mpbMetaClient.song !== recognizedSongName || !hasRecognizedSong;
           recognizedArtistName = mpbMetaClient.artist;
           recognizedSongName = mpbMetaClient.song;
@@ -4000,7 +4043,7 @@ export function initRadioRuntime() {
             registrarMusicaTocadaDoDia(horaAtualSp, mpbMetaClient.artist, mpbMetaClient.song, mpbMetaClient.program || cleanedProg || 'Brasil Líder FM');
           }
         }
-        if (radioInInterval) {
+        if (wasInBreakBeforeExit) {
           exitRadioIntervalState(rawTitle, mpbMetaClient?.artist, mpbMetaClient?.song);
           scheduleNextAudioRecognitionPoll(2200);
         } else if (progChanged && (!hasRecognizedSong || !isMusicaRealValida(recognizedArtistName, recognizedSongName))) {
@@ -4025,7 +4068,14 @@ export function initRadioRuntime() {
   async function tryClientStreamRecognition() {
     const nowMs = Date.now();
     const cooldownMs = hasRecognizedSong ? 16000 : 8500;
-    if (isClientStreamRecognizeInFlight || nowMs - lastClientStreamRecognizeAt < cooldownMs || radioInInterval) return;
+    if (
+      isClientStreamRecognizeInFlight ||
+      nowMs - lastClientStreamRecognizeAt < cooldownMs ||
+      radioInInterval ||
+      (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)
+    ) {
+      return;
+    }
     isClientStreamRecognizeInFlight = true;
     lastClientStreamRecognizeAt = nowMs;
     try {
@@ -4064,7 +4114,7 @@ export function initRadioRuntime() {
       }
       clearTimeout(streamTimeout);
       try { await reader.cancel(); } catch {}
-      if (totalBytes < 32000) return;
+      if (totalBytes < 32000 || radioInInterval || (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)) return;
 
       const mp3Buf = new Uint8Array(totalBytes);
       let off = 0;
@@ -4078,6 +4128,7 @@ export function initRadioRuntime() {
       const ctx = new AudioCtx({ sampleRate: 16000 });
       try {
         const audioBuf = await ctx.decodeAudioData(mp3Buf.buffer.slice(0));
+        if (radioInInterval || (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)) return;
         const offline = new OfflineAudioContext(1, Math.min(16000 * 6, Math.round(audioBuf.duration * 16000)), 16000);
         const src = offline.createBufferSource();
         src.buffer = audioBuf;
@@ -4090,6 +4141,7 @@ export function initRadioRuntime() {
           const s = Math.max(-1, Math.min(1, floatSamples[i]));
           pcm16[i] = s < 0 ? s * 32768 : s * 32767;
         }
+        if (radioInInterval || (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)) return;
         const recResp = await fetch('/api/radio/recognize-pcm', {
           method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream' },
@@ -4097,6 +4149,11 @@ export function initRadioRuntime() {
         });
         if (recResp.ok) {
           const recData: any = await recResp.json();
+          if (recData?.isInterval) {
+            enterRadioIntervalState();
+            return;
+          }
+          if (radioInInterval || (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)) return;
           if (recData?.recognized && recData.artist && recData.song) {
             const art = stripBlocoArtifacts(String(recData.artist));
             const sng = stripBlocoArtifacts(String(recData.song));
@@ -4194,6 +4251,34 @@ export function initRadioRuntime() {
         }
       }
 
+      const isBreakDetected = voxhdKnowsProgram
+        ? false
+        : Boolean(
+            voxhdKnowsBreak ||
+            (data && (data.isInterval || (data.artist && data.song && isIntervaloTrack(String(data.artist), String(data.song)))))
+          );
+
+      syncScheduleAndAudioAlignment(data, isBreakDetected);
+
+      if (isBreakDetected) {
+        recognitionMissStreak = 0;
+        hasRecognizedSong = false;
+        recognizedArtistName = '';
+        recognizedSongName = '';
+        enterRadioIntervalState(
+          Number(data?.estimatedEndAt || 0),
+          Number(data?.remainingMs || 0),
+          String(data?.nextProgram || '')
+        );
+        radioStateBootstrapped = true;
+        return;
+      }
+
+      const wasInBreakNow = radioInInterval;
+      if (wasInBreakNow) {
+        exitRadioIntervalState(liveVoxhdRaw || liveProgram || currentProgramName, data?.artist, data?.song);
+      }
+
       const voxhdProgClean = voxhdKnowsProgram ? cleanProgramName(liveVoxhdRaw) : '';
       const targetOfficialProg = voxhdProgClean || (!currentVoxhdIsOfficialProgram && liveProgram && isOfficialRadioProgram(liveProgram) ? liveProgram : '');
       if (targetOfficialProg && isOfficialRadioProgram(targetOfficialProg)) {
@@ -4208,7 +4293,9 @@ export function initRadioRuntime() {
             minute: '2-digit',
             hour12: false
           }).format(new Date());
-          void notifyProgramStarted(targetOfficialProg);
+          if (!wasInBreakNow) {
+            void notifyProgramStarted(targetOfficialProg);
+          }
           const statusEl = $('playerStatus');
           if (statusEl && isPlaying) {
             statusEl.innerHTML = `<span class="dot"></span> ${escapeDailyHtml(targetOfficialProg.toUpperCase())}`;
@@ -4220,30 +4307,6 @@ export function initRadioRuntime() {
           configMediaSession();
           renderPedidoMusicalTicker();
         }
-      }
-
-      const isBreakDetected = voxhdKnowsProgram
-        ? false
-        : Boolean(
-            voxhdKnowsBreak ||
-            (data && (data.isInterval || (data.artist && data.song && isIntervaloTrack(String(data.artist), String(data.song)))))
-          );
-
-      syncScheduleAndAudioAlignment(data, isBreakDetected);
-
-      if (isBreakDetected) {
-        recognitionMissStreak = 0;
-        enterRadioIntervalState(
-          Number(data?.estimatedEndAt || 0),
-          Number(data?.remainingMs || 0),
-          String(data?.nextDifferentProgram || data?.nextProgram || '')
-        );
-        radioStateBootstrapped = true;
-        return;
-      }
-
-      if (radioInInterval) {
-        exitRadioIntervalState(liveVoxhdRaw || liveProgram || currentProgramName, data?.artist, data?.song);
       }
       radioStateBootstrapped = true;
 
