@@ -729,7 +729,7 @@ body.site-iniciado .site-abertura-overlay {
   padding: 0 14px 0 8px !important;
   box-sizing: border-box;
   clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  animation: principalFilterBlink 1.15s infinite ease-in-out;
+  animation: none !important;
 }
 
 .ticker-filter-dots-scroll-viewport {
@@ -810,7 +810,7 @@ body.site-iniciado .site-abertura-overlay {
   font-weight: 900;
   background: #00c853;
   color: #052e16;
-  animation: greenDotBlink 0.75s infinite ease-in-out;
+  animation: none !important;
   border-color: #ffffff;
   box-shadow: 0 0 8px rgba(0, 255, 136, 0.7);
 }
@@ -1288,7 +1288,7 @@ body.site-iniciado .site-abertura-overlay {
     bottom: 74px;
     left: 50%;
     transform-origin: bottom center;
-    transform: translateX(-50%) translateY(20px) scale(0.88);
+    transform: translateX(-50%) translateY(20px) scale(0.84);
     opacity: 0;
     visibility: hidden;
     z-index: 99990;
@@ -1298,8 +1298,8 @@ body.site-iniciado .site-abertura-overlay {
     flex-direction: column;
     align-items: center;
     filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55));
-    width: min(96vw, 460px);
-    max-width: 460px;
+    width: min(94vw, 405px);
+    max-width: 405px;
     min-width: 0;
     box-sizing: border-box;
 }
@@ -1308,7 +1308,7 @@ body.site-iniciado .site-abertura-overlay {
     display: flex !important;
     opacity: 1 !important;
     visibility: visible !important;
-    transform: translateX(-50%) translateY(0) scale(0.88) !important;
+    transform: translateX(-50%) translateY(0) scale(0.84) !important;
     pointer-events: auto !important;
 }
 body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
@@ -1363,7 +1363,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.25);
     color: #fff;
-    height: 48px;
+    height: 44px;
     width: 100%;
     min-width: 0;
     max-width: 100%;
@@ -1372,7 +1372,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     transition: background 0.4s ease, box-shadow 0.4s ease;
     overflow: visible;
     position: relative;
-    padding: 0 12px;
+    padding: 0 10px;
 }
 .tv-scoreboard.womens-match {
     background: linear-gradient(180deg, #ff2d95, #7a0050) !important;
@@ -1660,15 +1660,15 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     display: flex; 
     align-items: center; 
     justify-content: center; 
-    padding: 0 12px; 
-    min-width: 68px;
-    gap: 8px;
+    padding: 0 10px; 
+    min-width: 60px;
+    gap: 6px;
     font-family: 'Sora', sans-serif; 
-    font-size: 19px; 
+    font-size: 17px; 
     font-weight: 900; 
-    height: 32px;
+    height: 28px;
     border-radius: 7px;
-    margin: 0 16px;
+    margin: 0 10px;
     box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 2px 5px rgba(0,0,0,0.2); 
     z-index: 3; 
     flex-shrink: 0;
@@ -4199,15 +4199,29 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .navbar { top: 62px; }
   .ticker-bar { height: 38px; }
   .ticker-filter-dots-bar { top: 38px; height: 24px; gap: 0; justify-content: flex-start; padding: 0; }
-  .fixed-center-alert-banner { top: 68px; width: calc(100vw - 16px); max-width: calc(100vw - 16px); padding: 8px 10px; font-size: 11px; gap: 5px; box-sizing: border-box; }
-  .var-alert-event-row, .var-alert-score-row { gap: 4px 6px; font-size: 11px; }
-  .var-alert-team { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
+  .fixed-center-alert-banner { top: 66px; width: min(92vw, 344px); max-width: 344px; padding: 5px 9px; font-size: 10.5px; gap: 3px; border-radius: 10px; box-sizing: border-box; }
+  .fixed-center-alert-badge { padding: 2px 7px; font-size: 9px; }
+  .fixed-center-alert-body { gap: 3px; }
+  .var-alert-event-row, .var-alert-score-row { gap: 3px 5px; font-size: 10px; }
+  .var-alert-team { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; }
   .ticker-filter-pinned-btn { width: 118px; min-width: 118px; font-size: 9.5px !important; padding: 0 12px 0 6px !important; justify-content: center; }
   .ticker-filter-dot-btn { font-size: 10px; gap: 4px; padding: 2px 4px; }
   .ticker-filter-green-dot { min-width: 15px; width: auto; height: 15px; padding: 0 4px; font-size: 9px; }
   .ticker-label{padding:0 12px 0 6px;font-size:9.5px;width:118px;min-width:118px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;} 
   #tickerLabelText{display:flex;align-items:center;justify-content:center;text-align:center;}
   .ticker-item { font-size: 11.5px; padding: 0 12px; white-space: nowrap !important; }
+  .ticker-track img,
+  .ticker-item img { display: inline-block !important; visibility: visible !important; opacity: 1 !important; flex-shrink: 0 !important; }
+  .ticker-item .ticker-oferta-img-wrap,
+  .ticker-item .ticker-cotacao-icon-wrap { display: inline-flex !important; width: 22px !important; height: 22px !important; flex-shrink: 0 !important; }
+  .ticker-item .ticker-oferta-img { width: 100% !important; height: 100% !important; display: block !important; object-fit: contain !important; }
+  .ticker-item .ticker-cartoon-cover { width: 20px !important; height: 28px !important; display: inline-block !important; }
+  .ticker-item .ticker-car-img { width: 34px !important; height: 22px !important; display: inline-block !important; }
+  .ticker-item .ticker-redecanais-cover { width: 20px !important; height: 28px !important; display: inline-block !important; }
+  .ticker-item .ticker-bandeira-img,
+  .ticker-item .ticker-team-shield,
+  .ticker-item .ticker-nba-player-photo,
+  .ticker-item .ticker-ogol-player-photo { width: 20px !important; height: 20px !important; display: inline-block !important; }
   .ticker-pause-btn { width: 34px; font-size: 11px; }
   .nav-inner{height:62px; padding:0 10px;} 
   .brand-logo{width:38px;height:38px} 
@@ -4521,10 +4535,10 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .tv-scoreboard-container {
       bottom: 64px !important;
       left: 50% !important;
-      width: min(96vw, 360px) !important;
-      max-width: 360px !important;
+      width: min(94vw, 326px) !important;
+      max-width: 326px !important;
       transform-origin: bottom center !important;
-      transform: translateX(-50%) translateY(16px) scale(0.84) !important;
+      transform: translateX(-50%) translateY(16px) scale(0.79) !important;
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
@@ -4535,25 +4549,59 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
       bottom: 64px !important;
       left: 50% !important;
       transform-origin: bottom center !important;
-      transform: translateX(-50%) translateY(0) scale(0.84) !important;
+      transform: translateX(-50%) translateY(0) scale(0.79) !important;
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
   }
   .tv-scoreboard {
-      padding: 0 10px !important;
+      height: 42px !important;
+      padding: 0 8px !important;
+  }
+  .tv-side {
+      gap: 4px !important;
+  }
+  .tv-side-home {
+      padding-right: 4px !important;
+      padding-left: 2px !important;
+  }
+  .tv-side-away {
+      padding-left: 4px !important;
+      padding-right: 2px !important;
   }
   .tv-logo-box {
-      width: 26px !important;
-      height: 26px !important;
+      width: 24px !important;
+      height: 24px !important;
   }
-  .tv-team img,
+  .tv-team img {
+      width: 22px !important;
+      height: 22px !important;
+      max-width: 22px !important;
+      max-height: 22px !important;
+  }
   .tv-fallback-shield {
-      width: 18px !important;
-      height: 18px !important;
-      max-width: 18px !important;
-      max-height: 18px !important;
+      width: 22px !important;
+      height: 22px !important;
+      max-width: 22px !important;
+      max-height: 22px !important;
       font-size: 8.5px !important;
+  }
+  .tv-scoreboard-container .tv-team-row {
+      min-width: 36px !important;
+      max-width: 48px !important;
+      padding: 0 2px !important;
+  }
+  .tv-scoreboard-container .tv-team-abbr {
+      font-size: 12px !important;
+      max-width: 46px !important;
+  }
+  .tv-score-center {
+      min-width: 54px !important;
+      height: 26px !important;
+      padding: 0 8px !important;
+      margin: 0 6px !important;
+      font-size: 16px !important;
+      gap: 5px !important;
   }
 }
 
@@ -6372,7 +6420,9 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     bottom: 64px !important;
     top: auto !important;
     left: 50% !important;
-    transform: translateX(-50%) translateY(16px) scale(0.84) !important;
+    width: min(94vw, 326px) !important;
+    max-width: 326px !important;
+    transform: translateX(-50%) translateY(16px) scale(0.79) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -6384,19 +6434,19 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     bottom: 64px !important;
     top: auto !important;
     left: 50% !important;
-    transform: translateX(-50%) translateY(0) scale(0.84) !important;
+    transform: translateX(-50%) translateY(0) scale(0.79) !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
   }
   .tv-scoreboard-container .tv-team-row {
-    min-width: 40px !important;
-    max-width: 52px !important;
+    min-width: 36px !important;
+    max-width: 48px !important;
     padding: 0 2px !important;
   }
   .tv-scoreboard-container .tv-team-abbr {
-    font-size: 13px !important;
-    max-width: 50px !important;
+    font-size: 12px !important;
+    max-width: 46px !important;
   }
 
   /* Regra do Usuário: no modo celular remover a barra de volume do player deixa sem */

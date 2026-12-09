@@ -139,7 +139,14 @@ export type TickerTopicFilter =
   | 'tv_agora'
   | 'saimo_tv'
   | 'ofertas'
-  | 'cidades_aniversario';
+  | 'cidades_aniversario'
+  | 'agrolink_noticias'
+  | 'paraibahub_ultimas'
+  | 'policiacivilpb_noticias'
+  | 'enel_noticias'
+  | 'fuxicogospel_noticias'
+  | 'ntgospel_noticias'
+  | 'senado_noticias';
 
 declare global {
   interface Window {
@@ -576,8 +583,62 @@ export function initRadioRuntime() {
     'hits mania',
     'top mundo',
     'estacao do pop rock',
-    'pop mix'
+    'pop mix fim de semana',
+    'pop mix fds',
+    'pop mix',
+    'semeando vidas',
+    'para adorar',
+    'paradao gospel',
+    'unidos pela fe',
+    'axe',
+    'blues',
+    'bossa nova',
+    'country',
+    'eletronica e house',
+    'forro',
+    'funk',
+    'funk 2000',
+    'grunge',
+    'heavy',
+    'jazz',
+    'latinas',
+    'metal',
+    'new',
+    'pagode',
+    'pop nacional',
+    'pop rock nacional',
+    'pos punk',
+    'punk',
+    'reggae',
+    'rock',
+    'rock nacional',
+    'rock progressivo',
+    'samba',
+    'samba rock nacional',
+    'sertanejo',
+    'sertanejo universitario',
+    'soul',
+    'tango',
+    'top dance anos 2000'
   ];
+
+  const JOURNALISM_PROGRAMS_NORM = [
+    'jornal cafe com noticias',
+    'cafe com noticias',
+    'jornal reporter brasil news',
+    'reporter brasil news',
+    'jornal reporter news',
+    'jornal conexao noticia',
+    'jornal e noticia',
+    'jornal radio news'
+  ];
+
+  function isJournalismProgramName(raw: string): boolean {
+    const cleaned = normBreakText((raw || '').replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, ''));
+    if (!cleaned) return false;
+    if (JOURNALISM_PROGRAMS_NORM.some((jp) => cleaned === jp || cleaned.includes(jp))) return true;
+    return /\bjornal\s+(?:cafe|reporter|conexao|e\s+noticia|radio\s+news)\b/i.test(cleaned);
+  }
 
   function isRealVoxhdTitle(rawMeta: string): boolean {
     const clean = normBreakText(rawMeta);
@@ -656,8 +717,8 @@ export function initRadioRuntime() {
     'ficando por dentro', 'girando com a noticia', 'giro agro', 'giro do brasileirao',
     'giro noticias news', 'gospel news', 'indices economicos', 'noticias em foco',
     'por dentro da noticia', 'reporter destaque', 'reporter gospel', 'sertanejo news',
-    'ultimas do esportes', 'fe no criador', 'oro por voce', 'tempo de refletir',
-    'hora certa', 'hora_certa', 'voz masculina sinal', 'voz feminina sinal', 'anuncie com a gente', 'anuncie no radio', 'anucie aqui', 'anucie consulmidor', 'comercial'
+    'ultimas do esportes', 'fe no criador', 'oro por voce', 'gospel oro por voce', 'tempo de refletir',
+    'hora certa', 'hora_certa', 'hora certa voz masculina', 'hora certa voz masculina sinal', 'voz masculina sinal', 'voz feminina sinal', 'anuncie com a gente', 'anuncie no radio', 'anucie aqui', 'anucie consulmidor', 'comercial'
   ];
 
   const INTERVAL_CATEGORY_WORDS = [
@@ -792,6 +853,7 @@ export function initRadioRuntime() {
         ? currentProgramName
         : (latestServerPlayedPrograms?.[0]?.program || '');
     let activeProg = liveCleanProg || 'Brasil Líder FM';
+    if (isJournalismProgramName(activeProg)) return null;
     if (!liveCleanProg) {
       try {
         const spDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date());
@@ -802,6 +864,7 @@ export function initRadioRuntime() {
         }
       } catch {}
     }
+    if (isJournalismProgramName(activeProg)) return null;
     return { artist: artistPart, song: songPart, program: activeProg };
   }
 
@@ -919,7 +982,7 @@ export function initRadioRuntime() {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.songs)) {
           const filtered = parsed.songs
-            .filter((s: any) => s && s.id && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica))
+            .filter((s: any) => s && s.id && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica) && !isJournalismProgramName(String(s.programa || '')))
             .map((s: any) => {
               const lk = getTrackLikeKey(s.cantor, s.musica);
               if (s.liked) dailyLikedKeysSet.add(lk);
@@ -971,7 +1034,18 @@ export function initRadioRuntime() {
   ];
   let currentIntervalPhraseIdx = 0;
 
+  function isJournalismOnAirNow(extraProg: string = ''): boolean {
+    const candidates = [
+      extraProg,
+      currentProgramName,
+      currentLedPlayedProgram,
+      currentVoxhdCleanTitle
+    ];
+    return candidates.some((c) => isJournalismProgramName(String(c || '')));
+  }
+
   function isJournalismBreakContext(): boolean {
+    if (isJournalismOnAirNow()) return true;
     try {
       const spDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date());
       if (spDay === 'Sat' || spDay === 'Sun') return false;
@@ -983,7 +1057,7 @@ export function initRadioRuntime() {
       return false;
     }
     const active = cleanProgramName(currentProgramName || '');
-    return /rep[oó]rter\s*brasil|caf[eé]\s*com\s*not[ií]cias/i.test(active);
+    return /rep[oó]rter\s*brasil|caf[eé]\s*com\s*not[ií]cias|jornal/i.test(active);
   }
 
   function getCurrentIntervalPhrase(): string {
@@ -1064,12 +1138,38 @@ export function initRadioRuntime() {
     renderDailyPlayedIntervalBanner();
     if (!listEl) return;
 
-    if (!dailyPlayedSongsStore.songs || dailyPlayedSongsStore.songs.length === 0) {
-      listEl.innerHTML = `<div class="daily-played-empty">Aguardando a próxima música tocar na programação ao vivo...</div>`;
+    const isJournalismLive = !radioInInterval && isJournalismOnAirNow();
+    let liveTimeSp = '';
+    try {
+      liveTimeSp = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(new Date());
+    } catch {}
+    const journalismRowHtml = isJournalismLive
+      ? `
+        <div class="daily-played-row daily-played-journalism-pause" style="border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.08);">
+          <span class="daily-played-time">${escapeDailyHtml(liveTimeSp || '--:--')}</span>
+          <div class="daily-played-info">
+            <div class="daily-played-program"><span>${escapeDailyHtml(cleanProgramName(currentProgramName || currentLedPlayedProgram || 'Jornalismo ao Vivo') || 'Jornalismo ao Vivo')}</span></div>
+            <span class="daily-played-track" style="color: #b45309; font-weight: 800;">Uma pausa na música para ficarmos bem informados</span>
+          </div>
+        </div>
+      `
+      : '';
+
+    const validSongs = (dailyPlayedSongsStore.songs || []).filter(
+      (item) => item && isMusicaRealValida(stripBlocoArtifacts(item.cantor || ''), stripBlocoArtifacts(item.musica || '')) && !isJournalismProgramName(item.programa || '')
+    );
+
+    if (validSongs.length === 0) {
+      listEl.innerHTML = journalismRowHtml || `<div class="daily-played-empty">Aguardando a próxima música tocar na programação ao vivo...</div>`;
       return;
     }
 
-    listEl.innerHTML = dailyPlayedSongsStore.songs
+    listEl.innerHTML = journalismRowHtml + validSongs
       .map((item) => {
         const cleanCantor = stripBlocoArtifacts(item.cantor || '');
         const cleanMusica = stripBlocoArtifacts(item.musica || '');
@@ -1135,7 +1235,7 @@ export function initRadioRuntime() {
         }
       }
       const validServer: DailyPlayedSongItem[] = srv.songs
-        .filter((s: any) => s && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica))
+        .filter((s: any) => s && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica) && !isJournalismProgramName(String(s.programa || '')))
         .map((s: any) => {
           const lk = getTrackLikeKey(s.cantor, s.musica);
           const srvProg = s.programa ? cleanProgramName(String(s.programa)) : '';
@@ -1162,7 +1262,7 @@ export function initRadioRuntime() {
           });
         };
         for (const localItem of dailyPlayedSongsStore.songs) {
-          if (!isMusicaRealValida(localItem.cantor, localItem.musica)) continue;
+          if (!isMusicaRealValida(localItem.cantor, localItem.musica) || isJournalismProgramName(localItem.programa || '')) continue;
           if (!isDuplicateInMerged(localItem.cantor, localItem.musica, localItem.hora, localItem.ts)) {
             merged.push(localItem);
           }
@@ -1171,7 +1271,7 @@ export function initRadioRuntime() {
         saveDailyPlayedSongs();
         renderDailyPlayedSongsPanel();
       } else if (srv.songs.length === 0 && dailyPlayedSongsStore.songs.length > 0) {
-        dailyPlayedSongsStore.songs = dailyPlayedSongsStore.songs.filter((s) => isMusicaRealValida(s.cantor, s.musica));
+        dailyPlayedSongsStore.songs = dailyPlayedSongsStore.songs.filter((s) => isMusicaRealValida(s.cantor, s.musica) && !isJournalismProgramName(s.programa || ''));
         saveDailyPlayedSongs();
         renderDailyPlayedSongsPanel();
       }
@@ -1179,7 +1279,7 @@ export function initRadioRuntime() {
   }
 
   function registrarMusicaTocadaDoDia(hora: string, cantor: string, musica: string, programa: string = '') {
-    if (radioInInterval) return;
+    if (radioInInterval || isJournalismOnAirNow(programa)) return;
     checkDailySongsRollover();
     const cleanCantor = stripBlocoArtifacts(cantor || '');
     const cleanMusica = stripBlocoArtifacts(musica || '');
@@ -1510,11 +1610,11 @@ export function initRadioRuntime() {
     const track = $('pedidoMusicalTickerTrack') || $('top3LikedTickerTrack');
     if (!track) return;
 
-    if (radioInInterval || isReporterBrasilNewsOnAir()) {
+    if (radioInInterval || isReporterBrasilNewsOnAir() || isJournalismOnAirNow()) {
       track.innerHTML = `
         <span class="pedido-musical-item" style="display:inline-flex; align-items:center; gap:8px;">
           <span style="color:#ffd700; font-weight:900;">⏸️</span>
-          <strong style="color:#ffd700; font-weight:900; letter-spacing:0.6px;">DAMOS UMA PAUSA MAIS JÁ JÁ VOLTAREMOS</strong>
+          <strong style="color:#ffd700; font-weight:900; letter-spacing:0.6px;">Damos uma pausa — daqui a pouco o seu pedido vai para o ar!</strong>
         </span>
       `;
       return;
@@ -1684,6 +1784,36 @@ export function initRadioRuntime() {
     'pediu tocou': 'Pediu Tocou',
     'programa sem parar': 'Pediu Tocou',
     'sem parar': 'Pediu Tocou',
+    'axe': 'Pediu Tocou',
+    'blues': 'Pediu Tocou',
+    'bossa nova': 'Pediu Tocou',
+    'country': 'Pediu Tocou',
+    'eletronica e house': 'Pediu Tocou',
+    'forro': 'Pediu Tocou',
+    'funk': 'Pediu Tocou',
+    'funk 2000': 'Pediu Tocou',
+    'grunge': 'Pediu Tocou',
+    'heavy': 'Pediu Tocou',
+    'jazz': 'Pediu Tocou',
+    'latinas': 'Pediu Tocou',
+    'metal': 'Pediu Tocou',
+    'new': 'Pediu Tocou',
+    'pagode': 'Pediu Tocou',
+    'pop nacional': 'Pediu Tocou',
+    'pop rock nacional': 'Pediu Tocou',
+    'pos punk': 'Pediu Tocou',
+    'punk': 'Pediu Tocou',
+    'reggae': 'Pediu Tocou',
+    'rock': 'Pediu Tocou',
+    'rock nacional': 'Pediu Tocou',
+    'rock progressivo': 'Pediu Tocou',
+    'samba': 'Pediu Tocou',
+    'samba rock nacional': 'Pediu Tocou',
+    'sertanejo': 'Pediu Tocou',
+    'sertanejo universitario': 'Pediu Tocou',
+    'soul': 'Pediu Tocou',
+    'tango': 'Pediu Tocou',
+    'top dance anos 2000': 'Pediu Tocou',
     'show bandas': 'Show Bandas',
     'show da manha': 'Show da Manhã',
     'show da tarde v2': 'Show da Tarde',
@@ -1761,13 +1891,13 @@ export function initRadioRuntime() {
         iconHtml: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" style="display:block; flex-shrink:0;"><path d="M5 13a3.5 3.5 0 0 1 0-7 4.5 4.5 0 0 1 8.8-1A3 3 0 0 1 17 13H5z" fill="#cbd5e1"/><line x1="4" y1="16.5" x2="20" y2="16.5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="20" x2="18" y2="20" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>'
       };
     }
-    if (wmoCode === 3 || cloudCover > 75) {
+    if (wmoCode === 3 || cloudCover >= 70) {
       return {
         conditionText: tempC <= 15 ? 'Frio e Nublado' : 'Nublado',
         iconHtml: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" style="display:block; flex-shrink:0;"><path d="M6 17a4 4 0 0 1 0-8 5 5 0 0 1 9.7-1.2A3.5 3.5 0 0 1 18 17H6z" fill="#cbd5e1"/></svg>'
       };
     }
-    if (wmoCode === 1 || wmoCode === 2 || (wmoCode >= 51 && wmoCode <= 57 && cloudCover > 25)) {
+    if (wmoCode === 1 || wmoCode === 2 || cloudCover >= 30 || (wmoCode >= 51 && wmoCode <= 57 && cloudCover > 20)) {
       return {
         conditionText: 'Parcialmente Nublado',
         iconHtml: isDay === 0
@@ -1801,16 +1931,21 @@ export function initRadioRuntime() {
       if (rApi.ok) {
         const dApi: any = await rApi.json();
         if (typeof dApi?.temp === 'number' && !isNaN(dApi.temp)) {
+          const apiCloud = Number(dApi.cloudCover ?? 40);
           const info = getSpWeatherConditionInfo(
             Number(dApi.wmoCode ?? 2),
             Number(dApi.isDay ?? 1),
             dApi.temp,
             Number(dApi.precipMm ?? 0),
-            Number(dApi.cloudCover ?? 40)
+            apiCloud
           );
+          const rawCond = String(dApi.condition || '').trim();
+          const finalCond = (!rawCond || (/ensolarado|sol/i.test(rawCond) && info.conditionText !== 'Ensolarado'))
+            ? info.conditionText
+            : rawCond;
           spLedWeather = {
             tempText: `${Math.round(dApi.temp)}°C`,
-            conditionText: dApi.condition || info.conditionText,
+            conditionText: finalCond,
             iconHtml: info.iconHtml
           };
           return;
@@ -2368,9 +2503,10 @@ export function initRadioRuntime() {
     const recSongRaw = hasRecognizedSong && recognizedSongName ? recognizedSongName : currentSongName || '';
     const recArtistClean = stripBlocoArtifacts(recArtistRaw);
     const recSongClean = stripBlocoArtifacts(recSongRaw);
-    const hasRecognizedNow = !radioInInterval && isMusicaRealValida(recArtistClean, recSongClean);
-    const musicKey = hasRecognizedNow ? `${recArtistClean} - ${recSongClean}` : 'NONE';
-    const intervalTag = radioInInterval ? 'INT' : (Date.now() < justReturnedFromIntervalUntil ? 'RET' : 'LIVE');
+    const isJournalismNow = !radioInInterval && isJournalismOnAirNow(ledRawSource);
+    const hasRecognizedNow = !radioInInterval && !isJournalismNow && isMusicaRealValida(recArtistClean, recSongClean);
+    const musicKey = isJournalismNow ? 'JOURNALISM_PAUSE' : (hasRecognizedNow ? `${recArtistClean} - ${recSongClean}` : 'NONE');
+    const intervalTag = radioInInterval ? 'INT' : (isJournalismNow ? 'JORNAL' : (Date.now() < justReturnedFromIntervalUntil ? 'RET' : 'LIVE'));
     const cycleKey = radioInInterval
       ? 'LED_INT_INTERVALO'
       : `LED_${intervalTag}_${isOfficialNow ? 'PROG' : 'REST'}_${progClean.toUpperCase()}__${restanteClean.toUpperCase()}__SONG_${musicKey.toUpperCase()}`;
@@ -2441,8 +2577,8 @@ export function initRadioRuntime() {
       }, (passSec + 0.5) * 1000);
     };
 
-    const runPhase = (phase: 'programa' | 'tocando' | 'clima_sp' | 'hora' | 'a_seguir' | 'intervalo_led' | 'retorno_led') => {
-      ledCyclePhase = phase === 'a_seguir' ? 'saudacao_led' : (phase === 'clima_sp' || phase === 'retorno_led' ? 'programa' : phase);
+    const runPhase = (phase: 'programa' | 'tocando' | 'journalism_pause' | 'clima_sp' | 'hora' | 'a_seguir' | 'intervalo_led' | 'retorno_led') => {
+      ledCyclePhase = phase === 'a_seguir' ? 'saudacao_led' : (phase === 'clima_sp' || phase === 'retorno_led' || phase === 'journalism_pause' ? 'programa' : phase);
       if (activeLedAnimationCleanup) {
         activeLedAnimationCleanup();
         activeLedAnimationCleanup = null;
@@ -2457,10 +2593,11 @@ export function initRadioRuntime() {
       const progNow = progCleanNow.toUpperCase();
       const officialActive = !radioInInterval && Boolean(currentVoxhdIsOfficialProgram || (isRealVoxhdTitle(activeSource) && isOfficialRadioProgram(activeSource)));
       const restTitleNow = (stripBlocoArtifacts(currentVoxhdCleanTitle || activeSource || 'Brasil Líder FM 87,9') || 'BRASIL LÍDER FM 87,9').toUpperCase();
+      const journalismLiveNow = !radioInInterval && isJournalismOnAirNow(activeSource);
 
       const artNow = stripBlocoArtifacts(hasRecognizedSong && recognizedArtistName ? recognizedArtistName : currentArtistName || '');
       const sngNow = stripBlocoArtifacts(hasRecognizedSong && recognizedSongName ? recognizedSongName : currentSongName || '');
-      const hasValidMusicNow = !radioInInterval && isMusicaRealValida(artNow, sngNow);
+      const hasValidMusicNow = !radioInInterval && !journalismLiveNow && isMusicaRealValida(artNow, sngNow);
 
       const nextProgClean = cleanProgramName(nextDifferentProgramName || nextIntervalProgramName || '');
       const hasNextDifferent = Boolean(
@@ -2483,13 +2620,22 @@ export function initRadioRuntime() {
         return;
       }
 
+      if (phase === 'journalism_pause' && journalismLiveNow) {
+        const msg = 'UMA PAUSA NA MÚSICA PARA FICARMOS BEM INFORMADOS';
+        const htmlMsg = `<span style="color:#ffd700; font-weight:900; margin-right:6px;">JORNALISMO:</span> <span style="color:#ffffff; font-weight:800;">${msg}</span>`;
+        triggerSingleScrollPass(htmlMsg, msg.length + 12, () => {
+          runPhase(spLedWeather.tempText ? 'clima_sp' : 'hora');
+        });
+        return;
+      }
+
       if (phase === 'retorno_led' && Date.now() < justReturnedFromIntervalUntil && !radioInInterval) {
         const retTxt = officialActive
           ? `${progNow} • BRASIL LÍDER FM 87,9 AO VIVO!`
           : 'BRASIL LÍDER FM 87,9 AO VIVO!';
         const htmlMsg = `<span style="color:#00ff88; font-weight:900; margin-right:6px;">VOLTAMOS À PROGRAMAÇÃO:</span> <span style="color:#ffffff; font-weight:800;">${escapeDailyHtml(retTxt)}</span>`;
         triggerSingleScrollPass(htmlMsg, retTxt.length + 26, () => {
-          runPhase(hasValidMusicNow ? 'tocando' : 'programa');
+          runPhase(journalismLiveNow ? 'journalism_pause' : (hasValidMusicNow ? 'tocando' : 'programa'));
         });
         return;
       }
@@ -2561,12 +2707,12 @@ export function initRadioRuntime() {
         const fullProgLed = `${progNow}${timeSuffixLed}`;
         const htmlMsg = `<span style="color:#00ff88; font-weight:900; margin-right:6px;">${labelProgLed}</span> <span style="color:#ffffff; font-weight:800;">${escapeDailyHtml(fullProgLed)}</span>`;
         triggerSingleScrollPass(htmlMsg, fullProgLed.length + labelProgLed.length + 2, () => {
-          runPhase(hasValidMusicNow ? 'tocando' : (spLedWeather.tempText ? 'clima_sp' : 'hora'));
+          runPhase(journalismLiveNow ? 'journalism_pause' : (hasValidMusicNow ? 'tocando' : (spLedWeather.tempText ? 'clima_sp' : 'hora')));
         });
       } else {
         const htmlMsg = `<span style="color:#ffd700; font-weight:900; margin-right:6px;">TOCANDO AGORA:</span> <span style="color:#ffffff; font-weight:800;">${escapeDailyHtml(restTitleNow)}</span>`;
         triggerSingleScrollPass(htmlMsg, restTitleNow.length + 16, () => {
-          runPhase(hasValidMusicNow ? 'tocando' : (spLedWeather.tempText ? 'clima_sp' : 'hora'));
+          runPhase(journalismLiveNow ? 'journalism_pause' : (hasValidMusicNow ? 'tocando' : (spLedWeather.tempText ? 'clima_sp' : 'hora')));
         });
       }
     };
@@ -2841,7 +2987,7 @@ export function initRadioRuntime() {
 
   let activeTickerTrackId: string | null = null;
   let wasRadioPlayingBeforeTickerTrack = false;
-  const tickerSpecialTrackRegistry = new Map<string, { id: string; title: string; artist?: string; audioUrl: string; kind: 'gospel' | 'suno' | 'oracao' }>();
+  const tickerSpecialTrackRegistry = new Map<string, { id: string; title: string; artist?: string; audioUrl: string; kind: 'gospel' | 'suno' | 'oracao' | 'devocional' }>();
 
   function updateTickerActionButtonsUI(playingId: string | null) {
     document.querySelectorAll('.ticker-action-btn[data-track-id]').forEach((btn) => {
@@ -4024,11 +4170,19 @@ export function initRadioRuntime() {
               statusEl.innerHTML = `<span class="dot"></span> ${escapeDailyHtml(cleanedProg.toUpperCase())}`;
               statusEl.title = `${cleanedProg} — Brasil Líder FM 87,9`;
             }
+            if (isJournalismProgramName(cleanedProg)) {
+              hasRecognizedSong = false;
+              recognizedArtistName = '';
+              recognizedSongName = '';
+              currentArtistName = 'Brasil Líder FM';
+              currentSongName = 'Ao Vivo 24h';
+              renderDailyPlayedSongsPanel();
+            }
             configMediaSession();
             renderPedidoMusicalTicker();
           }
         }
-        if (mpbMetaClient && !wasInBreakBeforeExit) {
+        if (mpbMetaClient && !wasInBreakBeforeExit && !isJournalismOnAirNow(cleanedProg)) {
           const changedMpb = mpbMetaClient.artist !== recognizedArtistName || mpbMetaClient.song !== recognizedSongName || !hasRecognizedSong;
           recognizedArtistName = mpbMetaClient.artist;
           recognizedSongName = mpbMetaClient.song;
@@ -4046,12 +4200,12 @@ export function initRadioRuntime() {
         if (wasInBreakBeforeExit) {
           exitRadioIntervalState(rawTitle, mpbMetaClient?.artist, mpbMetaClient?.song);
           scheduleNextAudioRecognitionPoll(2200);
-        } else if (progChanged && (!hasRecognizedSong || !isMusicaRealValida(recognizedArtistName, recognizedSongName))) {
+        } else if (progChanged && (!hasRecognizedSong || !isMusicaRealValida(recognizedArtistName, recognizedSongName) || isJournalismOnAirNow(cleanedProg))) {
           startLedSequenceCycle(true, 'programa');
         }
       }
 
-      if (radioInInterval && voxhdChanged && !isAudioRecognitionInFlight) {
+      if (radioInInterval && voxhdChanged && !isAudioRecognitionInFlight && !isJournalismOnAirNow()) {
         pollAudioRecognitionNowPlaying();
       }
       radioStateBootstrapped = true;
@@ -4072,6 +4226,7 @@ export function initRadioRuntime() {
       isClientStreamRecognizeInFlight ||
       nowMs - lastClientStreamRecognizeAt < cooldownMs ||
       radioInInterval ||
+      isJournalismOnAirNow() ||
       (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)
     ) {
       return;
@@ -4153,8 +4308,8 @@ export function initRadioRuntime() {
             enterRadioIntervalState();
             return;
           }
-          if (radioInInterval || (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)) return;
-          if (recData?.recognized && recData.artist && recData.song) {
+          if (radioInInterval || isJournalismOnAirNow() || (currentVoxhdCleanTitle && !currentVoxhdIsOfficialProgram)) return;
+          if (recData?.recognized && recData.artist && recData.song && !isJournalismProgramName(String(recData.program || ''))) {
             const art = stripBlocoArtifacts(String(recData.artist));
             const sng = stripBlocoArtifacts(String(recData.song));
             if (isMusicaRealValida(art, sng)) {
@@ -4187,12 +4342,12 @@ export function initRadioRuntime() {
     try {
       const resp = await fetch('/api/radio/now-playing', { cache: 'no-store' });
       if (!resp.ok) {
-        void tryClientStreamRecognition();
+        if (!isJournalismOnAirNow()) void tryClientStreamRecognition();
         return;
       }
       const cType = (resp.headers.get('content-type') || '').toLowerCase();
       if (!cType.includes('application/json')) {
-        void tryClientStreamRecognition();
+        if (!isJournalismOnAirNow()) void tryClientStreamRecognition();
         return;
       }
       const data = await resp.json();
@@ -4301,7 +4456,7 @@ export function initRadioRuntime() {
             statusEl.innerHTML = `<span class="dot"></span> ${escapeDailyHtml(targetOfficialProg.toUpperCase())}`;
             statusEl.title = `${targetOfficialProg} — Brasil Líder FM 87,9`;
           }
-          if (!hasRecognizedSong || !isMusicaRealValida(recognizedArtistName, recognizedSongName)) {
+          if (!hasRecognizedSong || !isMusicaRealValida(recognizedArtistName, recognizedSongName) || isJournalismProgramName(targetOfficialProg)) {
             startLedSequenceCycle(true, 'programa');
           }
           configMediaSession();
@@ -4309,6 +4464,19 @@ export function initRadioRuntime() {
         }
       }
       radioStateBootstrapped = true;
+
+      if (isJournalismOnAirNow(targetOfficialProg || liveProgram)) {
+        recognitionMissStreak = 0;
+        hasRecognizedSong = false;
+        recognizedArtistName = '';
+        recognizedSongName = '';
+        currentArtistName = 'Brasil Líder FM';
+        currentSongName = 'Ao Vivo 24h';
+        renderDailyPlayedSongsPanel();
+        renderPedidoMusicalTicker();
+        startLedSequenceCycle(false, 'programa');
+        return;
+      }
 
       const directMetaFromVoxhd = isRealVoxhdTitle(liveVoxhdRaw) ? (resolveClientMpbTrackMeta(liveVoxhdRaw) || resolveDirectClientSongMeta(liveVoxhdRaw)) : null;
       const musicArtistCand = (data && data.isMusic && data.artist) ? String(data.artist).trim() : (directMetaFromVoxhd?.artist || '');
@@ -4338,7 +4506,7 @@ export function initRadioRuntime() {
         }
       }
 
-      if (!data?.isMusic && !isBreakDetected) {
+      if (!data?.isMusic && !isBreakDetected && !isJournalismOnAirNow()) {
         void tryClientStreamRecognition();
       }
 
@@ -5346,7 +5514,7 @@ export function initRadioRuntime() {
 
   let gospelNewsPool: string[] = [];
   let currentGospelNewsIndex = 0;
-  let devocionalDoDia: { title: string; verse: string; reflection: string; source: string; date: string } | null = null;
+  let devocionalDoDia: { title: string; verse: string; reflection: string; source: string; date: string; audioUrl?: string; link?: string; author?: string } | null = null;
   let devocionalFilaHora: boolean = false;
   let ultimaHoraDevocional = -1;
   let currentCinemaDestaqueIndex = 0;
@@ -5582,9 +5750,25 @@ export function initRadioRuntime() {
   let currentSadiaProdIdx = 0;
   let perdigaoProdutosList: Array<{ id?: string; marca?: string; nome: string; categoria?: string; valor: string; precoDe?: string; ondeComprar: string; linkComprar?: string; imagem?: string; link?: string }> = [];
   let currentPerdigaoProdIdx = 0;
-  let offersCycleStage: 'atacadao' | 'sadia' | 'perdigao' = 'atacadao';
-  let friboiMaisList: Array<{ id?: string; titulo: string; descricao: string; imagem?: string; link?: string }> = [];
+  let offersCycleStage: 'atacadao' | 'giga' | 'friboi' | 'sadia' | 'perdigao' = 'atacadao';
+  let friboiMaisList: Array<{ id?: string; nome?: string; titulo: string; descricao: string; valor?: string; categoria?: string; marca?: string; ondeComprar?: string; imagem?: string; link?: string }> = [];
   let currentFriboiMaisIdx = 0;
+  let gigaOfertasList: Array<{ id?: string; nome: string; categoria?: string; precoDe?: string; precoPor: string; descontoBadge?: string; imagem?: string; linkCatalogo?: string; loja?: string }> = [];
+  let currentGigaOfertasIdx = 0;
+  let agrolinkNoticiasList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentAgrolinkIdx = 0;
+  let paraibaHubList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentParaibaHubIdx = 0;
+  let policiaCivilPbList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentPoliciaCivilPbIdx = 0;
+  let enelNoticiasList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentEnelNoticiasIdx = 0;
+  let fuxicoGospelList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentFuxicoGospelIdx = 0;
+  let ntGospelList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentNtGospelIdx = 0;
+  let senadoNoticiasList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
+  let currentSenadoNoticiasIdx = 0;
   let vagalumeNewsList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
   let currentVagalumeNewsIdx = 0;
   let clickbusPromosList: Array<{ id?: string; trecho: string; preco: string; viacao: string; link?: string }> = [...CLICKBUS_PROMOCOES_DATA];
@@ -5761,10 +5945,18 @@ export function initRadioRuntime() {
     sadia_receitas: '/api/sadia/receitas',
     sadia_produtos: '/api/sadia/produtos',
     perdigao_produtos: '/api/perdigao/produtos',
+    presente_diario: '/api/presentediario',
     friboi_mais: '/api/friboi/friboi-mais',
     vagalume_news: '/api/vagalume/news',
-    ofertas: '/api/sadia/produtos',
-    cidades_aniversario: '/api/cidades-aniversario'
+    ofertas: '/api/giga/ofertas',
+    cidades_aniversario: '/api/cidades-aniversario',
+    agrolink_noticias: '/api/agrolink/noticias',
+    paraibahub_ultimas: '/api/paraibahub/ultimas',
+    policiacivilpb_noticias: '/api/policiacivilpb/noticias',
+    enel_noticias: '/api/enel/noticias',
+    fuxicogospel_noticias: '/api/fuxicogospel/noticias',
+    ntgospel_noticias: '/api/ntgospel/noticias',
+    senado_noticias: '/api/senado/noticias'
   };
 
   function wakeTickerForLoadedTopics(topics: TickerTopicFilter[]) {
@@ -6176,10 +6368,91 @@ export function initRadioRuntime() {
           wakeTickerForLoadedTopics(['perdigao_produtos', 'ofertas']);
         }
         break;
+      case '/api/presentediario':
+        if (d && d.title) {
+          const spToday = new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          }).format(new Date());
+          devocionalDoDia = {
+            title: d.title,
+            verse: d.reference ? `${d.reference} — "${d.keyVerse}"` : (d.keyVerse || ''),
+            reflection: d.excerpt || '',
+            source: 'Rádio Trans Mundial',
+            date: d.date || spToday,
+            audioUrl: d.audioUrl || '',
+            link: d.link || 'https://presentediario.transmundial.org.br/',
+            author: d.author || 'Rádio Trans Mundial'
+          };
+          if (d.audioUrl) {
+            tickerSpecialTrackRegistry.set('presente_diario_hoje', {
+              id: 'presente_diario_hoje',
+              title: d.title || 'Presente Diário',
+              artist: d.author || 'Rádio Trans Mundial',
+              audioUrl: d.audioUrl,
+              kind: 'devocional'
+            });
+          }
+          devocionalFilaHora = true;
+          wakeTickerForLoadedTopics(['presente_diario']);
+        }
+        break;
       case '/api/friboi/friboi-mais':
         if (Array.isArray(d) && d.length > 0) {
           friboiMaisList = d;
-          wakeTickerForLoadedTopics(['friboi_mais']);
+          renderRodapeOfertasMarquee();
+          wakeTickerForLoadedTopics(['friboi_mais', 'ofertas']);
+        }
+        break;
+      case '/api/giga/ofertas':
+        if (Array.isArray(d) && d.length > 0) {
+          gigaOfertasList = d;
+          renderRodapeOfertasMarquee();
+          wakeTickerForLoadedTopics(['ofertas']);
+        }
+        break;
+      case '/api/agrolink/noticias':
+        if (Array.isArray(d) && d.length > 0) {
+          agrolinkNoticiasList = d;
+          wakeTickerForLoadedTopics(['agrolink_noticias']);
+        }
+        break;
+      case '/api/paraibahub/ultimas':
+        if (Array.isArray(d) && d.length > 0) {
+          paraibaHubList = d;
+          wakeTickerForLoadedTopics(['paraibahub_ultimas']);
+        }
+        break;
+      case '/api/policiacivilpb/noticias':
+        if (Array.isArray(d) && d.length > 0) {
+          policiaCivilPbList = d;
+          wakeTickerForLoadedTopics(['policiacivilpb_noticias']);
+        }
+        break;
+      case '/api/enel/noticias':
+        if (Array.isArray(d) && d.length > 0) {
+          enelNoticiasList = d;
+          wakeTickerForLoadedTopics(['enel_noticias']);
+        }
+        break;
+      case '/api/fuxicogospel/noticias':
+        if (Array.isArray(d) && d.length > 0) {
+          fuxicoGospelList = d;
+          wakeTickerForLoadedTopics(['fuxicogospel_noticias']);
+        }
+        break;
+      case '/api/ntgospel/noticias':
+        if (Array.isArray(d) && d.length > 0) {
+          ntGospelList = d;
+          wakeTickerForLoadedTopics(['ntgospel_noticias']);
+        }
+        break;
+      case '/api/senado/noticias':
+        if (Array.isArray(d) && d.length > 0) {
+          senadoNoticiasList = d;
+          wakeTickerForLoadedTopics(['senado_noticias']);
         }
         break;
       case '/api/vagalume/news':
@@ -6274,7 +6547,16 @@ export function initRadioRuntime() {
           '/api/sadia/receitas',
           '/api/sadia/produtos',
           '/api/perdigao/produtos',
+          '/api/presentediario',
           '/api/friboi/friboi-mais',
+          '/api/giga/ofertas',
+          '/api/agrolink/noticias',
+          '/api/paraibahub/ultimas',
+          '/api/policiacivilpb/noticias',
+          '/api/enel/noticias',
+          '/api/fuxicogospel/noticias',
+          '/api/ntgospel/noticias',
+          '/api/senado/noticias',
           '/api/vagalume/news',
           '/api/clickbus/promocoes',
           '/api/cidades-aniversario'
@@ -6553,9 +6835,15 @@ export function initRadioRuntime() {
       return;
     }
     const fighterFallback = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0f172a"/><circle cx="12" cy="8" r="4" fill="#94a3b8"/><path d="M5 21c1-5 4-7 7-7s6 2 7 7" fill="#94a3b8"/></svg>')}`;
+    const proxyFighterImg = (rawUrl?: string) => {
+      const u = String(rawUrl || '').trim();
+      if (!u) return fighterFallback;
+      if (u.startsWith('data:') || u.startsWith('/api/')) return u;
+      return `/api/image-proxy?url=${encodeURIComponent(u)}`;
+    };
     container.innerHTML = bouts.map((b) => {
-      const f1Img = b.fighter1Logo ? String(b.fighter1Logo) : fighterFallback;
-      const f2Img = b.fighter2Logo ? String(b.fighter2Logo) : fighterFallback;
+      const f1Img = proxyFighterImg(b.fighter1Logo);
+      const f2Img = proxyFighterImg(b.fighter2Logo);
       const evTxt = escapeTickerText(b.eventName || 'UFC / MMA');
       const timeTxt = escapeTickerText([b.dayLabel, b.timeLabel].filter(Boolean).join(' • ') || b.statusText || 'MMA');
       const statusBadgeBg = b.isLive
@@ -6774,11 +7062,18 @@ export function initRadioRuntime() {
     carros: 68,
     tv_agora: 69,
     saimo_tv: 70,
-    ofertas: 71
+    ofertas: 71,
+    agrolink_noticias: 72,
+    paraibahub_ultimas: 73,
+    policiacivilpb_noticias: 74,
+    enel_noticias: 75,
+    fuxicogospel_noticias: 76,
+    ntgospel_noticias: 77,
+    senado_noticias: 78
   };
 
   const tickerStatesSequence = [
-    // Sequência exata do 1 ao 71:
+    // Sequência exata do 1 ao 78:
     'clima_sudeste',            // 1. Clima Tempo
     'estacao_ano',              // 2. Estação do Ano
     'espn_noticias',            // 3. ESPN Futebol
@@ -6850,6 +7145,13 @@ export function initRadioRuntime() {
     'programacao_tv_emissoras', // 69. Na TV Agora
     'saimo_tv_destaque',        // 70. Saimo TV
     'oferta_atacadao',          // 71. Ofertas
+    'agrolink_noticias',        // 72. Agrolink
+    'paraibahub_ultimas',       // 73. Paraíba Hub
+    'policiacivilpb_noticias',  // 74. Polícia Civil PB
+    'enel_noticias',            // 75. Enel Brasil
+    'fuxicogospel_noticias',    // 76. Fuxico Gospel
+    'ntgospel_noticias',        // 77. NT Gospel
+    'senado_noticias',          // 78. Senado Federal
     // Blocos complementares da rádio e demais regiões antes de reiniciar no #1:
     'hora',                     'saudacao',                 'programacao_horario',      'no_ar',
     'tocou_as',                 'top3_musicas',             'clima_sul',                'clima_nordeste',
@@ -7114,7 +7416,14 @@ export function initRadioRuntime() {
     if (topic === 'carros') return state === 'webmotors_carros' || state === 'icarros_noticias' || state === 'autoesporte_noticias';
     if (topic === 'tv_agora') return state === 'programacao_tv_emissoras';
     if (topic === 'saimo_tv') return state === 'saimo_tv_destaque' || state === 'redecanais_destaque' || state === 'filmes_destaque';
-    if (topic === 'offers' as any || topic === 'ofertas') return state === 'oferta_atacadao' || state === 'sadia_produtos' || state === 'perdigao_produtos' || state === 'vendas' || state === 'viagens_promocoes' || state === 'clickbus_promocoes';
+    if (topic === 'offers' as any || topic === 'ofertas') return state === 'oferta_atacadao' || state === 'sadia_produtos' || state === 'perdigao_produtos' || state === 'friboi_mais' || state === 'vendas' || state === 'viagens_promocoes' || state === 'clickbus_promocoes';
+    if (topic === 'agrolink_noticias') return state === 'agrolink_noticias';
+    if (topic === 'paraibahub_ultimas') return state === 'paraibahub_ultimas';
+    if (topic === 'policiacivilpb_noticias') return state === 'policiacivilpb_noticias';
+    if (topic === 'enel_noticias') return state === 'enel_noticias';
+    if (topic === 'fuxicogospel_noticias') return state === 'fuxicogospel_noticias';
+    if (topic === 'ntgospel_noticias') return state === 'ntgospel_noticias';
+    if (topic === 'senado_noticias') return state === 'senado_noticias';
     return true;
   }
 
@@ -7191,6 +7500,13 @@ export function initRadioRuntime() {
     if (state === 'programacao_tv_emissoras') return 'tv_agora';
     if (state === 'saimo_tv_destaque' || state === 'redecanais_destaque' || state === 'filmes_destaque') return 'saimo_tv';
     if (state === 'oferta_atacadao' || state === 'vendas' || state === 'viagens_promocoes' || state === 'clickbus_promocoes') return 'ofertas';
+    if (state === 'agrolink_noticias') return 'agrolink_noticias';
+    if (state === 'paraibahub_ultimas') return 'paraibahub_ultimas';
+    if (state === 'policiacivilpb_noticias') return 'policiacivilpb_noticias';
+    if (state === 'enel_noticias') return 'enel_noticias';
+    if (state === 'fuxicogospel_noticias') return 'fuxicogospel_noticias';
+    if (state === 'ntgospel_noticias') return 'ntgospel_noticias';
+    if (state === 'senado_noticias') return 'senado_noticias';
     return null;
   }
 
@@ -7546,7 +7862,7 @@ export function initRadioRuntime() {
             const anoSuffix = itemDes.ano ? ` (${itemDes.ano})` : '';
             const studioSuffix = itemDes.estudio ? ` — ${itemDes.estudio}` : '';
             items = [
-              `<div class="ticker-item ticker-cartoon-item" style="display:inline-flex; align-items:center; gap:8px;">` +
+              `<div class="ticker-item ticker-keep-markup ticker-cartoon-item" style="display:inline-flex; align-items:center; gap:8px;">` +
                 capaImgHtml +
                 `<strong style="color:var(--yellow); font-weight:900;">${itemDes.titulo}${anoSuffix}${studioSuffix}:</strong> ` +
                 `<span style="color:#ffffff; font-weight:600;">${itemDes.descricao || ''}</span>` +
@@ -7772,6 +8088,61 @@ export function initRadioRuntime() {
         }
         case 'oferta_atacadao': {
           const fallbackPromoImg = 'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=400&q=80';
+          const advanceFromAtacadao = () =>
+            gigaOfertasList.length > 0 ? 'giga'
+            : (friboiMaisList.length > 0 ? 'friboi'
+            : (sadiaProdutosList.length > 0 ? 'sadia'
+            : (perdigaoProdutosList.length > 0 ? 'perdigao' : 'atacadao')));
+
+          if (offersCycleStage === 'giga' && gigaOfertasList.length > 0) {
+            label = "GIGA ATACADO"; className = "ticker-label lbl-placar";
+            const gItem = gigaOfertasList[currentGigaOfertasIdx % gigaOfertasList.length];
+            const nextIdx = (currentGigaOfertasIdx + 1) % gigaOfertasList.length;
+            currentGigaOfertasIdx = nextIdx;
+            if (nextIdx === 0) {
+              offersCycleStage = friboiMaisList.length > 0 ? 'friboi' : (sadiaProdutosList.length > 0 ? 'sadia' : (perdigaoProdutosList.length > 0 ? 'perdigao' : 'atacadao'));
+            }
+            const rawGigaImg = gItem.imagem && !gItem.imagem.endsWith('.vc/') ? gItem.imagem : '';
+            const imgSrc = rawGigaImg
+              ? (rawGigaImg.startsWith('http') ? `/api/image-proxy?url=${encodeURIComponent(rawGigaImg)}` : rawGigaImg)
+              : fallbackPromoImg;
+            items = [
+              `<div class="ticker-item ticker-keep-markup" style="display:inline-flex; align-items:center; gap:8px;">` +
+                `<span class="ticker-oferta-img-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; background:#ffffff; border-radius:6px; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,0.35); flex-shrink:0; vertical-align:middle;">` +
+                  `<img src="${imgSrc}" alt="${escapeTickerText(gItem.nome)}" class="ticker-oferta-img" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit:contain; border-radius:4px; display:block;" onerror="this.onerror=null; this.src='${fallbackPromoImg}'" />` +
+                `</span>` +
+                `<strong style="color:#ffffff;">${escapeTickerText(gItem.nome)}:</strong> ` +
+                `<span style="color:var(--green-glow); font-weight:900; margin:0 4px;">${escapeTickerText(gItem.precoPor)}</span>` +
+                (gItem.precoDe && gItem.precoDe !== gItem.precoPor ? `<span style="color:#cbd5e1; font-size:11.5px;">(De: ${escapeTickerText(gItem.precoDe)})</span> ` : '') +
+                `<span style="color:#fde047; font-weight:700;">• Oferta Giga Atacado!</span>` +
+              `</div>`
+            ];
+            break;
+          }
+          if (offersCycleStage === 'friboi' && friboiMaisList.length > 0) {
+            label = "AÇOUGUE FRIBOI+"; className = "ticker-label lbl-placar";
+            const fItem = friboiMaisList[currentFriboiMaisIdx % friboiMaisList.length];
+            const nextIdx = (currentFriboiMaisIdx + 1) % friboiMaisList.length;
+            currentFriboiMaisIdx = nextIdx;
+            if (nextIdx === 0) {
+              offersCycleStage = sadiaProdutosList.length > 0 ? 'sadia' : (perdigaoProdutosList.length > 0 ? 'perdigao' : 'atacadao');
+            }
+            const imgSrc = fItem.imagem
+              ? (fItem.imagem.startsWith('http') ? `/api/image-proxy?url=${encodeURIComponent(fItem.imagem)}` : fItem.imagem)
+              : fallbackPromoImg;
+            const cutName = fItem.nome || fItem.titulo || 'Corte Friboi+';
+            items = [
+              `<div class="ticker-item ticker-keep-markup" style="display:inline-flex; align-items:center; gap:8px;">` +
+                `<span class="ticker-oferta-img-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; background:#ffffff; border-radius:6px; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,0.35); flex-shrink:0; vertical-align:middle;">` +
+                  `<img src="${imgSrc}" alt="${escapeTickerText(cutName)}" class="ticker-oferta-img" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit:cover; border-radius:4px; display:block;" onerror="this.onerror=null; this.src='${fallbackPromoImg}'" />` +
+                `</span>` +
+                `<strong style="color:#ffffff;">${escapeTickerText(cutName)}:</strong> ` +
+                (fItem.valor ? `<span style="color:var(--green-glow); font-weight:900; margin:0 4px;">${escapeTickerText(fItem.valor)}</span>` : '') +
+                `<span style="color:#fde047; font-weight:700;">• Açougue Friboi+</span>` +
+              `</div>`
+            ];
+            break;
+          }
           if (offersCycleStage === 'sadia' && sadiaProdutosList.length > 0) {
             label = "PRODUTOS SADIA"; className = "ticker-label lbl-placar";
             const prod = sadiaProdutosList[currentSadiaProdIdx % sadiaProdutosList.length];
@@ -7820,7 +8191,7 @@ export function initRadioRuntime() {
             const nextIdx = (currentAtacadaoIndex + 1) % ATACADAO_PROMOCOES_DATA.length;
             currentAtacadaoIndex = nextIdx;
             if (nextIdx === 0) {
-              offersCycleStage = sadiaProdutosList.length > 0 ? 'sadia' : (perdigaoProdutosList.length > 0 ? 'perdigao' : 'atacadao');
+              offersCycleStage = advanceFromAtacadao();
             }
             const precoDeTexto = (promo.precoDe && promo.precoDe !== 'undefined' && promo.precoDe !== promo.precoPor) ? ` (De: ${promo.precoDe})` : '';
             const promoImgSrc = promo.imagem || fallbackPromoImg;
@@ -8287,7 +8658,10 @@ export function initRadioRuntime() {
           if (webmotorsCarrosList.length > 0) {
             const car = webmotorsCarrosList[currentWebmotorsIdx % webmotorsCarrosList.length];
             currentWebmotorsIdx = (currentWebmotorsIdx + 1) % webmotorsCarrosList.length;
-            const carImgSrc = car.imagem || '';
+            const rawCarImg = String(car.imagem || '').trim();
+            const carImgSrc = rawCarImg
+              ? (rawCarImg.startsWith('http') ? `/api/image-proxy?url=${encodeURIComponent(rawCarImg)}` : rawCarImg)
+              : '';
             const carImgHtml = carImgSrc
               ? `<img src="${carImgSrc}" alt="" class="ticker-car-img" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
               : '';
@@ -8298,7 +8672,7 @@ export function initRadioRuntime() {
             const detalhesCar = [car.ano, car.km, cidadeTxt].filter(Boolean).join(' • ');
             const carHref = car.link || 'https://www.webmotors.com.br/carros-usados/sp/precoate.150000';
             items = [
-              `<div class="ticker-item ticker-car-item" style="display:inline-flex; align-items:center; gap:8px;">` +
+              `<div class="ticker-item ticker-keep-markup ticker-car-item" style="display:inline-flex; align-items:center; gap:8px;">` +
                 carImgHtml +
                 `<a href="${carHref}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">` +
                   `<strong style="color:#ffffff; font-weight:800;">${modeloFull}</strong>` +
@@ -8333,8 +8707,19 @@ export function initRadioRuntime() {
             const cleanTitle = (devocionalDoDia.title || '')
               .replace(/^(?:DEVOCIONAL\s+DO\s+DIA|PRESENTE\s+DI[ÁA]RIO(?:\s*\([^)]*\))?)\s*[-—:]*\s*/i, '')
               .trim();
+            const isThisPlaying = activeTickerTrackId === 'presente_diario_hoje';
+            const btnTxt = isThisPlaying ? 'Tocando... (Parar)' : 'Ouvir';
+            const audioBtnHtml = devocionalDoDia.audioUrl
+              ? `<button type="button" class="ticker-action-btn${isThisPlaying ? ' is-playing' : ''}" data-track-id="presente_diario_hoje" data-default-label="Ouvir" onclick="window.playTickerSpecialTrack && window.playTickerSpecialTrack('presente_diario_hoje', event)">${btnTxt}</button>`
+              : '';
             items = [
-              `<div class="ticker-item ticker-keep-markup"><span style="background:rgba(255,215,0,0.2); color:var(--yellow); font-weight:900; padding:1px 6px; border-radius:4px; font-size:11px; margin-right:6px;">${escapeTickerText(devocionalDoDia.date || spToday)}</span><strong style="color:var(--yellow); font-weight:800;">${escapeTickerText(cleanTitle || devocionalDoDia.title)}</strong> — <span style="color:#ffffff; font-weight:700;">${escapeTickerText(devocionalDoDia.verse)}</span> ${devocionalDoDia.reflection ? `<span style="color:#e2e8f0; font-weight:600; margin-left:4px;">${escapeTickerText(devocionalDoDia.reflection)}</span>` : ''}</div>`
+              `<div class="ticker-item ticker-keep-markup ticker-special-audio-item" style="display:inline-flex; align-items:center; gap:8px;">` +
+                audioBtnHtml +
+                `<span style="background:rgba(255,215,0,0.2); color:var(--yellow); font-weight:900; padding:1px 6px; border-radius:4px; font-size:11px;">${escapeTickerText(devocionalDoDia.date || spToday)}</span>` +
+                `<strong style="color:var(--yellow); font-weight:800;">${escapeTickerText(cleanTitle || devocionalDoDia.title)}</strong>` +
+                (devocionalDoDia.verse ? ` — <span style="color:#ffffff; font-weight:700;">${escapeTickerText(devocionalDoDia.verse)}</span>` : '') +
+                (devocionalDoDia.reflection ? ` <span style="color:#e2e8f0; font-weight:600; margin-left:4px;">${escapeTickerText(devocionalDoDia.reflection)}</span>` : '') +
+              `</div>`
             ];
           } else {
             const dev = getPresenteDiarioDoDia();
@@ -8811,8 +9196,14 @@ export function initRadioRuntime() {
             const b = espnMmaBoutsList[currentEspnMmaIdx % espnMmaBoutsList.length];
             currentEspnMmaIdx = (currentEspnMmaIdx + 1) % espnMmaBoutsList.length;
             const fighterFallback = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0f172a"/><circle cx="12" cy="8" r="4" fill="#94a3b8"/><path d="M5 21c1-5 4-7 7-7s6 2 7 7" fill="#94a3b8"/></svg>')}`;
-            const f1Logo = b.fighter1Logo ? String(b.fighter1Logo) : fighterFallback;
-            const f2Logo = b.fighter2Logo ? String(b.fighter2Logo) : fighterFallback;
+            const proxyFighterTicker = (raw?: string) => {
+              const u = String(raw || '').trim();
+              if (!u) return fighterFallback;
+              if (u.startsWith('data:') || u.startsWith('/api/')) return u;
+              return `/api/image-proxy?url=${encodeURIComponent(u)}`;
+            };
+            const f1Logo = proxyFighterTicker(b.fighter1Logo);
+            const f2Logo = proxyFighterTicker(b.fighter2Logo);
             const mmaDateTag = [b.eventName, b.dayLabel, b.timeLabel].filter(Boolean).join(' • ');
             const statusBg = b.isLive ? 'rgba(239,68,68,0.28); color:#fca5a5; border:1px solid rgba(239,68,68,0.5)' : (b.isFinal ? 'rgba(0,200,83,0.22); color:#6ee7b7; border:1px solid rgba(0,200,83,0.4)' : 'rgba(255,215,0,0.2); color:#fde047; border:1px solid rgba(255,215,0,0.4)');
             items = [
@@ -9243,20 +9634,99 @@ export function initRadioRuntime() {
           break;
         }
         case 'friboi_mais': {
-          label = "FRIBOI+"; className = "ticker-label lbl-economia";
+          label = "AÇOUGUE FRIBOI+"; className = "ticker-label lbl-economia";
           if (friboiMaisList.length > 0) {
             const it = friboiMaisList[currentFriboiMaisIdx % friboiMaisList.length];
             currentFriboiMaisIdx = (currentFriboiMaisIdx + 1) % friboiMaisList.length;
-            const imgUrl = it.imagem ? `/api/image-proxy?url=${encodeURIComponent(it.imagem)}` : '';
+            const imgUrl = it.imagem ? (it.imagem.startsWith('http') ? `/api/image-proxy?url=${encodeURIComponent(it.imagem)}` : it.imagem) : '';
             const imgHtml = imgUrl
-              ? `<span class="ticker-oferta-img-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; background:#ffffff; border-radius:6px; padding:2px; flex-shrink:0;"><img src="${imgUrl}" alt="" class="ticker-oferta-img" style="width:100%; height:100%; object-fit:contain; border-radius:4px; display:block;" onerror="this.parentElement.style.display='none'" /></span>`
+              ? `<span class="ticker-oferta-img-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; background:#ffffff; border-radius:6px; padding:2px; flex-shrink:0;"><img src="${imgUrl}" alt="" class="ticker-oferta-img" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit:cover; border-radius:4px; display:block;" onerror="this.parentElement.style.display='none'" /></span>`
               : '';
+            const cutName = it.nome || it.titulo || 'Corte Friboi+';
             items = [
               `<div class="ticker-item ticker-keep-markup" style="display:inline-flex; align-items:center; gap:8px;">` +
                 imgHtml +
-                `<strong style="color:var(--yellow); font-weight:900;">${escapeTickerText(it.titulo)}:</strong> ` +
-                `<span style="color:#ffffff; font-weight:600;">${escapeTickerText(it.descricao)}</span>` +
+                `<strong style="color:var(--yellow); font-weight:900;">${escapeTickerText(cutName)}</strong>` +
+                (it.valor ? `<span style="background:rgba(0,156,59,0.35); border:1px solid #00ff88; color:#00ff88; font-weight:900; padding:1px 7px; border-radius:4px; font-size:12px;">${escapeTickerText(it.valor)}</span>` : '') +
+                (it.descricao ? ` — <span style="color:#ffffff; font-weight:600;">${escapeTickerText(it.descricao)}</span>` : '') +
               `</div>`
+            ];
+          }
+          break;
+        }
+        case 'agrolink_noticias': {
+          label = "AGROLINK"; className = "ticker-label lbl-data";
+          if (agrolinkNoticiasList.length > 0) {
+            const it = agrolinkNoticiasList[currentAgrolinkIdx % agrolinkNoticiasList.length];
+            currentAgrolinkIdx = (currentAgrolinkIdx + 1) % agrolinkNoticiasList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
+            ];
+          }
+          break;
+        }
+        case 'paraibahub_ultimas': {
+          label = "PARAÍBA HUB"; className = "ticker-label";
+          if (paraibaHubList.length > 0) {
+            const it = paraibaHubList[currentParaibaHubIdx % paraibaHubList.length];
+            currentParaibaHubIdx = (currentParaibaHubIdx + 1) % paraibaHubList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
+            ];
+          }
+          break;
+        }
+        case 'policiacivilpb_noticias': {
+          label = "POLÍCIA CIVIL PB"; className = "ticker-label lbl-placar";
+          if (policiaCivilPbList.length > 0) {
+            const it = policiaCivilPbList[currentPoliciaCivilPbIdx % policiaCivilPbList.length];
+            currentPoliciaCivilPbIdx = (currentPoliciaCivilPbIdx + 1) % policiaCivilPbList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
+            ];
+          }
+          break;
+        }
+        case 'enel_noticias': {
+          label = "ENEL BRASIL"; className = "ticker-label lbl-economia";
+          if (enelNoticiasList.length > 0) {
+            const it = enelNoticiasList[currentEnelNoticiasIdx % enelNoticiasList.length];
+            currentEnelNoticiasIdx = (currentEnelNoticiasIdx + 1) % enelNoticiasList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
+            ];
+          }
+          break;
+        }
+        case 'fuxicogospel_noticias': {
+          label = "FUXICO GOSPEL"; className = "ticker-label lbl-data";
+          if (fuxicoGospelList.length > 0) {
+            const it = fuxicoGospelList[currentFuxicoGospelIdx % fuxicoGospelList.length];
+            currentFuxicoGospelIdx = (currentFuxicoGospelIdx + 1) % fuxicoGospelList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
+            ];
+          }
+          break;
+        }
+        case 'ntgospel_noticias': {
+          label = "NT GOSPEL"; className = "ticker-label lbl-data";
+          if (ntGospelList.length > 0) {
+            const it = ntGospelList[currentNtGospelIdx % ntGospelList.length];
+            currentNtGospelIdx = (currentNtGospelIdx + 1) % ntGospelList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
+            ];
+          }
+          break;
+        }
+        case 'senado_noticias': {
+          label = "SENADO FEDERAL"; className = "ticker-label lbl-economia";
+          if (senadoNoticiasList.length > 0) {
+            const it = senadoNoticiasList[currentSenadoNoticiasIdx % senadoNoticiasList.length];
+            currentSenadoNoticiasIdx = (currentSenadoNoticiasIdx + 1) % senadoNoticiasList.length;
+            items = [
+              `<div class="ticker-item"><strong style="color:#ffffff; font-weight:800;">${escapeTickerText(it.title)}</strong>${it.summary ? ` — <span style="color:#e2e8f0; font-weight:600;">${escapeTickerText(it.summary)}</span>` : ''}</div>`
             ];
           }
           break;
@@ -9391,7 +9861,6 @@ export function initRadioRuntime() {
       return withoutAnchors.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/gu, '');
     }
     let sanitized = withoutAnchors
-      .replace(/<img\b[^>]*>/gi, '')
       .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
       .replace(/<i\b[^>]*class="[^"]*fa-[^"]*"[^>]*>[\s\S]*?<\/i>/gi, '')
       .replace(/<i\b[^>]*>\s*<\/i>/gi, '');
@@ -9421,7 +9890,7 @@ export function initRadioRuntime() {
     return sanitized;
   }
 
-  // Regra: Presente Diário atualizado exatamente para a data de hoje
+  // Regra: Presente Diário atualizado exatamente para a data de hoje (com texto e áudio oficial)
   async function carregarPresenteDiarioTransMundial() {
     try {
       const res = await fetch('/api/presentediario');
@@ -9439,8 +9908,20 @@ export function initRadioRuntime() {
             verse: d.reference ? `${d.reference} — "${d.keyVerse}"` : (d.keyVerse || ''),
             reflection: d.excerpt || '',
             source: 'Rádio Trans Mundial',
-            date: d.date || spToday
+            date: d.date || spToday,
+            audioUrl: d.audioUrl || '',
+            link: d.link || 'https://presentediario.transmundial.org.br/',
+            author: d.author || 'Rádio Trans Mundial'
           };
+          if (d.audioUrl) {
+            tickerSpecialTrackRegistry.set('presente_diario_hoje', {
+              id: 'presente_diario_hoje',
+              title: d.title || 'Presente Diário',
+              artist: d.author || 'Rádio Trans Mundial',
+              audioUrl: d.audioUrl,
+              kind: 'devocional'
+            });
+          }
           devocionalFilaHora = true;
         }
       }
@@ -11191,26 +11672,89 @@ export function initRadioRuntime() {
       `;
     };
 
-    // Ordem obrigatória: todos do Atacadão -> Sadia Produtos -> Perdigão Produtos (duplicado para rolagem contínua)
+    const buildGigaCard = (promo: any, idx: number) => {
+      const rawImg = promo.imagem && !String(promo.imagem).endsWith('.vc/') ? String(promo.imagem) : '';
+      const imgUrl = rawImg ? (rawImg.startsWith('http') ? `/api/image-proxy?url=${encodeURIComponent(rawImg)}` : rawImg) : fallbackImg;
+      return `
+        <div class="sponsor-card" data-key="giga-${promo.id || idx}-${idx}" style="width:250px; flex-shrink:0; padding:16px 12px;">
+          <div class="sponsor-logo" style="background:#ffffff; border-radius:12px; padding:8px; height:115px; display:flex; align-items:center; justify-content:center;">
+            <img src="${imgUrl}" alt="${escapeTickerText(promo.nome)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackImg}'" style="width:100%; height:100%; object-fit:contain;" />
+          </div>
+          <span style="background:#0284c7; color:#ffffff; font-size:9.5px; font-weight:900; padding:3px 12px; border-radius:99px; text-transform:uppercase; margin:0 auto 6px auto; align-self:center; text-align:center; box-shadow:0 2px 6px rgba(2,132,199,0.28);">
+            ${escapeTickerText(promo.descontoBadge || 'GIGA ATACADO')}
+          </span>
+          <div style="font-size:10.5px; font-weight:800; color:var(--green); text-transform:uppercase; margin-bottom:3px;">
+            ${escapeTickerText(promo.categoria || 'Oferta')} • Giga Atacado
+          </div>
+          <strong style="font-size:13px; color:var(--blue-deep); margin-bottom:6px; line-height:1.25; height:32px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">
+            ${escapeTickerText(promo.nome)}
+          </strong>
+          <div style="font-size:16px; font-weight:900; color:var(--blue-deep); margin-bottom:10px;">
+            ${escapeTickerText(promo.precoPor || '')}
+          </div>
+          <a class="sponsor-zap" href="${promo.linkCatalogo || 'https://www.giga.com.vc/'}" target="_blank" rel="noopener noreferrer" style="background:#0284c7; color:#ffffff; width:100%; justify-content:center; box-sizing:border-box;">
+            <i class="fa-solid fa-bag-shopping"></i> Oferta Giga
+          </a>
+        </div>
+      `;
+    };
+
+    const buildFriboiCard = (prod: any, idx: number) => {
+      const cutImgFallback = 'https://painel-friboi-production.s3.us-east-1.amazonaws.com/friboi_mais_seu_acougue_nota_10_thumb_786d2dc927.jpg';
+      const rawImg = prod.imagem ? String(prod.imagem) : cutImgFallback;
+      const imgUrl = rawImg.startsWith('http') ? `/api/image-proxy?url=${encodeURIComponent(rawImg)}` : rawImg;
+      const cutTitle = prod.nome || prod.titulo || 'Corte Friboi+';
+      const cutHref = prod.link || 'https://www.friboi.com.br/friboi-mais/';
+      return `
+        <div class="sponsor-card" data-key="friboi-${prod.id || idx}-${idx}" style="width:250px; flex-shrink:0; padding:16px 12px;">
+          <div class="sponsor-logo" style="background:#ffffff; border-radius:12px; padding:8px; height:115px; display:flex; align-items:center; justify-content:center;">
+            <img src="${imgUrl}" alt="${escapeTickerText(cutTitle)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackImg}'" style="width:100%; height:100%; object-fit:contain;" />
+          </div>
+          <span style="background:#b91c1c; color:#ffffff; font-size:9.5px; font-weight:900; padding:3px 12px; border-radius:99px; text-transform:uppercase; margin:0 auto 6px auto; align-self:center; text-align:center; box-shadow:0 2px 6px rgba(185,28,28,0.28);">
+            AÇOUGUE FRIBOI+
+          </span>
+          <div style="font-size:10.5px; font-weight:800; color:var(--green); text-transform:uppercase; margin-bottom:3px;">
+            ${escapeTickerText(prod.categoria || 'Carnes Selecionadas')}
+          </div>
+          <strong style="font-size:13px; color:var(--blue-deep); margin-bottom:6px; line-height:1.25; height:32px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">
+            ${escapeTickerText(cutTitle)}
+          </strong>
+          <div style="font-size:16px; font-weight:900; color:var(--blue-deep); margin-bottom:10px;">
+            ${escapeTickerText(prod.valor || 'Confira no Açougue')}
+          </div>
+          <a class="sponsor-zap" href="${cutHref}" target="_blank" rel="noopener noreferrer" style="background:#b91c1c; color:#ffffff; width:100%; justify-content:center; box-sizing:border-box;">
+            <i class="fa-solid fa-drumstick-bite"></i> Ver Corte Friboi+
+          </a>
+        </div>
+      `;
+    };
+
+    // Ordem: Atacadão -> Giga Atacado -> Açougue Friboi+ -> Sadia -> Perdigão (duplicado para rolagem contínua)
+    const gigaSlice = gigaOfertasList.slice(0, 12);
+    const friboiSlice = friboiMaisList.slice(0, 10);
     const sadiaSlice = sadiaProdutosList.slice(0, 12);
     const perdigaoSlice = perdigaoProdutosList.slice(0, 12);
     const sequenceHtml = [
       ...ATACADAO_PROMOCOES_DATA.map((p, i) => buildAtacadaoCard(p, i)),
+      ...gigaSlice.map((p, i) => buildGigaCard(p, i)),
+      ...friboiSlice.map((p, i) => buildFriboiCard(p, i)),
       ...sadiaSlice.map((p, i) => buildBrandProdCard(p, 'Sadia', '#e11d48', i)),
       ...perdigaoSlice.map((p, i) => buildBrandProdCard(p, 'Perdigão', '#d97706', i))
     ].join('');
 
-    const totalCards = ATACADAO_PROMOCOES_DATA.length + sadiaSlice.length + perdigaoSlice.length;
-    const durationSec = Math.max(150, Math.round(totalCards * 4.5));
+    const totalCards = ATACADAO_PROMOCOES_DATA.length + gigaSlice.length + friboiSlice.length + sadiaSlice.length + perdigaoSlice.length;
+    const durationSec = Math.max(165, Math.round(totalCards * 4.5));
     (track as HTMLElement).style.animationDuration = `${durationSec}s`;
     track.innerHTML = sequenceHtml + sequenceHtml;
   }
 
-  // Regra do Usuário: Ofertas Atacadão, seguidas por Sadia Produtos e Perdigão Produtos
+  // Ofertas Atacadão, Giga Atacado, Açougue Friboi+, Sadia e Perdigão
   async function carregarOfertasAtacadao() {
     try {
-      const [resAtc, resSad, resPerd] = await Promise.allSettled([
+      const [resAtc, resGiga, resFriboi, resSad, resPerd] = await Promise.allSettled([
         fetch('/api/atacadao/ofertas'),
+        fetch('/api/giga/ofertas'),
+        fetch('/api/friboi/friboi-mais'),
         fetch('/api/sadia/produtos'),
         fetch('/api/perdigao/produtos')
       ]);
@@ -11218,6 +11762,18 @@ export function initRadioRuntime() {
         const ofertas = await resAtc.value.json();
         if (Array.isArray(ofertas) && ofertas.length > 0) {
           ATACADAO_PROMOCOES_DATA.splice(0, ATACADAO_PROMOCOES_DATA.length, ...ofertas);
+        }
+      }
+      if (resGiga.status === 'fulfilled' && resGiga.value.ok) {
+        const giga = await resGiga.value.json();
+        if (Array.isArray(giga) && giga.length > 0) {
+          gigaOfertasList = giga;
+        }
+      }
+      if (resFriboi.status === 'fulfilled' && resFriboi.value.ok) {
+        const friboi = await resFriboi.value.json();
+        if (Array.isArray(friboi) && friboi.length > 0) {
+          friboiMaisList = friboi;
         }
       }
       if (resSad.status === 'fulfilled' && resSad.value.ok) {
@@ -12548,6 +13104,7 @@ export function initRadioRuntime() {
   }
 
   let hudGoalTimer: any = null;
+  let hudScoreFlipTimer: any = null;
   let activeScorerPollId = 0;
   let bottomGoalRotatorTimer: any = null;
   let last3DBallShownTimestamp = 0;
@@ -12556,6 +13113,10 @@ export function initRadioRuntime() {
     if (hudGoalTimer) {
       clearTimeout(hudGoalTimer);
       hudGoalTimer = null;
+    }
+    if (hudScoreFlipTimer) {
+      clearTimeout(hudScoreFlipTimer);
+      hudScoreFlipTimer = null;
     }
     if (bottomGoalRotatorTimer) {
       clearTimeout(bottomGoalRotatorTimer);
@@ -13011,6 +13572,8 @@ export function initRadioRuntime() {
     awayLogo?: string;
     homeScore: number;
     awayScore: number;
+    oldHomeScore?: number;
+    oldAwayScore?: number;
     isHomeGoal?: boolean;
     liga?: string;
     tempo?: string;
@@ -13032,6 +13595,10 @@ export function initRadioRuntime() {
     if (hudGoalTimer) {
       clearTimeout(hudGoalTimer);
       hudGoalTimer = null;
+    }
+    if (hudScoreFlipTimer) {
+      clearTimeout(hudScoreFlipTimer);
+      hudScoreFlipTimer = null;
     }
 
     const isWomens = Boolean(opts.isWomens);
@@ -13101,25 +13668,55 @@ export function initRadioRuntime() {
     const divider = document.querySelector('.tv-score-divider') as HTMLElement | null;
     if (divider) divider.style.visibility = 'visible';
 
+    const newH = Number(opts.homeScore ?? 0);
+    const newA = Number(opts.awayScore ?? 0);
+    const oldH = typeof opts.oldHomeScore === 'number'
+      ? opts.oldHomeScore
+      : (opts.isHomeGoal === true ? Math.max(0, newH - 1) : newH);
+    const oldA = typeof opts.oldAwayScore === 'number'
+      ? opts.oldAwayScore
+      : (opts.isHomeGoal === false ? Math.max(0, newA - 1) : newA);
+    const shouldFlipAfterDelay = oldH !== newH || oldA !== newA;
+
     const scoreH = $('tvScoreHome');
     const scoreA = $('tvScoreAway');
     if (scoreH) {
-      scoreH.innerText = String(opts.homeScore ?? 0);
+      scoreH.innerText = String(shouldFlipAfterDelay ? oldH : newH);
       scoreH.classList.remove('score-flip', 'score-blinking');
-      if (opts.isHomeGoal === true) {
-        void scoreH.offsetWidth;
-        scoreH.classList.add('score-flip', 'score-blinking');
-        setTimeout(() => scoreH.classList.remove('score-blinking'), 5000);
-      }
     }
     if (scoreA) {
-      scoreA.innerText = String(opts.awayScore ?? 0);
+      scoreA.innerText = String(shouldFlipAfterDelay ? oldA : newA);
       scoreA.classList.remove('score-flip', 'score-blinking');
-      if (opts.isHomeGoal === false) {
-        void scoreA.offsetWidth;
-        scoreA.classList.add('score-flip', 'score-blinking');
-        setTimeout(() => scoreA.classList.remove('score-blinking'), 5000);
+    }
+
+    const triggerScoreFlip = () => {
+      if (scoreH) {
+        scoreH.innerText = String(newH);
+        if (opts.isHomeGoal === true || newH !== oldH) {
+          scoreH.classList.remove('score-flip', 'score-blinking');
+          void scoreH.offsetWidth;
+          scoreH.classList.add('score-flip', 'score-blinking');
+          setTimeout(() => scoreH.classList.remove('score-blinking'), 5000);
+        }
       }
+      if (scoreA) {
+        scoreA.innerText = String(newA);
+        if (opts.isHomeGoal === false || newA !== oldA) {
+          scoreA.classList.remove('score-flip', 'score-blinking');
+          void scoreA.offsetWidth;
+          scoreA.classList.add('score-flip', 'score-blinking');
+          setTimeout(() => scoreA.classList.remove('score-blinking'), 5000);
+        }
+      }
+    };
+
+    if (shouldFlipAfterDelay) {
+      hudScoreFlipTimer = setTimeout(() => {
+        hudScoreFlipTimer = null;
+        triggerScoreFlip();
+      }, 2000);
+    } else {
+      triggerScoreFlip();
     }
 
     const tvTimeEl = $('tvTime');
@@ -13159,7 +13756,7 @@ export function initRadioRuntime() {
     void popup.offsetWidth;
     popup.classList.add('show', 'active');
 
-    const stayMs = Math.max(5000, opts.durationMs || 9000);
+    const stayMs = Math.max(8500, opts.durationMs || 9500);
     hudGoalTimer = setTimeout(() => {
       window.closeGoalPopup?.();
     }, stayMs);
@@ -13271,19 +13868,30 @@ export function initRadioRuntime() {
       return;
     }
 
+    const finalH = Number(dadosGol.homeScore ?? 0);
+    const finalA = Number(dadosGol.awayScore ?? 0);
+    const prevH = typeof dadosGol.oldHomeScore === 'number'
+      ? dadosGol.oldHomeScore
+      : (dadosGol.isHomeGoal === true ? Math.max(0, finalH - 1) : finalH);
+    const prevA = typeof dadosGol.oldAwayScore === 'number'
+      ? dadosGol.oldAwayScore
+      : (dadosGol.isHomeGoal === false ? Math.max(0, finalA - 1) : finalA);
+
     renderTvScoreboardPopup({
       homeName: cleanHome,
       awayName: cleanAway,
       homeLogo: dadosGol.logoH,
       awayLogo: dadosGol.logoA,
-      homeScore: Number(dadosGol.homeScore ?? 0),
-      awayScore: Number(dadosGol.awayScore ?? 0),
+      homeScore: finalH,
+      awayScore: finalA,
+      oldHomeScore: prevH,
+      oldAwayScore: prevA,
       isHomeGoal: dadosGol.isHomeGoal,
       liga: dadosGol.liga || 'AO VIVO',
       tempo: goalInfo.goalClock,
       scorer: goalInfo.playerName,
       isWomens: isFemininoGol,
-      durationMs: 9000
+      durationMs: 9500
     });
   }
 
@@ -13346,12 +13954,14 @@ export function initRadioRuntime() {
       awayLogo: awayComp.team?.logo,
       homeScore,
       awayScore,
+      oldHomeScore: isHomeGoal ? Math.max(0, homeScore - 1) : homeScore,
+      oldAwayScore: !isHomeGoal ? Math.max(0, awayScore - 1) : awayScore,
       isHomeGoal,
       liga: m.leagueName || 'AO VIVO',
       tempo: goalInfo.goalClock,
       scorer: goalInfo.playerName,
       isWomens,
-      durationMs
+      durationMs: Math.max(8500, durationMs)
     });
   }
 

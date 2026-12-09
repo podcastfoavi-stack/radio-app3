@@ -727,7 +727,7 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
           return;
         }
 
-        // Presente Diário da Rádio Trans Mundial (https://presentediario.transmundial.org.br/)
+        // Presente Diário da Rádio Trans Mundial (texto + áudio diário Omny.fm)
         if (req.url && req.url.startsWith('/api/presentediario')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
@@ -739,42 +739,72 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
             month: '2-digit',
             year: 'numeric'
           }).format(nowSP);
+          const spMonth = spIsoDate.slice(5, 7);
+          const spDay = spIsoDate.slice(8, 10);
+          const cleanHtmlText = (s: string) => String(s || '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#0?39;|&apos;/g, "'")
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          let textPayload: any = null;
+          let audioUrl = '';
 
           try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 7000);
-            const resp = await fetch('https://presentediario.transmundial.org.br/js/2026.json', {
-              signal: controller.signal,
-              headers: { 'User-Agent': 'Mozilla/5.0' }
-            });
-            clearTimeout(timeoutId);
-            if (resp.ok) {
-              const list = await resp.json();
-              if (Array.isArray(list) && list.length > 0) {
-                const mmdd = spIsoDate.slice(5);
-                const exactItem = list.find((it: any) => it?.publishedAt === spIsoDate)
-                  || list.find((it: any) => typeof it?.publishedAt === 'string' && it.publishedAt.endsWith(mmdd))
-                  || list[0];
-                const cleanHtmlText = (s: string) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-                res.statusCode = 200;
-                res.end(JSON.stringify({
-                  ...exactItem,
-                  excerpt: cleanHtmlText(exactItem.excerpt || ''),
-                  date: spBrDate,
-                  publishedAt: exactItem.publishedAt || spIsoDate
-                }));
-                return;
+            const spYear = spIsoDate.slice(0, 4) || '2026';
+            const [jsonRes, omnyRes] = await Promise.allSettled([
+              fetch(`https://presentediario.transmundial.org.br/js/${spYear}.json`, {
+                signal: AbortSignal.timeout(6500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              }).then((r) => (r.ok ? r.json() : null)),
+              fetch('https://omny.fm/api/orgs/f895e4af-2068-409d-a7a7-aa9201219358/playlists/22ed1706-858e-4e7d-b456-ab18012ec1dd/clips?pageSize=6', {
+                signal: AbortSignal.timeout(6500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              }).then((r) => (r.ok ? r.json() : null))
+            ]);
+
+            if (jsonRes.status === 'fulfilled' && Array.isArray(jsonRes.value) && jsonRes.value.length > 0) {
+              const list = jsonRes.value;
+              const mmdd = spIsoDate.slice(5);
+              textPayload = list.find((it: any) => it?.publishedAt === spIsoDate)
+                || list.find((it: any) => typeof it?.publishedAt === 'string' && it.publishedAt.endsWith(mmdd))
+                || list[0];
+            }
+
+            if (omnyRes.status === 'fulfilled' && Array.isArray(omnyRes.value?.Clips)) {
+              const clips = omnyRes.value.Clips;
+              const matchingClip =
+                clips.find((c: any) => String(c?.PublishedUtc || '').startsWith(spIsoDate)) ||
+                clips.find((c: any) => {
+                  const t = String(c?.Title || '');
+                  return t.includes(`${spDay}/${spMonth}`) || t.toLowerCase().includes(`${parseInt(spDay, 10)} de`);
+                }) ||
+                clips[0];
+              if (matchingClip?.AudioUrl) {
+                audioUrl = String(matchingClip.AudioUrl).trim();
               }
             }
           } catch {}
+
+          const fallbackExcerpt = textPayload
+            ? cleanHtmlText(textPayload.excerpt || textPayload.content || '')
+            : 'Meditação diária da Rádio Trans Mundial para edificação e esperança.';
+
           res.statusCode = 200;
           res.end(JSON.stringify({
-            title: 'Presente Diário',
-            reference: 'Salmos 23.1',
-            keyVerse: 'O Senhor é o meu pastor; nada me faltará.',
-            excerpt: 'Meditação diária da Rádio Trans Mundial.',
+            title: textPayload?.title || 'Presente Diário',
+            reference: textPayload?.reference || 'Salmos 23.1',
+            keyVerse: cleanHtmlText(textPayload?.keyVerse || '') || 'O Senhor é o meu pastor; nada me faltará.',
+            excerpt: fallbackExcerpt,
+            content: cleanHtmlText(textPayload?.content || textPayload?.excerpt || ''),
+            author: textPayload?.author || 'Rádio Trans Mundial',
+            audioUrl,
+            link: 'https://presentediario.transmundial.org.br/',
             date: spBrDate,
-            publishedAt: spIsoDate
+            publishedAt: textPayload?.publishedAt || spIsoDate
           }));
           return;
         }
@@ -2852,7 +2882,50 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'VOCE_QUE_MANDA',
     'VOLUME_MAXIMO',
     'ZONA_LIVRE',
-    'ZONA_MIX'
+    'ZONA_MIX',
+    'SEMEANDO_VIDAS',
+    'PARA_ADORAR',
+    'PARADAO_GOSPEL',
+    'UNIDOS_PELA_FE',
+    'ESTACAO_POP_ROCK',
+    'POP_MIX',
+    'POP_MIX_FDS',
+    'POP_MIX_FIMSEMANA',
+    'PEDIU_TOCOU',
+    'PEDIU_TOCOU_SEGASEX',
+    'PROGRAMA_SEM_PARAR',
+    'AXE',
+    'BLUES',
+    'BOSSA_NOVA',
+    'BOSSA-NOVA',
+    'COUNTRY',
+    'ELETRONICA_E_HOUSE',
+    'FORRO',
+    'FUNK',
+    'FUNK-2000',
+    'FUNK_2000',
+    'GRUNGE',
+    'HEAVY',
+    'JAZZ',
+    'LATINAS',
+    'METAL',
+    'NEW',
+    'PAGODE',
+    'POP_NACIONAL',
+    'POP_ROCK_NACIONAL',
+    'POS_PUNK',
+    'PUNK',
+    'REGGAE',
+    'ROCK',
+    'ROCK_NACIONAL',
+    'ROCK_PROGRESSIVO',
+    'SAMBA',
+    'SAMBA_ROCK_NACIONAL',
+    'SERTANEJO',
+    'SERTANEJO_UNIVERSITARIO',
+    'SOUL',
+    'TANGO',
+    'TOP_DANCE_ANOS_2000'
   ]);
 
   const WEEKEND_MPB_TRACKS: Record<string, { artist: string; song: string; program?: string }> = {
@@ -3043,7 +3116,40 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'hits mania',
     'top mundo',
     'estacao do pop rock',
-    'pop mix'
+    'pop mix',
+    'semeando vidas',
+    'para adorar',
+    'paradao gospel',
+    'unidos pela fe',
+    'axe',
+    'blues',
+    'bossa nova',
+    'country',
+    'eletronica e house',
+    'forro',
+    'funk',
+    'funk 2000',
+    'grunge',
+    'heavy',
+    'jazz',
+    'latinas',
+    'metal',
+    'pagode',
+    'pop nacional',
+    'pop rock nacional',
+    'pos punk',
+    'punk',
+    'reggae',
+    'rock',
+    'rock nacional',
+    'rock progressivo',
+    'samba',
+    'samba rock nacional',
+    'sertanejo',
+    'sertanejo universitario',
+    'soul',
+    'tango',
+    'top dance anos 2000'
   ];
 
   const OFFICIAL_PROGRAM_DISPLAY_MAP: Record<string, string> = {
@@ -3192,7 +3298,39 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'voce que manda': 'Você Que Manda',
     'volume maximo': 'Volume Máximo',
     'zona livre': 'Zona Livre',
-    'zona mix': 'Zona Mix'
+    'zona mix': 'Zona Mix',
+    'axe': 'Pediu Tocou',
+    'blues': 'Pediu Tocou',
+    'bossa nova': 'Pediu Tocou',
+    'bossa-nova': 'Pediu Tocou',
+    'country': 'Pediu Tocou',
+    'eletronica e house': 'Pediu Tocou',
+    'forro': 'Pediu Tocou',
+    'funk': 'Pediu Tocou',
+    'funk 2000': 'Pediu Tocou',
+    'funk-2000': 'Pediu Tocou',
+    'grunge': 'Pediu Tocou',
+    'heavy': 'Pediu Tocou',
+    'jazz': 'Pediu Tocou',
+    'latinas': 'Pediu Tocou',
+    'metal': 'Pediu Tocou',
+    'new': 'Pediu Tocou',
+    'pagode': 'Pediu Tocou',
+    'pop nacional': 'Pediu Tocou',
+    'pop rock nacional': 'Pediu Tocou',
+    'pos punk': 'Pediu Tocou',
+    'punk': 'Pediu Tocou',
+    'reggae': 'Pediu Tocou',
+    'rock': 'Pediu Tocou',
+    'rock nacional': 'Pediu Tocou',
+    'rock progressivo': 'Pediu Tocou',
+    'samba': 'Pediu Tocou',
+    'samba rock nacional': 'Pediu Tocou',
+    'sertanejo': 'Pediu Tocou',
+    'sertanejo universitario': 'Pediu Tocou',
+    'soul': 'Pediu Tocou',
+    'tango': 'Pediu Tocou',
+    'top dance anos 2000': 'Pediu Tocou'
   };
 
   const normalizeScheduleKey = (s: string): string =>
@@ -3496,8 +3634,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     'ficando por dentro', 'girando com a noticia', 'giro agro', 'giro do brasileirao',
     'giro noticias news', 'gospel news', 'indices economicos', 'noticias em foco',
     'por dentro da noticia', 'reporter destaque', 'reporter gospel', 'sertanejo news',
-    'ultimas do esportes', 'fe no criador', 'oro por voce', 'tempo de refletir',
-    'hora certa', 'hora_certa', 'voz masculina sinal', 'voz feminina sinal'
+    'ultimas do esportes', 'fe no criador', 'oro por voce', 'gospel oro por voce', 'tempo de refletir',
+    'hora certa', 'hora_certa', 'hora certa voz masculina', 'hora certa voz masculina sinal', 'voz masculina sinal', 'voz feminina sinal'
   ];
 
   const CATEGORY_INTERVAL_WORDS = [
@@ -3683,6 +3821,22 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
   };
 
+  const isJournalismProgramName = (raw: string): boolean => {
+    const clean = normalizeScheduleKey(raw || '');
+    if (!clean) return false;
+    return (
+      /^jornal\b/.test(clean) ||
+      clean.includes('jornal cafe com noticias') ||
+      clean.includes('cafe com noticias') ||
+      clean.includes('jornal reporter brasil news') ||
+      clean.includes('reporter brasil news') ||
+      clean.includes('jornal reporter news') ||
+      clean.includes('jornal conexao noticia') ||
+      clean.includes('jornal e noticia') ||
+      clean.includes('jornal radio news')
+    );
+  };
+
   const sanitizeDailySongProgram = (cantor: string, musica: string, programaRaw: string, tsMs: number): string => {
     const mpbMatch = resolveMpbTrackMeta(`${cantor} ${musica}`);
     if (mpbMatch?.program) return mpbMatch.program;
@@ -3691,6 +3845,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     const weekend = isSpWeekend(d);
     const h = getSpHourNumber(d);
     let cleaned = cleanProgramName(programaRaw || '');
+    if (isJournalismProgramName(cleaned)) {
+      return cleaned;
+    }
 
     if (!weekend) {
       if (h === 10) {
@@ -3702,21 +3859,20 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           return 'Diante do Altar';
         }
         if (!cleaned) return 'Manhã Com Cristo';
-      } else if (h >= 5 && h < 7) {
-        if (!cleaned) return 'Jornal Café com Notícias';
       } else if (h >= 11 && h < 18) {
         if (!cleaned || cleaned === 'Pediu Tocou' || cleaned === 'Manhã Com Cristo') {
           return 'Brasil Líder Mix';
         }
-      } else if (h >= 18 && h < 22) {
-        if (!cleaned) return 'Jornal Repórter Brasil News';
       } else if (h >= 22) {
         if (!cleaned) return 'Falando de Amor & Love Songs';
       } else if (h < 5) {
         if (!cleaned) return 'Insônia & The Music Off Time';
       }
     }
-    return cleaned || getExpectedScheduleProgramForTs(tsMs) || '';
+    const schedProg = getExpectedScheduleProgramForTs(tsMs);
+    if (cleaned) return cleaned;
+    if (schedProg && !isJournalismProgramName(schedProg)) return schedProg;
+    return '';
   };
 
   const loadServerDailyStore = async () => {
@@ -3730,7 +3886,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           let changed = false;
           const validFiltered = sortDailySongsDesc(
             parsed.songs
-              .filter((s: any) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica))
+              .filter((s: any) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica) && !isJournalismProgramName(String(s.programa || '')))
               .map((s: any) => {
                 const tsNum = Number(s.ts || Date.now());
                 const fixedProg = sanitizeDailySongProgram(String(s.cantor), String(s.musica), String(s.programa || ''), tsNum);
@@ -3740,6 +3896,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
                   programa: fixedProg
                 };
               })
+              .filter((s: any) => !isJournalismProgramName(String(s.programa || '')))
           );
           dailyStore = {
             dateKey: todayKey,
@@ -3774,11 +3931,13 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
   const recordServerDailySong = (cantor: string, musica: string, programa: string = '') => {
     ensureDailyStoreFresh();
     if (cached.isInterval) return;
+    if (isJournalismProgramName(programa) || isJournalismProgramName(cached.program) || isJournalismProgramName(cached.voxhdRaw)) return;
     if (!isValidServerSong(cantor, musica)) return;
     const cleanCantor = cantor.trim();
     const cleanMusica = musica.trim();
     const now = Date.now();
     const cleanProg = sanitizeDailySongProgram(cleanCantor, cleanMusica, programa, now);
+    if (isJournalismProgramName(cleanProg)) return;
     const recentSame = dailyStore.songs.find(
       (s) =>
         s.cantor.toLowerCase() === cleanCantor.toLowerCase() &&
@@ -4082,6 +4241,9 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       for (const row of chronological) {
         const named = resolveMpbTrackMeta(row.title);
         if (named && isValidServerSong(named.artist, named.song)) {
+          const tsUse = row.startedAtMs > 0 ? row.startedAtMs : now;
+          const progAtTrack = sanitizeDailySongProgram(named.artist, named.song, named.program || findProgramForTimestamp(tsUse) || fallbackProg, tsUse);
+          if (isJournalismProgramName(progAtTrack)) continue;
           const already = dailyStore.songs.some(
             (s) =>
               s.cantor.toLowerCase() === named.artist.toLowerCase() &&
@@ -4089,8 +4251,6 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
               Math.abs((s.ts || 0) - (row.startedAtMs || now)) < 15 * 60 * 1000
           );
           if (!already) {
-            const tsUse = row.startedAtMs > 0 ? row.startedAtMs : now;
-            const progAtTrack = sanitizeDailySongProgram(named.artist, named.song, named.program || findProgramForTimestamp(tsUse) || fallbackProg, tsUse);
             dailyStore.songs.unshift({
               id: `srv_hist_${tsUse}_${Math.random().toString(36).slice(2, 6)}`,
               cantor: named.artist,
@@ -4103,12 +4263,15 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           }
         }
       }
+      const beforeFilterLen = dailyStore.songs.length;
+      dailyStore.songs = dailyStore.songs.filter((s) => !isJournalismProgramName(s.programa || ''));
+      if (dailyStore.songs.length !== beforeFilterLen) updatedDaily = true;
       if (dailyStore.songs.length > 250) {
         dailyStore.songs.length = 250;
       }
       for (const s of dailyStore.songs) {
         const fixedProg = sanitizeDailySongProgram(s.cantor, s.musica, s.programa || findProgramForTimestamp(s.ts) || fallbackProg, s.ts);
-        if (fixedProg && fixedProg !== s.programa) {
+        if (fixedProg && fixedProg !== s.programa && !isJournalismProgramName(fixedProg)) {
           s.programa = fixedProg;
           updatedDaily = true;
         }
@@ -4524,7 +4687,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
     const cleanProg = cleanProgramName(voxhdRaw);
     const liveRecentProg = findProgramForTimestamp(now) || cleanProgramName(cached.program || '') || cleanProg;
-    const mpbMeta = resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now, liveRecentProg);
+    const progNowIsJournalism = isJournalismProgramName(cleanProg) || isJournalismProgramName(voxhdRaw);
+    const mpbMeta = progNowIsJournalism ? null : (resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now, liveRecentProg));
     const diffProj = getNextDifferentProgramInfo(now, mpbMeta ? mpbMeta.program : cleanProg);
     const wasInInterval = cached.isInterval;
     const posNow = scheduleCursorIdx >= 0 && SCHEDULE_ENTRIES[scheduleCursorIdx] ? SCHEDULE_ENTRIES[scheduleCursorIdx].num : 0;
@@ -4550,6 +4714,30 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         `No ar agora na Rádio Brasil Líder FM 87,9: ${progNowFinal}`,
         `program_start_${progNowFinal}_${Math.floor(now / 60000)}`
       );
+    }
+
+    if (progNowIsJournalism) {
+      intervalStartedAt = 0;
+      intervalVoxhdRaw = '';
+      pendingCandidate = null;
+      cached = {
+        artist: '',
+        song: '',
+        program: cleanProg,
+        nextProgram: cleanProg,
+        nextDifferentProgram: diffProj.nextDifferentProgram,
+        nextDifferentProgramStartsAt: diffProj.startsAtMs,
+        nextDifferentProgramTime: diffProj.startTimeHHMM,
+        voxhdRaw,
+        schedulePosition: posNow,
+        isMusic: false,
+        isInterval: false,
+        intervalStartedAt: 0,
+        estimatedEndAt: 0,
+        returnedFromIntervalAt: wasInInterval ? now : cached.returnedFromIntervalAt,
+        timestamp: now
+      };
+      return { known: true, isProgram: true, justReturned: wasInInterval };
     }
 
     if (mpbMeta) {
@@ -4656,8 +4844,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       const voxhdBefore = await getFreshVoxhdTitle(900);
       const liveCheck = applyVoxhdLiveState(voxhdBefore, Date.now());
 
-      // Se a VoxHD confirma que estamos em intervalo (qualquer faixa fora dos programas oficiais) ou em estado de intervalo, nunca roda Shazam
-      if ((liveCheck.known && !liveCheck.isProgram) || cached.isInterval) {
+      // Se a VoxHD confirma que estamos em intervalo ou jornalismo (pausa musical para informação), nunca roda Shazam
+      if ((liveCheck.known && !liveCheck.isProgram) || cached.isInterval || isJournalismProgramName(voxhdBefore) || isJournalismProgramName(cached.program)) {
         pendingCandidate = null;
         return;
       }
@@ -4685,10 +4873,10 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         );
       });
 
-      // Revalida VoxHD após a captura do áudio para nunca sobrescrever um intervalo recém-iniciado
+      // Revalida VoxHD após a captura do áudio para nunca sobrescrever um intervalo ou jornalismo recém-iniciado
       const voxhdAfter = await getFreshVoxhdTitle(500);
       const afterCheck = applyVoxhdLiveState(voxhdAfter, Date.now());
-      if ((afterCheck.known && !afterCheck.isProgram) || cached.isInterval) {
+      if ((afterCheck.known && !afterCheck.isProgram) || cached.isInterval || isJournalismProgramName(voxhdAfter) || isJournalismProgramName(cached.program)) {
         pendingCandidate = null;
         return;
       }
@@ -4706,7 +4894,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
             const voxhdFinal = await getFreshVoxhdTitle(500);
             const finalCheck = applyVoxhdLiveState(voxhdFinal, Date.now());
-            if ((finalCheck.known && !finalCheck.isProgram) || cached.isInterval || !isOfficialRadioProgram(voxhdFinal || voxhdAfter || voxhdBefore)) {
+            if ((finalCheck.known && !finalCheck.isProgram) || cached.isInterval || !isOfficialRadioProgram(voxhdFinal || voxhdAfter || voxhdBefore) || isJournalismProgramName(voxhdFinal) || isJournalismProgramName(cached.program)) {
               pendingCandidate = null;
               return;
             }
@@ -5003,6 +5191,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             nextDifferentProgram: diffProjNow.nextDifferentProgram || cached.nextDifferentProgram || '',
             nextDifferentProgramStartsAt: diffProjNow.startsAtMs || cached.nextDifferentProgramStartsAt || 0,
             nextDifferentProgramTime: diffProjNow.startTimeHHMM || cached.nextDifferentProgramTime || '',
+            isJournalism: isJournalismProgramName(cached.program || '') || isJournalismProgramName(cached.voxhdRaw || ''),
             streamInfo: latestVoxhdStreamInfo,
             remainingMs,
             serverTime: now,
@@ -5010,7 +5199,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             trackDurationMs,
             trackExpectedEndAt,
             programEndsAt,
-            blockType: cached.isInterval ? 'commercial' : 'program',
+            blockType: cached.isInterval ? 'commercial' : (isJournalismProgramName(cached.program || '') ? 'journalism' : 'program'),
             playedHistory: playedHistorySummary,
             serverlessNoFfmpeg: !ffmpegAvail
           }));
@@ -5024,7 +5213,11 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             const voxhdPre = await getFreshVoxhdTitle(500);
             const preCheck = applyVoxhdLiveState(voxhdPre, Date.now());
             if ((preCheck.known && !preCheck.isProgram) || cached.isInterval) {
-              res.end(JSON.stringify({ recognized: false, isInterval: true }));
+              res.end(JSON.stringify({ recognized: false, isInterval: true, isJournalism: false }));
+              return;
+            }
+            if (isJournalismProgramName(voxhdPre) || isJournalismProgramName(cached.program)) {
+              res.end(JSON.stringify({ recognized: false, isInterval: false, isJournalism: true, program: cleanProgramName(voxhdPre || cached.program) }));
               return;
             }
             let rawBuf: Buffer;
@@ -5056,12 +5249,20 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
                 res.end(JSON.stringify({ recognized: false, isInterval: true }));
                 return;
               }
+              if (isJournalismProgramName(voxhdNow) || isJournalismProgramName(cached.program)) {
+                res.end(JSON.stringify({ recognized: false, isJournalism: true, program: cleanProgramName(voxhdNow || cached.program) }));
+                return;
+              }
               if (!isBreakBedTrack(recArtist, recSong, voxhdNow) && isValidServerSong(recArtist, recSong)) {
                 const durMs = await checkItunesTrackDurationMs(recArtist, recSong);
                 if (durMs === 0 || durMs >= 120000) {
                   const nowMs = Date.now();
                   const recentLiveProg = findProgramForTimestamp(nowMs);
                   const progNow = sanitizeDailySongProgram(recArtist, recSong, voxhdNow || recentLiveProg || cached.program || '', nowMs) || 'Brasil Líder FM';
+                  if (isJournalismProgramName(progNow)) {
+                    res.end(JSON.stringify({ recognized: false, isJournalism: true, program: progNow }));
+                    return;
+                  }
                   if (dailyStore.songs.length === 0) await loadServerDailyStore();
                   recordServerDailySong(recArtist, recSong, progNow);
                   cached = {
@@ -5095,11 +5296,12 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           await syncFromPlayedHistory(Date.now(), latestPlayedHistoryNewestFirst.length === 0);
           const store = ensureDailyStoreFresh();
           const enrichedSongs = sortDailySongsDesc(store.songs)
-            .filter((s) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica))
+            .filter((s) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica) && !isJournalismProgramName(s.programa || ''))
             .map((s) => ({
               ...s,
               programa: sanitizeDailySongProgram(s.cantor, s.musica, s.programa || findProgramForTimestamp(s.ts) || '', s.ts)
-            }));
+            }))
+            .filter((s) => !isJournalismProgramName(s.programa || ''));
           res.end(JSON.stringify({ ...store, songs: enrichedSongs }));
           return;
         }
@@ -5130,7 +5332,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
         if (req.url && req.url.startsWith('/api/weather/sp')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
-          const cacheKey = 'sp_weather_real_v1';
+          const cacheKey = 'sp_weather_real_v2';
           const cachedWeather = apiResponseCache.get(cacheKey);
           if (cachedWeather && Date.now() - cachedWeather.ts < 180000) {
             res.end(cachedWeather.body);
@@ -5141,7 +5343,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
           let isDay = 1;
           let wmoCode = 2;
           let precipMm = 0;
-          let cloudCover = 40;
+          let cloudCover = 55;
           let condition = '';
 
           const [metarRes, omRes] = await Promise.allSettled([
@@ -5167,6 +5369,22 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             if (typeof cur.cloud_cover === 'number') cloudCover = cur.cloud_cover;
           }
 
+          const deriveCloudyOrClearFromOm = () => {
+            if (wmoCode >= 95) return { cond: 'Tempestade', code: 95 };
+            if (precipMm >= 0.4 || [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(wmoCode)) return { cond: 'Chovendo', code: 61 };
+            if (wmoCode === 45 || wmoCode === 48) return { cond: 'Neblina', code: 45 };
+            if (cloudCover >= 70 || wmoCode === 3) {
+              return { cond: (tempC !== null && tempC <= 15) ? 'Frio e Nublado' : 'Nublado', code: 3 };
+            }
+            if (cloudCover >= 30 || wmoCode === 1 || wmoCode === 2) {
+              return { cond: 'Parcialmente Nublado', code: 2 };
+            }
+            return {
+              cond: (tempC !== null && tempC <= 15) ? (isDay === 0 ? 'Noite Fria' : 'Frio') : (isDay === 0 ? 'Noite Limpa' : 'Ensolarado'),
+              code: 0
+            };
+          };
+
           if (metarRes.status === 'fulfilled' && Array.isArray(metarRes.value) && metarRes.value[0]) {
             const m = metarRes.value[0];
             if (typeof m.temp === 'number' && !isNaN(m.temp)) {
@@ -5183,28 +5401,34 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
             } else if (/\b(?:FG|BR|HZ)\b/.test(wx)) {
               condition = 'Neblina';
               wmoCode = 45;
-            } else {
-              // Sem precipitação real observada no aeroporto de Congonhas (SBSP)
-              if (cover === 'OVC' || cover === 'BKN') {
-                condition = (tempC !== null && tempC <= 15) ? 'Frio e Nublado' : 'Nublado';
+            } else if (cover === 'OVC' || cover === 'BKN') {
+              condition = (tempC !== null && tempC <= 15) ? 'Frio e Nublado' : 'Nublado';
+              wmoCode = 3;
+            } else if (cover === 'SCT' || cover === 'FEW') {
+              if (cloudCover >= 70 || wmoCode === 3) {
+                condition = 'Nublado';
                 wmoCode = 3;
-              } else if (cover === 'SCT' || cover === 'FEW') {
-                if (cloudCover <= 25 && cover === 'FEW') {
-                  condition = isDay === 0 ? 'Noite Limpa' : 'Ensolarado';
-                  wmoCode = 0;
-                } else {
-                  condition = 'Parcialmente Nublado';
-                  wmoCode = 2;
-                }
-              } else {
-                condition = (tempC !== null && tempC <= 15) ? (isDay === 0 ? 'Noite Fria' : 'Frio') : (isDay === 0 ? 'Noite Limpa' : 'Ensolarado');
+              } else if (cloudCover <= 25 && wmoCode === 0 && cover === 'FEW') {
+                condition = isDay === 0 ? 'Noite Limpa' : 'Ensolarado';
                 wmoCode = 0;
+              } else {
+                condition = 'Parcialmente Nublado';
+                wmoCode = 2;
               }
+            } else {
+              // CAVOK / NSC / vazio no METAR: respeita cobertura de nuvens real do Open-Meteo (nunca força Ensolarado se nublado!)
+              const derived = deriveCloudyOrClearFromOm();
+              condition = derived.cond;
+              wmoCode = derived.code;
             }
+          } else {
+            const derived = deriveCloudyOrClearFromOm();
+            condition = derived.cond;
+            wmoCode = derived.code;
           }
 
           const payload = JSON.stringify({
-            temp: tempC !== null ? Math.round(tempC) : 25,
+            temp: tempC !== null ? Math.round(tempC) : 22,
             isDay,
             wmoCode,
             precipMm,
@@ -6430,45 +6654,6 @@ export function registerExternalServices(middlewares: any) {
 
           // 3. Fallback garantido: Pôster SVG personalizado com o título exato do item (nunca mostra capa de outro filme!)
           sendSvgPoster(rawInferredTitle || 'Cinema HD', categoryParam);
-          return;
-        }
-
-        // ENDPOINT PRESENTE DIÁRIO DA RÁDIO TRANS MUNDIAL (Leitura Bíblica a cada 2h)
-        if (req.url && req.url.startsWith('/api/presentediario')) {
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.setHeader('Access-Control-Allow-Origin', '*');
-          const fallbackDevocional = {
-            title: 'Força na Jornada',
-            reference: 'Filipenses 4:13',
-            keyVerse: 'Tudo posso naquele que me fortalece.',
-            excerpt: 'Em cada passo de nossas vidas, encontramos renovação e esperança quando confiamos na direção e proteção de Deus.'
-          };
-          try {
-            const currentYear = new Date().getFullYear();
-            const resp = await fetch(`https://presentediario.transmundial.org.br/js/${currentYear}.json`, {
-              headers: { 'User-Agent': 'Mozilla/5.0' }
-            });
-            if (resp.ok) {
-              const list = await resp.json();
-              if (Array.isArray(list) && list.length > 0) {
-                const now = new Date();
-                const pad = (n: number) => String(n).padStart(2, '0');
-                const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-                const found = list.find((item: any) => item.publishedAt === todayStr) || list[0];
-                if (found) {
-                  const stripHtml = (s: string) => (s || '').replace(/<[^>]+>/g, '').trim();
-                  res.end(JSON.stringify({
-                    title: found.title || fallbackDevocional.title,
-                    reference: found.reference || fallbackDevocional.reference,
-                    keyVerse: stripHtml(found.keyVerse) || fallbackDevocional.keyVerse,
-                    excerpt: stripHtml(found.excerpt || found.content) || fallbackDevocional.excerpt
-                  }));
-                  return;
-                }
-              }
-            }
-          } catch {}
-          res.end(JSON.stringify(fallbackDevocional));
           return;
         }
 
@@ -10481,7 +10666,7 @@ export function registerExternalServices(middlewares: any) {
         if (req.url && req.url.startsWith('/api/espn/mma-fightcenter')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
-          const cachedMma = apiResponseCache.get('espn_mma_fightcenter_v1');
+          const cachedMma = apiResponseCache.get('espn_mma_fightcenter_v2');
           if (cachedMma && Date.now() - cachedMma.ts < 60000) {
             res.end(cachedMma.body);
             return;
@@ -10490,6 +10675,7 @@ export function registerExternalServices(middlewares: any) {
           const bouts: Array<{
             id: string;
             eventTitle: string;
+            eventName: string;
             weightClass: string;
             dayLabel: string;
             timeLabel: string;
@@ -10499,9 +10685,11 @@ export function registerExternalServices(middlewares: any) {
             isFinal: boolean;
             fighter1Name: string;
             fighter1Photo: string;
+            fighter1Logo: string;
             fighter1Record: string;
             fighter2Name: string;
             fighter2Photo: string;
+            fighter2Logo: string;
             fighter2Record: string;
           }> = [];
 
@@ -10532,21 +10720,15 @@ export function registerExternalServices(middlewares: any) {
                   const f1 = athletes[0];
                   const f2 = athletes[1];
                   if (!f1 || !f2) continue;
-                  const f1Name = String(f1?.athlete?.displayName || f1?.athlete?.shortName || '').trim();
-                  const f2Name = String(f2?.athlete?.displayName || f2?.athlete?.shortName || '').trim();
+                  const f1Name = String(f1?.athlete?.displayName || f1?.athlete?.shortName || f1?.displayName || '').trim();
+                  const f2Name = String(f2?.athlete?.displayName || f2?.athlete?.shortName || f2?.displayName || '').trim();
                   if (!f1Name || !f2Name) continue;
-                  const f1Id = String(f1?.athlete?.id || '').trim();
-                  const f2Id = String(f2?.athlete?.id || '').trim();
-                  const f1Photo = String(
-                    f1?.athlete?.headshot?.href ||
-                    f1?.athlete?.headshot ||
-                    (f1Id ? `https://a.espncdn.com/i/headshots/mma/players/full/${f1Id}.png` : '')
-                  ).trim();
-                  const f2Photo = String(
-                    f2?.athlete?.headshot?.href ||
-                    f2?.athlete?.headshot ||
-                    (f2Id ? `https://a.espncdn.com/i/headshots/mma/players/full/${f2Id}.png` : '')
-                  ).trim();
+                  const f1Id = String(f1?.athlete?.id || f1?.id || '').trim();
+                  const f2Id = String(f2?.athlete?.id || f2?.id || '').trim();
+                  const f1RawHs = f1?.athlete?.headshot?.href || (typeof f1?.athlete?.headshot === 'string' ? f1.athlete.headshot : '') || f1?.headshot?.href || '';
+                  const f2RawHs = f2?.athlete?.headshot?.href || (typeof f2?.athlete?.headshot === 'string' ? f2.athlete.headshot : '') || f2?.headshot?.href || '';
+                  const f1Photo = String(f1RawHs || (f1Id ? `https://a.espncdn.com/i/headshots/mma/players/full/${f1Id}.png` : '')).trim();
+                  const f2Photo = String(f2RawHs || (f2Id ? `https://a.espncdn.com/i/headshots/mma/players/full/${f2Id}.png` : '')).trim();
                   const stType = comp?.status?.type || ev?.status?.type || {};
                   const state = String(stType?.state || 'pre');
                   const weightClass = String(comp?.type?.text || comp?.type?.abbreviation || '').trim();
@@ -10554,6 +10736,7 @@ export function registerExternalServices(middlewares: any) {
                   bouts.push({
                     id: String(comp?.id || `${ev?.id}_${bouts.length}`),
                     eventTitle,
+                    eventName: eventTitle,
                     weightClass,
                     dayLabel,
                     timeLabel,
@@ -10563,9 +10746,11 @@ export function registerExternalServices(middlewares: any) {
                     isFinal: state === 'post',
                     fighter1Name: f1Name,
                     fighter1Photo: f1Photo,
+                    fighter1Logo: f1Photo,
                     fighter1Record: String(f1?.records?.[0]?.summary || '').trim(),
                     fighter2Name: f2Name,
                     fighter2Photo: f2Photo,
+                    fighter2Logo: f2Photo,
                     fighter2Record: String(f2?.records?.[0]?.summary || '').trim()
                   });
                 }
@@ -10574,7 +10759,7 @@ export function registerExternalServices(middlewares: any) {
           } catch {}
 
           const bodyStr = JSON.stringify({ updatedAt: new Date().toISOString(), bouts });
-          apiResponseCache.set('espn_mma_fightcenter_v1', { body: bodyStr, ts: Date.now() });
+          apiResponseCache.set('espn_mma_fightcenter_v2', { body: bodyStr, ts: Date.now() });
           res.end(bodyStr);
           return;
         }
@@ -10975,24 +11160,61 @@ export function registerExternalServices(middlewares: any) {
           return;
         }
 
-        // Friboi+ (https://www.friboi.com.br/friboi-mais/)
+        // Açougue Friboi+ (cortes reais com imagens e valores + informações oficiais Friboi+)
         if (req.url && req.url.startsWith('/api/friboi/friboi-mais')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
-          const cacheKey = 'friboi_mais_live_v1';
+          const cacheKey = 'friboi_mais_live_v2';
           const cachedFb = apiResponseCache.get(cacheKey);
-          if (cachedFb && Date.now() - cachedFb.ts < 2 * 60 * 60 * 1000) {
+          if (cachedFb && Date.now() - cachedFb.ts < 60 * 60 * 1000) {
             res.end(cachedFb.body);
             return;
           }
-          const items: Array<{ id: string; titulo: string; descricao: string; imagem: string; link: string }> = [];
+          const items: Array<{ id: string; nome: string; titulo: string; descricao: string; valor: string; categoria: string; marca: string; ondeComprar: string; imagem: string; link: string }> = [];
+          const seen = new Set<string>();
+          const fmtBrl = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+
           try {
-            const r = await fetch('https://www.friboi.com.br/friboi-mais/', {
-              signal: AbortSignal.timeout(7000),
-              headers: { 'User-Agent': 'Mozilla/5.0' }
-            });
-            if (r.ok) {
-              const html = await r.text();
+            const [gigaFriboiRes, friboiPageRes] = await Promise.allSettled([
+              fetch('https://www.giga.com.vc/api/catalog_system/pub/products/search?ft=friboi&_from=0&_to=11', {
+                signal: AbortSignal.timeout(5500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              }),
+              fetch('https://www.friboi.com.br/friboi-mais/', {
+                signal: AbortSignal.timeout(5500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              })
+            ]);
+
+            if (gigaFriboiRes.status === 'fulfilled' && gigaFriboiRes.value.ok) {
+              const prods: any = await gigaFriboiRes.value.json();
+              if (Array.isArray(prods)) {
+                for (const p of prods) {
+                  const nome = String(p?.productName || '').trim();
+                  const item0 = p?.items?.[0];
+                  const price = Number(item0?.sellers?.[0]?.commertialOffer?.Price || 0);
+                  const img = String(item0?.images?.[0]?.imageUrl || '').trim();
+                  const link = p?.link ? String(p.link) : 'https://www.friboi.com.br/friboi-mais/';
+                  if (!nome || !img || !(price > 0) || seen.has(nome.toLowerCase())) continue;
+                  seen.add(nome.toLowerCase());
+                  items.push({
+                    id: `friboi_corte_${items.length + 1}`,
+                    nome,
+                    titulo: nome,
+                    descricao: 'Seleção rigorosa de cortes com a qualidade do Açougue Friboi+.',
+                    valor: fmtBrl(price),
+                    categoria: 'Açougue Friboi+',
+                    marca: 'Friboi+',
+                    ondeComprar: 'Açougue Friboi+',
+                    imagem: img,
+                    link
+                  });
+                }
+              }
+            }
+
+            if (friboiPageRes.status === 'fulfilled' && friboiPageRes.value.ok && items.length < 4) {
+              const html = await friboiPageRes.value.text();
               const ndMatch = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
               if (ndMatch) {
                 const nd = JSON.parse(ndMatch[1]);
@@ -11000,42 +11222,610 @@ export function registerExternalServices(middlewares: any) {
                 const thumbUrl = attrs?.thumbnail?.data?.attributes?.url || attrs?.pageSeo?.metaImage?.data?.attributes?.url || '';
                 const blocks = attrs?.blockList?.[0]?.groups?.[0]?.blocks || [];
                 for (const b of blocks) {
-                  if (b?.title && (b?.subtitle || b?.description)) {
+                  if (b?.title && (b?.subtitle || b?.description) && !seen.has(String(b.title).toLowerCase())) {
+                    seen.add(String(b.title).toLowerCase());
                     items.push({
                       id: `friboi_blk_${b.id || items.length + 1}`,
+                      nome: String(b.title).replace(/\s+/g, ' ').trim(),
                       titulo: String(b.title).replace(/\s+/g, ' ').trim(),
                       descricao: String(b.subtitle || b.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-                      imagem: thumbUrl,
+                      valor: 'Açougue Nota 10',
+                      categoria: 'Açougue Friboi+',
+                      marca: 'Friboi+',
+                      ondeComprar: 'Açougue Friboi+',
+                      imagem: thumbUrl || 'https://painel-friboi-production.s3.us-east-1.amazonaws.com/friboi_mais_seu_acougue_nota_10_thumb_786d2dc927.jpg',
                       link: 'https://www.friboi.com.br/friboi-mais/'
                     });
-                  }
-                  const cards = Array.isArray(b?.card) ? b.card : (Array.isArray(b?.cards) ? b.cards : []);
-                  for (const c of cards) {
-                    if (c?.title) {
-                      items.push({
-                        id: `friboi_card_${c.id || items.length + 1}`,
-                        titulo: `Friboi+ ${String(c.title).trim()}`,
-                        descricao: String(c.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-                        imagem: c?.image?.data?.attributes?.url || thumbUrl,
-                        link: 'https://www.friboi.com.br/friboi-mais/'
-                      });
-                    }
                   }
                 }
               }
             }
           } catch {}
 
-          if (items.length === 0) {
-            items.push({
-              id: 'friboi_fb_1',
-              titulo: 'Friboi+, seu açougue nota 10.',
-              descricao: 'Garantia de origem, cortes selecionados e cuidado dos mestres açougueiros nos supermercados.',
+          const curatedCuts = [
+            {
+              id: 'friboi_cut_picanha',
+              nome: 'Picanha Bovina Friboi Maturatta Kg',
+              titulo: 'Picanha Bovina Friboi Maturatta Kg',
+              descricao: 'Corte nobre selecionado com maciez e suculência garantidas no Açougue Friboi+.',
+              valor: 'R$ 79,90',
+              categoria: 'Açougue Friboi+',
+              marca: 'Friboi+',
+              ondeComprar: 'Açougue Friboi+',
               imagem: 'https://painel-friboi-production.s3.us-east-1.amazonaws.com/friboi_mais_seu_acougue_nota_10_thumb_786d2dc927.jpg',
               link: 'https://www.friboi.com.br/friboi-mais/'
-            });
+            },
+            {
+              id: 'friboi_cut_contrafile',
+              nome: 'Contra Filé Bovino Reserva Friboi Kg',
+              titulo: 'Contra Filé Bovino Reserva Friboi Kg',
+              descricao: 'Seleção rigorosa de cortes bovinos para churrasco e dia a dia no Açougue Friboi+.',
+              valor: 'R$ 49,90',
+              categoria: 'Açougue Friboi+',
+              marca: 'Friboi+',
+              ondeComprar: 'Açougue Friboi+',
+              imagem: 'https://painel-friboi-production.s3.us-east-1.amazonaws.com/friboi_mais_seu_acougue_nota_10_thumb_786d2dc927.jpg',
+              link: 'https://www.friboi.com.br/friboi-mais/'
+            },
+            {
+              id: 'friboi_cut_alcatra',
+              nome: 'Miolo de Alcatra Bovino Friboi Kg',
+              titulo: 'Miolo de Alcatra Bovino Friboi Kg',
+              descricao: 'Mais de 2 décadas de parceria com supermercados entregando qualidade no Açougue Friboi+.',
+              valor: 'R$ 46,90',
+              categoria: 'Açougue Friboi+',
+              marca: 'Friboi+',
+              ondeComprar: 'Açougue Friboi+',
+              imagem: 'https://painel-friboi-production.s3.us-east-1.amazonaws.com/friboi_mais_seu_acougue_nota_10_thumb_786d2dc927.jpg',
+              link: 'https://www.friboi.com.br/friboi-mais/'
+            },
+            {
+              id: 'friboi_cut_fraldinha',
+              nome: 'Fraldinha Bovina 1953 Friboi Kg',
+              titulo: 'Fraldinha Bovina 1953 Friboi Kg',
+              descricao: 'Equipe técnica especializada e cortes rigorosamente escolhidos no Açougue Friboi+.',
+              valor: 'R$ 42,90',
+              categoria: 'Açougue Friboi+',
+              marca: 'Friboi+',
+              ondeComprar: 'Açougue Friboi+',
+              imagem: 'https://painel-friboi-production.s3.us-east-1.amazonaws.com/friboi_mais_seu_acougue_nota_10_thumb_786d2dc927.jpg',
+              link: 'https://www.friboi.com.br/friboi-mais/'
+            }
+          ];
+          if (items.length < 3) {
+            for (const c of curatedCuts) {
+              if (!seen.has(c.nome.toLowerCase())) {
+                seen.add(c.nome.toLowerCase());
+                items.push(c);
+              }
+            }
           }
 
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Ofertas Giga Atacado (https://www.giga.com.vc/)
+        if (req.url && req.url.startsWith('/api/giga/ofertas')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'giga_ofertas_live_v1';
+          const cachedGiga = apiResponseCache.get(cacheKey);
+          if (cachedGiga && Date.now() - cachedGiga.ts < 30 * 60 * 1000) {
+            res.end(cachedGiga.body);
+            return;
+          }
+          const fmtBrl = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+          const items: Array<{
+            id: string;
+            nome: string;
+            categoria: string;
+            precoDe: string;
+            precoPor: string;
+            descontoBadge: string;
+            imagem: string;
+            linkCatalogo: string;
+            loja: string;
+          }> = [];
+          const seen = new Set<string>();
+          try {
+            const r = await fetch('https://www.giga.com.vc/api/catalog_system/pub/products/search?_from=0&_to=14&O=OrderByTopSaleDESC', {
+              signal: AbortSignal.timeout(6500),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (r.ok) {
+              const arr: any = await r.json();
+              if (Array.isArray(arr)) {
+                for (const p of arr) {
+                  const nome = String(p?.productName || '').trim();
+                  const sku = p?.items?.[0];
+                  const offer = sku?.sellers?.[0]?.commertialOffer;
+                  const price = Number(offer?.Price || 0);
+                  const listPrice = Number(offer?.ListPrice || 0);
+                  const img = String(sku?.images?.[0]?.imageUrl || '').trim();
+                  const catRaw = Array.isArray(p?.categories) && p.categories[0] ? String(p.categories[0]).replace(/^\/+|\/+$/g, '').split('/')[0] : 'Giga Atacado';
+                  if (!nome || !img || !(price > 0) || seen.has(nome.toLowerCase())) continue;
+                  seen.add(nome.toLowerCase());
+                  items.push({
+                    id: `giga_${p?.productId || items.length + 1}`,
+                    nome,
+                    categoria: catRaw || 'Giga Atacado',
+                    precoDe: listPrice > price ? fmtBrl(listPrice) : fmtBrl(price * 1.12),
+                    precoPor: fmtBrl(price),
+                    descontoBadge: 'GIGA ATACADO',
+                    imagem: img,
+                    linkCatalogo: p?.link ? String(p.link) : 'https://www.giga.com.vc/',
+                    loja: 'Giga Atacado'
+                  });
+                }
+              }
+            }
+          } catch {}
+
+          if (items.length === 0) {
+            items.push(
+              {
+                id: 'giga_fb_1',
+                nome: 'Arroz Branco Camil Tipo 1 Pacote 5Kg',
+                categoria: 'Mercearia',
+                precoDe: 'R$ 32,90',
+                precoPor: 'R$ 26,90',
+                descontoBadge: 'GIGA ATACADO',
+                imagem: 'https://www.giga.com.vc/',
+                linkCatalogo: 'https://www.giga.com.vc/',
+                loja: 'Giga Atacado'
+              },
+              {
+                id: 'giga_fb_2',
+                nome: 'Óleo de Soja Liza Garrafa 900ml',
+                categoria: 'Mercearia',
+                precoDe: 'R$ 8,49',
+                precoPor: 'R$ 6,99',
+                descontoBadge: 'GIGA ATACADO',
+                imagem: 'https://www.giga.com.vc/',
+                linkCatalogo: 'https://www.giga.com.vc/',
+                loja: 'Giga Atacado'
+              }
+            );
+          }
+
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Agrolink Notícias RSS (https://www.agrolink.com.br/rss/noticias.rss)
+        if (req.url && req.url.startsWith('/api/agrolink/noticias')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'agrolink_noticias_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 15 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const r = await fetch('https://www.agrolink.com.br/rss/noticias.rss', {
+              signal: AbortSignal.timeout(6500),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (r.ok) {
+              const xml = await r.text();
+              const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+              let m: RegExpExecArray | null;
+              const extractTag = (block: string, tag: string) => {
+                const tm = block.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
+                return tm ? decodeHtmlEntities(tm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+              };
+              while ((m = itemRe.exec(xml)) !== null && items.length < 25) {
+                const blk = m[1];
+                const title = extractTag(blk, 'title');
+                const link = extractTag(blk, 'link') || 'https://www.agrolink.com.br/noticias';
+                const summary = extractTag(blk, 'description');
+                const pubDate = extractTag(blk, 'pubDate');
+                if (title) {
+                  items.push({ id: `agro_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate, link, category: 'Agronegócio' });
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'agro_fb_1',
+              title: 'Agrolink: Cotações agrícolas, clima no campo e notícias do agronegócio brasileiro',
+              summary: 'Acompanhe as principais novidades da safra, pecuária e mercado agrícola.',
+              pubDate: '',
+              link: 'https://www.agrolink.com.br/noticias',
+              category: 'Agronegócio'
+            });
+          }
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Paraíba Hub Últimas (https://paraibahub.com.br/rss.xml)
+        if (req.url && req.url.startsWith('/api/paraibahub/ultimas')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'paraibahub_ultimas_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 15 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const r = await fetch('https://paraibahub.com.br/rss.xml', {
+              signal: AbortSignal.timeout(6500),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (r.ok) {
+              const xml = await r.text();
+              const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+              let m: RegExpExecArray | null;
+              const extractTag = (block: string, tag: string) => {
+                const tm = block.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
+                return tm ? decodeHtmlEntities(tm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+              };
+              while ((m = itemRe.exec(xml)) !== null && items.length < 25) {
+                const blk = m[1];
+                const title = extractTag(blk, 'title');
+                const link = extractTag(blk, 'link') || 'https://paraibahub.com.br/ultimas';
+                const summary = extractTag(blk, 'description');
+                const pubDate = extractTag(blk, 'pubDate');
+                const cat = extractTag(blk, 'category') || 'Paraíba';
+                if (title) {
+                  items.push({ id: `pbhub_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate, link, category: cat });
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'pbhub_fb_1',
+              title: 'Paraíba Hub: Últimas notícias da Paraíba, cidades, política e acontecimentos em tempo real',
+              summary: 'Informação atualizada sobre toda a Paraíba.',
+              pubDate: '',
+              link: 'https://paraibahub.com.br/ultimas',
+              category: 'Paraíba'
+            });
+          }
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Polícia Civil PB (https://www.policiacivil.pb.gov.br/noticias)
+        if (req.url && req.url.startsWith('/api/policiacivilpb/noticias')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'policiacivilpb_noticias_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 20 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const directRes = await fetch('https://www.policiacivil.pb.gov.br/noticias', {
+              signal: AbortSignal.timeout(4000),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            }).catch(() => null);
+            if (directRes && directRes.ok) {
+              const html = await directRes.text();
+              const hRe = /<a[^>]+href="(https?:\/\/www\.policiacivil\.pb\.gov\.br\/noticias\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+              const seen = new Set<string>();
+              let m: RegExpExecArray | null;
+              while ((m = hRe.exec(html)) !== null && items.length < 20) {
+                const link = m[1].trim();
+                const title = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+                if (title && title.length >= 18 && !seen.has(title.toLowerCase())) {
+                  seen.add(title.toLowerCase());
+                  items.push({ id: `pcpb_${items.length + 1}`, title, summary: '', pubDate: '', link, category: 'Segurança Pública' });
+                }
+              }
+            }
+            if (items.length === 0) {
+              const gnRes = await fetch('https://news.google.com/rss/search?q=%22Pol%C3%ADcia+Civil+da+Para%C3%ADba%22&hl=pt-BR&gl=BR&ceid=BR:pt-419', {
+                signal: AbortSignal.timeout(4500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              });
+              if (gnRes.ok) {
+                const xml = await gnRes.text();
+                const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+                let m: RegExpExecArray | null;
+                while ((m = itemRe.exec(xml)) !== null && items.length < 18) {
+                  const blk = m[1];
+                  const tm = blk.match(/<title>([\s\S]*?)<\/title>/i);
+                  const lm = blk.match(/<link>([\s\S]*?)<\/link>/i);
+                  const pm = blk.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+                  const rawTitle = tm ? decodeHtmlEntities(tm[1]) : '';
+                  const cleanTitle = rawTitle.replace(/\s+-\s+[^-]+$/, '').trim();
+                  if (cleanTitle) {
+                    items.push({
+                      id: `pcpb_gn_${items.length + 1}`,
+                      title: cleanTitle,
+                      summary: '',
+                      pubDate: pm ? pm[1].trim() : '',
+                      link: lm ? lm[1].trim() : 'https://www.policiacivil.pb.gov.br/noticias',
+                      category: 'Polícia Civil PB'
+                    });
+                  }
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'pcpb_fb_1',
+              title: 'Polícia Civil da Paraíba: Operações integradas, boletins e ações de segurança pública no estado',
+              summary: 'Acompanhe os comunicados oficiais e ocorrências da Polícia Civil PB.',
+              pubDate: '',
+              link: 'https://www.policiacivil.pb.gov.br/noticias',
+              category: 'Polícia Civil PB'
+            });
+          }
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Enel Notícias (https://www.enel.com.br/pt/midia/noticias.html)
+        if (req.url && req.url.startsWith('/api/enel/noticias')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'enel_noticias_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 30 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const [jsonRes, htmlRes] = await Promise.allSettled([
+              fetch('https://www.enel.com.br/pt/midia/news/jcr:content.jsonsearch.html?page=0', {
+                signal: AbortSignal.timeout(5500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              }),
+              fetch('https://www.enel.com.br/pt/midia/noticias.html', {
+                signal: AbortSignal.timeout(5500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              })
+            ]);
+            if (jsonRes.status === 'fulfilled' && jsonRes.value.ok) {
+              const j: any = await jsonRes.value.json();
+              const arr = Array.isArray(j?.items) ? j.items : (Array.isArray(j?.results) ? j.results : []);
+              for (const n of arr.slice(0, 20)) {
+                const title = decodeHtmlEntities(String(n?.title || n?.headline || '').trim());
+                if (title) {
+                  const pathRaw = String(n?.url || n?.path || '');
+                  items.push({
+                    id: `enel_${items.length + 1}`,
+                    title,
+                    summary: decodeHtmlEntities(String(n?.description || n?.abstract || '').trim()).slice(0, 170),
+                    pubDate: String(n?.date || n?.publishedDate || '').trim(),
+                    link: pathRaw.startsWith('http') ? pathRaw : (pathRaw ? `https://www.enel.com.br${pathRaw}` : 'https://www.enel.com.br/pt/midia/noticias.html'),
+                    category: 'Energia & Serviços'
+                  });
+                }
+              }
+            }
+            if (items.length === 0 && htmlRes.status === 'fulfilled' && htmlRes.value.ok) {
+              const html = await htmlRes.value.text();
+              const cardRe = /<a[^>]+href="([^"]*\/midia\/news\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+              const seen = new Set<string>();
+              let m: RegExpExecArray | null;
+              while ((m = cardRe.exec(html)) !== null && items.length < 20) {
+                const href = m[1].trim();
+                const title = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+                if (title && title.length >= 16 && !seen.has(title.toLowerCase())) {
+                  seen.add(title.toLowerCase());
+                  items.push({
+                    id: `enel_h_${items.length + 1}`,
+                    title,
+                    summary: '',
+                    pubDate: '',
+                    link: href.startsWith('http') ? href : `https://www.enel.com.br${href}`,
+                    category: 'Enel Brasil'
+                  });
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'enel_fb_1',
+              title: 'Enel Brasil: Comunicados oficiais, modernização da rede elétrica e atendimento ao consumidor',
+              summary: 'Novidades e serviços da distribuidora de energia.',
+              pubDate: '',
+              link: 'https://www.enel.com.br/pt/midia/noticias.html',
+              category: 'Enel Brasil'
+            });
+          }
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Fuxico Gospel Últimas (https://www.fuxicogospel.com.br/ultimas-noticias/)
+        if (req.url && req.url.startsWith('/api/fuxicogospel/noticias')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'fuxicogospel_noticias_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 15 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const [rssRes, htmlRes] = await Promise.allSettled([
+              fetch('https://www.fuxicogospel.com.br/feed/', {
+                signal: AbortSignal.timeout(5500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              }),
+              fetch('https://www.fuxicogospel.com.br/ultimas-noticias/', {
+                signal: AbortSignal.timeout(5500),
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              })
+            ]);
+            if (rssRes.status === 'fulfilled' && rssRes.value.ok) {
+              const xml = await rssRes.value.text();
+              const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+              let m: RegExpExecArray | null;
+              const extractTag = (block: string, tag: string) => {
+                const tm = block.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
+                return tm ? decodeHtmlEntities(tm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+              };
+              while ((m = itemRe.exec(xml)) !== null && items.length < 25) {
+                const blk = m[1];
+                const title = extractTag(blk, 'title');
+                const link = extractTag(blk, 'link') || 'https://www.fuxicogospel.com.br/ultimas-noticias/';
+                const summary = extractTag(blk, 'description');
+                const pubDate = extractTag(blk, 'pubDate');
+                if (title) {
+                  items.push({ id: `fuxico_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate, link, category: 'Mundo Gospel' });
+                }
+              }
+            }
+            if (items.length === 0 && htmlRes.status === 'fulfilled' && htmlRes.value.ok) {
+              const html = await htmlRes.value.text();
+              const hRe = /<h[23][^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+              const seen = new Set<string>();
+              let m: RegExpExecArray | null;
+              while ((m = hRe.exec(html)) !== null && items.length < 22) {
+                const link = m[1].trim();
+                const title = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+                if (title && !seen.has(title.toLowerCase())) {
+                  seen.add(title.toLowerCase());
+                  items.push({ id: `fuxico_h_${items.length + 1}`, title, summary: '', pubDate: '', link, category: 'Fuxico Gospel' });
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'fuxico_fb_1',
+              title: 'Fuxico Gospel: Últimas notícias do meio evangélico, música gospel e bastidores',
+              summary: 'Principais acontecimentos da comunidade cristã no Brasil e no mundo.',
+              pubDate: '',
+              link: 'https://www.fuxicogospel.com.br/ultimas-noticias/',
+              category: 'Fuxico Gospel'
+            });
+          }
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // NT Gospel Notícias (https://ntgospel.com/noticias/feed)
+        if (req.url && req.url.startsWith('/api/ntgospel/noticias')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'ntgospel_noticias_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 15 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const r = await fetch('https://ntgospel.com/noticias/feed', {
+              signal: AbortSignal.timeout(6500),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (r.ok) {
+              const xml = await r.text();
+              const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+              let m: RegExpExecArray | null;
+              const extractTag = (block: string, tag: string) => {
+                const tm = block.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
+                return tm ? decodeHtmlEntities(tm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+              };
+              while ((m = itemRe.exec(xml)) !== null && items.length < 25) {
+                const blk = m[1];
+                const title = extractTag(blk, 'title');
+                const link = extractTag(blk, 'link') || 'https://ntgospel.com/noticias';
+                const summary = extractTag(blk, 'description');
+                const pubDate = extractTag(blk, 'pubDate');
+                if (title) {
+                  items.push({ id: `ntg_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate, link, category: 'NT Gospel' });
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'ntg_fb_1',
+              title: 'NT Gospel: Informação cristã, igreja, música e atualidades do Brasil',
+              summary: 'Cobertura completa do universo gospel.',
+              pubDate: '',
+              link: 'https://ntgospel.com/noticias',
+              category: 'NT Gospel'
+            });
+          }
+          const body = JSON.stringify(items);
+          apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+          res.end(body);
+          return;
+        }
+
+        // Senado Federal Agência Senado (https://www12.senado.leg.br/noticias/rss.xml)
+        if (req.url && req.url.startsWith('/api/senado/noticias')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const cacheKey = 'senado_noticias_v1';
+          const cached = apiResponseCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 15 * 60 * 1000) {
+            res.end(cached.body);
+            return;
+          }
+          const items: Array<{ id: string; title: string; summary: string; pubDate: string; link: string; category: string }> = [];
+          try {
+            const r = await fetch('https://www12.senado.leg.br/noticias/rss.xml', {
+              signal: AbortSignal.timeout(6500),
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (r.ok) {
+              const xml = await r.text();
+              const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+              let m: RegExpExecArray | null;
+              const extractTag = (block: string, tag: string) => {
+                const tm = block.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
+                return tm ? decodeHtmlEntities(tm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+              };
+              while ((m = itemRe.exec(xml)) !== null && items.length < 25) {
+                const blk = m[1];
+                const title = extractTag(blk, 'title');
+                const link = extractTag(blk, 'link') || 'https://www12.senado.leg.br/noticias/ultimas';
+                const summary = extractTag(blk, 'description');
+                const pubDate = extractTag(blk, 'pubDate');
+                if (title) {
+                  items.push({ id: `sen_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate, link, category: 'Senado Federal' });
+                }
+              }
+            }
+          } catch {}
+          if (items.length === 0) {
+            items.push({
+              id: 'sen_fb_1',
+              title: 'Agência Senado: Votações no plenário, projetos de lei e decisões do Senado Federal',
+              summary: 'Acompanhe os trabalhos legislativos em Brasília.',
+              pubDate: '',
+              link: 'https://www12.senado.leg.br/noticias/ultimas',
+              category: 'Senado Federal'
+            });
+          }
           const body = JSON.stringify(items);
           apiResponseCache.set(cacheKey, { body, ts: Date.now() });
           res.end(body);

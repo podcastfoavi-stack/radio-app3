@@ -325,7 +325,14 @@ export default function App() {
                   { topic: 'carros', label: 'Webmotors & iCarros' },
                   { topic: 'tv_agora', label: 'Na TV Agora' },
                   { topic: 'saimo_tv', label: 'Saimo TV' },
-                  { topic: 'ofertas', label: 'Ofertas' }
+                  { topic: 'ofertas', label: 'Ofertas' },
+                  { topic: 'agrolink_noticias', label: 'Agrolink' },
+                  { topic: 'paraibahub_ultimas', label: 'Paraíba Hub' },
+                  { topic: 'policiacivilpb_noticias', label: 'Polícia Civil PB' },
+                  { topic: 'enel_noticias', label: 'Enel Brasil' },
+                  { topic: 'fuxicogospel_noticias', label: 'Fuxico Gospel' },
+                  { topic: 'ntgospel_noticias', label: 'NT Gospel' },
+                  { topic: 'senado_noticias', label: 'Senado Federal' }
                 ].map((item, topicIdx) => (
                   <button
                     key={`${dupIdx}_${item.topic}`}
