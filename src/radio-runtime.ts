@@ -146,7 +146,9 @@ export type TickerTopicFilter =
   | 'enel_noticias'
   | 'fuxicogospel_noticias'
   | 'ntgospel_noticias'
-  | 'senado_noticias';
+  | 'senado_noticias'
+  | 'cantores_gospel'
+  | 'milhas123';
 
 declare global {
   interface Window {
@@ -209,6 +211,7 @@ declare global {
     fecharPopupApoiador?: () => void;
     exibirPopupApoiador?: () => void;
     setTickerTopicFilter?: (topic: TickerTopicFilter) => void;
+    setTickerPortalSearch?: (query: string) => void;
     playTickerSpecialTrack?: (trackId: string, ev?: any) => void;
     toggleDailyPlayedSongLike?: (songId: string) => void;
     playOTempoNewsVideo?: (idx: number, ev?: any) => void;
@@ -649,8 +652,10 @@ export function initRadioRuntime() {
       clean === 'ao vivo 24h' ||
       clean === 'modelo' ||
       clean === 'locucao modelo' ||
+      clean === 'autodj' ||
       clean.includes('404 not found') ||
       clean.includes('7626') ||
+      clean.includes('7578') ||
       clean.includes('11978') ||
       clean.includes('carregando') ||
       clean.includes('conectando') ||
@@ -665,7 +670,7 @@ export function initRadioRuntime() {
   function isBlockedClientAd(rawMeta: string): boolean {
     const clean = String(rawMeta || '').trim();
     if (!clean) return false;
-    return /(?:https?:\/\/|www\.|\.com\b|\.com\.br\b|\.net\b|\.org\b|natalhost|web\s*tv|webtv|crie\s+sua|painelaudiocast|shoutcast|streamlock)/i.test(clean);
+    return /(?:https?:\/\/|www\.|\.com\b|\.com\.br\b|\.net\b|\.org\b|natalhost|web\s*tv|webtv|crie\s+sua|painelaudiocast|svrdedicadocasthost|shoutcast|streamlock)/i.test(clean);
   }
 
   function isOfficialRadioProgram(rawMeta: string): boolean {
@@ -760,7 +765,9 @@ export function initRadioRuntime() {
     if (!musica || !cantor) return false;
     if (isBlockedClientAd(cantor) || isBlockedClientAd(musica)) return false;
     if (isIntervaloTrack(cantor, musica)) return false;
-    const combinedRaw = `${cantor} ${musica}`;
+    const combinedRaw = `${cantor} ${musica}`
+      .replace(/[\(\[\{]\s*radio\s+(?:edit|mix|version|cut)\s*[\)\]\}]/gi, ' ')
+      .replace(/\bradio\s+(?:edit|mix|version|cut)\b/gi, ' ');
     const combined = combinedRaw
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -769,7 +776,9 @@ export function initRadioRuntime() {
     if (/\bHORA CERTA\b/i.test(combined) || /\bPAODIARIO\b/i.test(combined) || /\bPAO DIARIO\b/i.test(combined)) return false;
     const blacklist = [
       'MODELO',
+      'AUTODJ',
       '7626',
+      '7578',
       '11978',
       'MASCULINO',
       'FEMININO',
@@ -782,6 +791,10 @@ export function initRadioRuntime() {
       'COMERCIAL',
       'STREAM',
       'VOXHD',
+      'SVRDEDICADO',
+      'AMAISOUVIDA',
+      'PREVIS DO TEMPO',
+      'PREVISAO DO TEMPO',
       'PROGRAMA',
       'LOCUCAO',
       'IDENTIFICADOR',
@@ -813,6 +826,7 @@ export function initRadioRuntime() {
     for (const token of blacklist) {
       if (combined.includes(token)) return false;
     }
+    if (/^\d+\s*\./.test(cantor.trim()) || normBreakText(cantor) === normBreakText(musica) || cantor.includes('[')) return false;
     if (musica.trim().length < 2 || cantor.trim().length < 2) return false;
     return true;
   }
@@ -827,9 +841,9 @@ export function initRadioRuntime() {
     if (!normAll) return null;
     if (
       /^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) ||
-      /^\d+\s*[-–]\s*/.test(cleanRaw) ||
+      /^\d+\s*[\.\-–]\s*/.test(cleanRaw) ||
       /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) ||
-      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal)\b/i.test(normAll)
+      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal|amaisouvida|mais ouvida|previs)\b/i.test(normAll)
     ) {
       return null;
     }
@@ -852,19 +866,14 @@ export function initRadioRuntime() {
       currentProgramName && currentProgramName !== 'Brasil Líder FM'
         ? currentProgramName
         : (latestServerPlayedPrograms?.[0]?.program || '');
-    let activeProg = liveCleanProg || 'Brasil Líder FM';
-    if (isJournalismProgramName(activeProg)) return null;
+    let activeProg = (liveCleanProg && !isJournalismProgramName(liveCleanProg)) ? liveCleanProg : 'Toca Tudo Líder';
     if (!liveCleanProg) {
       try {
-        const spDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date());
-        if (spDay !== 'Sat' && spDay !== 'Sun') {
-          const spHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date()), 10) % 24;
-          const blk = GRADE_PROGRAMACAO_HORARIOS.find((p) => spHour >= p.startHour && spHour < p.endHour) || GRADE_PROGRAMACAO_HORARIOS[0];
-          if (blk && blk.nome) activeProg = blk.nome;
-        }
+        const spHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date()), 10) % 24;
+        const blk = GRADE_PROGRAMACAO_HORARIOS.find((p) => spHour >= p.startHour && spHour < p.endHour);
+        if (blk && blk.nome && !isJournalismProgramName(blk.nome)) activeProg = blk.nome;
       } catch {}
     }
-    if (isJournalismProgramName(activeProg)) return null;
     return { artist: artistPart, song: songPart, program: activeProg };
   }
 
@@ -895,6 +904,23 @@ export function initRadioRuntime() {
 
   const DAILY_SONGS_STORAGE_KEY = 'radio_daily_played_songs_v1';
   const DAILY_LIKED_KEYS_STORAGE = 'radio_daily_liked_keys_v1';
+
+  function getCanonicalDailySongKey(cantor: string, musica: string): string {
+    const cleanPart = (val: string, isArtist: boolean) => {
+      let s = String(val || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\([^)]*(?:feat|ft\.?|featuring|with|com|ao vivo|live|radio|remix|mix|edit|version|versao|extended|club|dub|instrumental|acustico|acoustic|remaster\w*|deluxe)[^)]*\)/gi, ' ')
+        .replace(/\[[^\]]*(?:feat|ft\.?|featuring|with|com|ao vivo|live|radio|remix|mix|edit|version|versao|extended|club|dub|instrumental|acustico|acoustic|remaster\w*)[^\]]*\]/gi, ' ')
+        .replace(/\b(?:feat\.?|ft\.?|featuring)\s+.+$/gi, ' ');
+      if (isArtist) {
+        s = s.replace(/\s+(?:with|com|e|&|x|,)\s+.+$/i, (m) => (m.trim().startsWith('&') && s.trim().indexOf('&') < 14 ? m : ' '));
+      }
+      return s.replace(/[^a-z0-9]/g, '');
+    };
+    return `${cleanPart(cantor, false)}::${cleanPart(musica, false)}`;
+  }
 
   function getTrackLikeKey(cantor: string, musica: string): string {
     return `${(cantor || '').trim().toLowerCase()}::${(musica || '').trim().toLowerCase()}`;
@@ -974,6 +1000,34 @@ export function initRadioRuntime() {
     return [...arr].sort((a, b) => getDailySongSortTs(b) - getDailySongSortTs(a));
   }
 
+  function deduplicateClientDailySongs(arr: DailyPlayedSongItem[]): DailyPlayedSongItem[] {
+    const sorted = sortClientDailySongsDesc(arr);
+    const out: DailyPlayedSongItem[] = [];
+    for (const item of sorted) {
+      const cKey = getCanonicalDailySongKey(item.cantor, item.musica);
+      const itemTs = getDailySongSortTs(item);
+      const existingIdx = out.findIndex((ex) => {
+        if (getCanonicalDailySongKey(ex.cantor, ex.musica) !== cKey) return false;
+        if (ex.hora === item.hora) return true;
+        const exTs = getDailySongSortTs(ex);
+        return itemTs > 0 && exTs > 0 && Math.abs(exTs - itemTs) <= 900000;
+      });
+      if (existingIdx >= 0) {
+        const existing = out[existingIdx];
+        const existingHasFeat = /\b(?:feat|ft\.?)\b/i.test(existing.musica);
+        const currentHasFeat = /\b(?:feat|ft\.?)\b/i.test(item.musica);
+        if (existingHasFeat && !currentHasFeat) {
+          out[existingIdx] = { ...item, liked: Boolean(item.liked || existing.liked) };
+        } else if (item.liked && !existing.liked) {
+          out[existingIdx] = { ...existing, liked: true };
+        }
+        continue;
+      }
+      out.push(item);
+    }
+    return out;
+  }
+
   function loadDailyPlayedSongs(): DailyPlayedSongsStore {
     const todayKey = getSaoPauloDateKey();
     try {
@@ -982,7 +1036,7 @@ export function initRadioRuntime() {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.songs)) {
           const filtered = parsed.songs
-            .filter((s: any) => s && s.id && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica) && !isJournalismProgramName(String(s.programa || '')))
+            .filter((s: any) => s && s.id && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica))
             .map((s: any) => {
               const lk = getTrackLikeKey(s.cantor, s.musica);
               if (s.liked) dailyLikedKeysSet.add(lk);
@@ -993,7 +1047,7 @@ export function initRadioRuntime() {
                 ts: typeof s.ts === 'number' && s.ts > 0 ? s.ts : getDailySongSortTs(s)
               };
             });
-          const sorted = sortClientDailySongsDesc(filtered);
+          const sorted = deduplicateClientDailySongs(filtered);
           const cleanedStore: DailyPlayedSongsStore = {
             dateKey: todayKey,
             songs: sorted
@@ -1231,20 +1285,21 @@ export function initRadioRuntime() {
       const existingProgByKey = new Map<string, string>();
       for (const ex of dailyPlayedSongsStore.songs) {
         if (ex && ex.programa) {
-          existingProgByKey.set(getTrackLikeKey(ex.cantor, ex.musica), cleanProgramName(ex.programa));
+          existingProgByKey.set(getCanonicalDailySongKey(ex.cantor, ex.musica), cleanProgramName(ex.programa));
         }
       }
       const validServer: DailyPlayedSongItem[] = srv.songs
-        .filter((s: any) => s && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica) && !isJournalismProgramName(String(s.programa || '')))
+        .filter((s: any) => s && s.cantor && s.musica && s.hora && isMusicaRealValida(s.cantor, s.musica))
         .map((s: any) => {
           const lk = getTrackLikeKey(s.cantor, s.musica);
+          const ck = getCanonicalDailySongKey(s.cantor, s.musica);
           const srvProg = s.programa ? cleanProgramName(String(s.programa)) : '';
           return {
             id: String(s.id || `srv_${lk}_${s.hora}`),
             cantor: String(s.cantor).trim(),
             musica: String(s.musica).trim(),
             hora: String(s.hora).trim(),
-            programa: srvProg || existingProgByKey.get(lk) || cleanProgramName(currentProgramName) || '',
+            programa: (srvProg && srvProg !== 'Brasil Líder Mix') ? srvProg : (existingProgByKey.get(ck) || 'Toca Tudo Líder'),
             liked: dailyLikedKeysSet.has(lk),
             ts: typeof s.ts === 'number' && s.ts > 0 ? s.ts : getDailySongSortTs(s)
           };
@@ -1252,26 +1307,29 @@ export function initRadioRuntime() {
       if (validServer.length > 0) {
         const merged = [...validServer];
         const isDuplicateInMerged = (cantor: string, musica: string, hora: string, ts?: number): boolean => {
-          const lk = getTrackLikeKey(cantor, musica);
+          const ck = getCanonicalDailySongKey(cantor, musica);
           const itemTs = typeof ts === 'number' && ts > 0 ? ts : getDailySongSortTs({ hora, ts });
           return merged.some((m) => {
-            if (getTrackLikeKey(m.cantor, m.musica) !== lk) return false;
+            if (getCanonicalDailySongKey(m.cantor, m.musica) !== ck) return false;
             if (m.hora === hora) return true;
             const mTs = getDailySongSortTs(m);
-            return itemTs > 0 && mTs > 0 && Math.abs(itemTs - mTs) <= 120000;
+            return itemTs > 0 && mTs > 0 && Math.abs(exTsSafe(itemTs) - exTsSafe(mTs)) <= 900000;
           });
         };
+        function exTsSafe(n: number) { return n; }
         for (const localItem of dailyPlayedSongsStore.songs) {
-          if (!isMusicaRealValida(localItem.cantor, localItem.musica) || isJournalismProgramName(localItem.programa || '')) continue;
+          if (!isMusicaRealValida(localItem.cantor, localItem.musica)) continue;
           if (!isDuplicateInMerged(localItem.cantor, localItem.musica, localItem.hora, localItem.ts)) {
             merged.push(localItem);
           }
         }
-        dailyPlayedSongsStore.songs = sortClientDailySongsDesc(merged).slice(0, 250);
+        dailyPlayedSongsStore.songs = deduplicateClientDailySongs(merged).slice(0, 250);
         saveDailyPlayedSongs();
         renderDailyPlayedSongsPanel();
       } else if (srv.songs.length === 0 && dailyPlayedSongsStore.songs.length > 0) {
-        dailyPlayedSongsStore.songs = dailyPlayedSongsStore.songs.filter((s) => isMusicaRealValida(s.cantor, s.musica) && !isJournalismProgramName(s.programa || ''));
+        dailyPlayedSongsStore.songs = deduplicateClientDailySongs(
+          dailyPlayedSongsStore.songs.filter((s) => isMusicaRealValida(s.cantor, s.musica))
+        );
         saveDailyPlayedSongs();
         renderDailyPlayedSongsPanel();
       }
@@ -1279,26 +1337,36 @@ export function initRadioRuntime() {
   }
 
   function registrarMusicaTocadaDoDia(hora: string, cantor: string, musica: string, programa: string = '') {
-    if (radioInInterval || isJournalismOnAirNow(programa)) return;
+    if (radioInInterval) return;
     checkDailySongsRollover();
     const cleanCantor = stripBlocoArtifacts(cantor || '');
     const cleanMusica = stripBlocoArtifacts(musica || '');
     if (!isMusicaRealValida(cleanCantor, cleanMusica)) return;
-    const cleanProg = cleanProgramName(programa || currentProgramName || '');
-    const top = dailyPlayedSongsStore.songs[0];
-    if (
-      top &&
-      top.cantor.toLowerCase() === cleanCantor.toLowerCase() &&
-      top.musica.toLowerCase() === cleanMusica.toLowerCase()
-    ) {
-      if (!top.programa && cleanProg) {
-        top.programa = cleanProg;
-        saveDailyPlayedSongs();
-        renderDailyPlayedSongsPanel();
+    const rawProg = cleanProgramName(programa || currentProgramName || '');
+    const cleanProg = (rawProg && rawProg !== 'Brasil Líder Mix' && !isJournalismProgramName(rawProg)) ? rawProg : 'Toca Tudo Líder';
+    const newCanonicalKey = getCanonicalDailySongKey(cleanCantor, cleanMusica);
+    const nowTs = Date.now();
+    const dupIdx = dailyPlayedSongsStore.songs.findIndex((s) => {
+      if (getCanonicalDailySongKey(s.cantor, s.musica) !== newCanonicalKey) return false;
+      if (s.hora === hora) return true;
+      const sTs = getDailySongSortTs(s);
+      return sTs > 0 && Math.abs(nowTs - sTs) <= 900000;
+    });
+    if (dupIdx >= 0) {
+      const existing = dailyPlayedSongsStore.songs[dupIdx];
+      const existingHasFeat = /\b(?:feat|ft\.?)\b/i.test(existing.musica);
+      const newHasFeat = /\b(?:feat|ft\.?)\b/i.test(cleanMusica);
+      if (existingHasFeat && !newHasFeat) {
+        existing.cantor = cleanCantor;
+        existing.musica = cleanMusica;
       }
+      if (!existing.programa && cleanProg) {
+        existing.programa = cleanProg;
+      }
+      saveDailyPlayedSongs();
+      renderDailyPlayedSongsPanel();
       return;
     }
-    const nowTs = Date.now();
     const id = `dps_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
     const lk = getTrackLikeKey(cleanCantor, cleanMusica);
     dailyPlayedSongsStore.songs.unshift({
@@ -1310,7 +1378,7 @@ export function initRadioRuntime() {
       liked: dailyLikedKeysSet.has(lk),
       ts: nowTs
     });
-    dailyPlayedSongsStore.songs = sortClientDailySongsDesc(dailyPlayedSongsStore.songs).slice(0, 250);
+    dailyPlayedSongsStore.songs = deduplicateClientDailySongs(dailyPlayedSongsStore.songs).slice(0, 250);
     saveDailyPlayedSongs();
     renderDailyPlayedSongsPanel();
   }
@@ -1483,7 +1551,72 @@ export function initRadioRuntime() {
     { nome: 'Douglas Antenor', cidade: 'Criciúma - SC', para: 'os torcedores do Tigre' },
     { nome: 'Marina Hoffmann', cidade: 'Lages - SC', para: 'a família serrana' },
     { nome: 'Geraldo Bentes', cidade: 'Tubarão - SC', para: 'o filho Guilherme' },
-    { nome: 'Joana Prado', cidade: 'Brusque - SC', para: 'o esposo Marcos' }
+    { nome: 'Joana Prado', cidade: 'Brusque - SC', para: 'o esposo Marcos' },
+    { nome: 'Aline Vasconcelos', cidade: 'Araraquara - SP', para: 'toda a família reunida' },
+    { nome: 'Breno Teixeira', cidade: 'São Carlos - SP', para: 'a galera da engenharia' },
+    { nome: 'Clarice Bezerra', cidade: 'Carapicuíba - SP', para: 'o esposo Robson' },
+    { nome: 'Davi Nogueira', cidade: 'Mauá - SP', para: 'todos os colegas de trabalho' },
+    { nome: 'Estela Marcondes', cidade: 'Diadema - SP', para: 'sua mãe dona Terezinha' },
+    { nome: 'Fábio Lacerda', cidade: 'Suzano - SP', para: 'a turma do churrasco' },
+    { nome: 'Giovana Barreto', cidade: 'Taboão da Serra - SP', para: 'o namorado Pedro' },
+    { nome: 'Heitor Salgado', cidade: 'Americana - SP', para: 'a esposa Fernanda' },
+    { nome: 'Isabela Peixoto', cidade: 'Rio Claro - SP', para: 'as amigas do curso' },
+    { nome: 'Júlio César', cidade: 'Jacareí - SP', para: 'os companheiros da estrada' },
+    { nome: 'Karina Teles', cidade: 'Atibaia - SP', para: 'toda a vizinhança animada' },
+    { nome: 'Luan Albuquerque', cidade: 'Botucatu - SP', para: 'os ouvintes da Brasil Líder' },
+    { nome: 'Maitê Cardoso', cidade: 'Araçatuba - SP', para: 'o marido Lucas' },
+    { nome: 'Nataniel Costa', cidade: 'Catanduva - SP', para: 'o time da várzea' },
+    { nome: 'Olívia Ferraz', cidade: 'Ourinhos - SP', para: 'sua irmã Beatriz' },
+    { nome: 'Pietro Cavalcante', cidade: 'Tatuí - SP', para: 'a galera da música' },
+    { nome: 'Quitéria Gomes', cidade: 'Caruaru - PE', para: 'os netinhos queridos' },
+    { nome: 'Raul Magalhães', cidade: 'Garanhuns - PE', para: 'os amigos da serra' },
+    { nome: 'Sofia Rezende', cidade: 'Jaboatão - PE', para: 'seu grande amor Danilo' },
+    { nome: 'Tarcísio Duarte', cidade: 'Camaçari - BA', para: 'o pessoal da indústria' },
+    { nome: 'Úrsula Moraes', cidade: 'Lauro de Freitas - BA', para: 'a família do litoral' },
+    { nome: 'Valmir Santana', cidade: 'Barreiras - BA', para: 'os produtores do oeste baiano' },
+    { nome: 'Wesley Guimarães', cidade: 'Teófilo Otoni - MG', para: 'os amigos de infância' },
+    { nome: 'Yasmin Queiroz', cidade: 'Patos de Minas - MG', para: 'sua tia Mariana' },
+    { nome: 'Zélia Andrade', cidade: 'Araxá - MG', para: 'o esposo Antônio' },
+    { nome: 'Arthur Siqueira', cidade: 'Barbacena - MG', para: 'a galera do café' },
+    { nome: 'Bianca Novaes', cidade: 'Muriaé - MG', para: 'os pais com carinho' },
+    { nome: 'Caíque Bastos', cidade: 'Cabo Frio - RJ', para: 'a turma do surfe' },
+    { nome: 'Dalila Azevedo', cidade: 'Macaé - RJ', para: 'o marido Leandro' },
+    { nome: 'Érico Fontana', cidade: 'Resende - RJ', para: 'todos os caminhoneiros' },
+    { nome: 'Flávia Resende', cidade: 'Angra dos Reis - RJ', para: 'as amigas da ilha' },
+    { nome: 'Gustavo Henrique', cidade: 'Vila Velha - ES', para: 'a noiva Carolina' },
+    { nome: 'Heloísa Braga', cidade: 'Serra - ES', para: 'toda sua equipe de vendas' },
+    { nome: 'Ícaro Tavares', cidade: 'Cachoeiro de Itapemirim - ES', para: 'o pai seu João' },
+    { nome: 'Joana Darc', cidade: 'Linhares - ES', para: 'os parentes em Minas' },
+    { nome: 'Kauã Ribeiro', cidade: 'Apucarana - PR', para: 'a galera da faculdade' },
+    { nome: 'Lavínia Rocha', cidade: 'Pato Branco - PR', para: 'sua avó dona Lourdes' },
+    { nome: 'Murilo Zanetti', cidade: 'Umuarama - PR', para: 'a namorada Camila' },
+    { nome: 'Nádia Martins', cidade: 'Toledo - PR', para: 'os colegas do hospital' },
+    { nome: 'Otacílio Borges', cidade: 'Bento Gonçalves - RS', para: 'a família da serra gaúcha' },
+    { nome: 'Paloma Hoffmann', cidade: 'Lajeado - RS', para: 'os amigos do chimarrão' },
+    { nome: 'Rômulo Vargas', cidade: 'Bagé - RS', para: 'o povo da campanha' },
+    { nome: 'Samara Dorneles', cidade: 'Erechim - RS', para: 'seu irmão Mateus' },
+    { nome: 'Telmo Schmitt', cidade: 'Jaraguá do Sul - SC', para: 'a esposa Juliana' },
+    { nome: 'Verônica Klein', cidade: 'Balneário Camboriú - SC', para: 'todos da orla' },
+    { nome: 'Wallace Pacheco', cidade: 'Palhoça - SC', para: 'os amigos do trabalho' },
+    { nome: 'Yara Silveira', cidade: 'Rio do Sul - SC', para: 'toda a família do vale' },
+    { nome: 'Adriano Brito', cidade: 'Aparecida de Goiânia - GO', para: 'a esposa Patrícia' },
+    { nome: 'Célia Cristina', cidade: 'Itumbiara - GO', para: 'os amigos do modão' },
+    { nome: 'Dênis Furtado', cidade: 'Jataí - GO', para: 'o pessoal da fazenda' },
+    { nome: 'Eliane Marques', cidade: 'Várzea Grande - MT', para: 'os filhos com amor' },
+    { nome: 'Fagner Campos', cidade: 'Tangará da Serra - MT', para: 'os ouvintes da madrugada' },
+    { nome: 'Giselle Arruda', cidade: 'Corumbá - MS', para: 'o namorado Felipe' },
+    { nome: 'Hugo Benites', cidade: 'Ponta Porã - MS', para: 'a galera da fronteira' },
+    { nome: 'Iara Vasques', cidade: 'Samambaia - DF', para: 'os amigos do escritório' },
+    { nome: 'Jonas Pinho', cidade: 'Gama - DF', para: 'sua mãe dona Maria' },
+    { nome: 'Keila Mendonça', cidade: 'Caucaia - CE', para: 'o esposo Tiago' },
+    { nome: 'Laércio Farias', cidade: 'Crato - CE', para: 'a galera do Cariri' },
+    { nome: 'Mônica Pessoa', cidade: 'Parnamirim - RN', para: 'as amigas da praia' },
+    { nome: 'Nilson Araújo', cidade: 'Patos - PB', para: 'os conterrâneos sertanejos' },
+    { nome: 'Patrícia Souto', cidade: 'Picos - PI', para: 'a família inteira' },
+    { nome: 'Ronaldo Chaves', cidade: 'Timon - MA', para: 'os amigos da feira' },
+    { nome: 'Sheila Monteiro', cidade: 'Ananindeua - PA', para: 'o marido Carlos' },
+    { nome: 'Túlio Barroso', cidade: 'Altamira - PA', para: 'todos no Xingu' },
+    { nome: 'Vânia Cordeiro', cidade: 'Manacapuru - AM', para: 'os amigos de Manaus' }
   ];
 
   let voxhdStreamInfo = {
@@ -1542,60 +1675,217 @@ export function initRadioRuntime() {
   let currentPedidoTrackIndex = 0;
   let lastSongKeyForPedido = '';
 
-  function buildLocutorPhraseForSong(cantor: string, musica: string, pessoa: { nome: string; cidade: string; para: string }, slotIndex: number): string {
-    const combo = normBreakText(`${cantor} ${musica}`);
-    let phrases: string[] = [];
+  const PEDIDOS_FRASES_OUVINTES: string[] = [
+    'Oi pessoal da Brasil Líder FM! Estou ouvindo de {CIDADE} e pedi {MUSICA} de {CANTOR} com muito carinho para {PARA}!',
+    'Alô estúdio! Aqui em {CIDADE} não perco um minuto da rádio, toca {MUSICA} com {CANTOR} que ofereço para {PARA}!',
+    'Salve Brasil Líder! Manda {MUSICA} do {CANTOR} pra animar o nosso dia em {CIDADE} — um abração para {PARA}!',
+    'Bom demais sintonizar vocês aqui de {CIDADE}! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Oi galera da rádio! Aumenta o som aí com {MUSICA} de {CANTOR}, dedico de coração para {PARA}!',
+    'Ligadinho direto de {CIDADE}! Essa música {MUSICA} do {CANTOR} é a cara de {PARA}!',
+    'Parabéns pela programação incrível! Aqui em {CIDADE} estamos curtindo {MUSICA} de {CANTOR} junto com {PARA}!',
+    'Fala equipe da Brasil Líder! Manda um alô para {CIDADE} e solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Sou fã demais dessa rádio! Pedi {MUSICA} com {CANTOR} pra emocionar {PARA} hoje!',
+    'Sintonizado 24h de {CIDADE}! Quero ouvir {MUSICA} de {CANTOR} e mandar um beijo enorme para {PARA}!',
+    'Que energia boa dessa rádio! Coloca {MUSICA} de {CANTOR} aí pra mim e para {PARA} aqui em {CIDADE}!',
+    'Tô no trabalho ouvindo vocês em {CIDADE} e pedi {MUSICA} de {CANTOR} pra alegrar o dia de {PARA}!',
+    'Nada melhor que curtir {MUSICA} de {CANTOR} na minha rádio favorita! Dedico com amor para {PARA}!',
+    'Alô locutor! Aqui de {CIDADE} tô pedindo {MUSICA} com {CANTOR} pra homenagear {PARA}!',
+    'Sempre acompanho a Brasil Líder FM! Solta {MUSICA} de {CANTOR} que vai direto pro coração de {PARA}!',
+    'Oi amigos da rádio! Manda essa linda canção {MUSICA} de {CANTOR} de {CIDADE} para {PARA}!',
+    'Dia perfeito ouvindo vocês! Pedi {MUSICA} de {CANTOR} para curtir junto com {PARA}!',
+    'Abraço forte de {CIDADE}! Essa vai com todo carinho na voz de {CANTOR} cantando {MUSICA} para {PARA}!',
+    'Tô dirigindo e ligado na Brasil Líder! Toca {MUSICA} de {CANTOR} que dedico para {PARA}!',
+    'Vocês fazem parte da nossa família em {CIDADE}! Quero dedicar {MUSICA} de {CANTOR} para {PARA}!',
+    'Melhor rádio do Brasil! Pedi {MUSICA} de {CANTOR} pra deixar o dia de {PARA} ainda mais feliz!',
+    'Aqui em casa todo mundo ama a programação! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Oi turma da Brasil Líder FM! De {CIDADE} eu mando {MUSICA} com {CANTOR} especialmente para {PARA}!',
+    'Essa música {MUSICA} de {CANTOR} marca a nossa história! Um cheiro de {CIDADE} para {PARA}!',
+    'Som na caixa em {CIDADE}! Pedi {MUSICA} de {CANTOR} pra celebrar a amizade com {PARA}!',
+    'Ouvinte fiel marcando presença! Toca {MUSICA} de {CANTOR} e manda um abraço aqui pra {CIDADE} e para {PARA}!',
+    'Tô ouvindo pelo celular e amando! Dedico {MUSICA} com {CANTOR} com muito carinho para {PARA}!',
+    'Muita paz e música boa! Aqui de {CIDADE} quero oferecer {MUSICA} de {CANTOR} para {PARA}!',
+    'Alô Brasil Líder! Não dá pra ficar sem ouvir {MUSICA} de {CANTOR} — um alô especial para {PARA}!',
+    'Ligado na 87,9 em {CIDADE}! Pedi {MUSICA} de {CANTOR} pra animar toda a galera e {PARA}!',
+    'Adoro quando toca essa! Solta {MUSICA} de {CANTOR} que eu ofereço de coração para {PARA}!',
+    'Um salve de {CIDADE} pra toda equipe! Minha pedida de hoje é {MUSICA} de {CANTOR} para {PARA}!',
+    'Que seleção musical sensacional! Dedico {MUSICA} com {CANTOR} para alegrar {PARA}!',
+    'Acompanhando cada minuto da rádio aqui em {CIDADE}! Essa vai pra {PARA}: {MUSICA} de {CANTOR}!',
+    'Hoje o som é por minha conta! Pedi {MUSICA} de {CANTOR} com um super abraço para {PARA}!',
+    'Minha companhia diária não falha! Toca {MUSICA} de {CANTOR} aí pra mim e para {PARA}!',
+    'Aqui em {CIDADE} a audiência é garantida! Manda {MUSICA} de {CANTOR} pra curtir com {PARA}!',
+    'Gratidão por essa companhia maravilhosa! Ofereço {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Alô minha cidade linda {CIDADE}! Bora curtir {MUSICA} de {CANTOR} junto com {PARA}!',
+    'Essa canção é um hino! Pedi {MUSICA} com {CANTOR} pra mandar um alô cheio de carinho para {PARA}!',
+    'Ligado no volume máximo aqui em {CIDADE}! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Não troco a Brasil Líder por nada! Manda {MUSICA} de {CANTOR} em homenagem para {PARA}!',
+    'Saudações musicais de {CIDADE}! Toca {MUSICA} com {CANTOR} pra fazer {PARA} sorrir hoje!',
+    'Tô curtindo cada nota aqui! Pedi {MUSICA} de {CANTOR} e envio meu abraço para {PARA}!',
+    'Alô galera! De {CIDADE} peço com carinho {MUSICA} de {CANTOR} para dedicar a {PARA}!',
+    'Que música maravilhosa! Solta {MUSICA} de {CANTOR} no ar para mim e para {PARA}!',
+    'Aqui na minha casa em {CIDADE} só dá Brasil Líder FM! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Um pedido super especial saindo agora: {MUSICA} com {CANTOR}, direto de {CIDADE} para {PARA}!',
+    'Amo essa faixa do fundo do coração! Toca {MUSICA} de {CANTOR} pra emocionar {PARA}!',
+    'Sintonizado no trabalho em {CIDADE} e curtindo {MUSICA} de {CANTOR} pensando em {PARA}!',
+    'Parabéns pelo trabalho lindo na rádio! Quero oferecer {MUSICA} de {CANTOR} para {PARA}!',
+    'De {CIDADE} pro Brasil inteiro! Solta {MUSICA} com {CANTOR} e manda um salve para {PARA}!',
+    'Esse som traz tantas lembranças boas! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Chegando com o melhor astral em {CIDADE}! Toca {MUSICA} de {CANTOR} pra animar {PARA}!',
+    'Sempre ligada nessa programação top! Dedico {MUSICA} de {CANTOR} com afeto para {PARA}!',
+    'Manda um alô pro pessoal aqui de {CIDADE}! Estamos curtindo {MUSICA} de {CANTOR} com {PARA}!',
+    'Meu pedido chegou na hora certa! Obrigado por tocar {MUSICA} de {CANTOR} para {PARA}!',
+    'Diretamente de {CIDADE} curtindo a melhor sintonia! Ofereço {MUSICA} de {CANTOR} para {PARA}!',
+    'Essa é pra cantar bem alto! Solta {MUSICA} de {CANTOR} que eu dedico para {PARA}!',
+    'Todo dia é dia de boa música aqui em {CIDADE}! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Ouvindo com um cafezinho na mão em {CIDADE}! Manda {MUSICA} de {CANTOR} para {PARA}!',
+    'Que saudade boa essa música traz! Dedico {MUSICA} com {CANTOR} especialmente para {PARA}!',
+    'Aqui em {CIDADE} o rádio tá ligado direto em vocês! Toca {MUSICA} de {CANTOR} para {PARA}!',
+    'Um abraço carinhoso a toda produção! Quero pedir {MUSICA} de {CANTOR} para {PARA}!',
+    'Sensacional ouvir {MUSICA} de {CANTOR} ao vivo aqui em {CIDADE} junto com {PARA}!',
+    'Hoje eu tô inspirado e pedi {MUSICA} de {CANTOR} pra homenagear {PARA}!',
+    'De coração aberto ouvindo de {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'A melhor trilha sonora do meu dia! Ofereço {MUSICA} de {CANTOR} com carinho para {PARA}!',
+    'Salve galera querida de {CIDADE}! Aumenta o som com {MUSICA} de {CANTOR} para {PARA}!',
+    'Tô na escuta total aqui! Pedi {MUSICA} com {CANTOR} e mando mil abraços para {PARA}!',
+    'Brasil Líder FM fazendo história em {CIDADE}! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Música boa cura a alma! Quero ouvir {MUSICA} de {CANTOR} pensando em {PARA}!',
+    'Alô turma animada de {CIDADE}! Hoje vai rolar {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Meu coração bate mais forte com {MUSICA} de {CANTOR}! Um beijo de {CIDADE} para {PARA}!',
+    'Sintonizado firme e forte! Toca {MUSICA} de {CANTOR} pra alegrar a tarde de {PARA}!',
+    'Aqui em {CIDADE} ninguém muda de estação! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Compartilhando essa energia positiva com {PARA}: solta {MUSICA} com {CANTOR}!',
+    'Valeu demais por essa programação! De {CIDADE} ofereço {MUSICA} de {CANTOR} para {PARA}!',
+    'Essa música tem um sabor especial! Toca {MUSICA} de {CANTOR} aí pra mim e para {PARA}!',
+    'Ligadinho no estúdio desde cedo em {CIDADE}! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Um super alô para todos de {CIDADE}! Dedico essa joia {MUSICA} de {CANTOR} para {PARA}!',
+    'Só sucessos de verdade nessa rádio! Solta {MUSICA} de {CANTOR} pra curtir com {PARA}!',
+    'Que alegria ouvir meu pedido no ar em {CIDADE}! Vai pra {PARA}: {MUSICA} de {CANTOR}!',
+    'Aqui na estrada ouvindo vocês! Manda {MUSICA} com {CANTOR} e um abraço para {PARA}!',
+    'Minha rádio do coração não decepciona! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Curtindo cada segundo da programação em {CIDADE}! Ofereço {MUSICA} de {CANTOR} para {PARA}!',
+    'Aumenta esse rádio aí pessoal! Tô pedindo {MUSICA} de {CANTOR} com carinho para {PARA}!',
+    'Direto de {CIDADE} mandando boas vibrações! Essa é para {PARA}: {MUSICA} de {CANTOR}!',
+    'Amo demais esse repertório! Solta {MUSICA} de {CANTOR} pra deixar {PARA} feliz!',
+    'Tô aqui acompanhando tudo em {CIDADE}! Dedico {MUSICA} de {CANTOR} a {PARA}!',
+    'Um brinde à boa música na Brasil Líder! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Vocês arrasam na escolha das faixas! De {CIDADE} mando {MUSICA} com {CANTOR} para {PARA}!',
+    'Sintonizada no celular e cantando junto! Essa vai especial para {PARA}: {MUSICA} de {CANTOR}!',
+    'Que momento lindo ouvindo {MUSICA} de {CANTOR} aqui em {CIDADE} com {PARA}!',
+    'Alô pessoal da técnica e locução! Toca {MUSICA} de {CANTOR} pra animar {PARA}!',
+    'Aqui de {CIDADE} com saudade e música boa! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Nada supera ouvir {MUSICA} na voz de {CANTOR}! Um abração pra todos e para {PARA}!',
+    'Tô ligado todo santo dia aqui em {CIDADE}! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Essa pedida vai com muito sentimento: {MUSICA} de {CANTOR}, ofereço para {PARA}!',
+    'O som tá cristalino aqui em {CIDADE}! Manda {MUSICA} de {CANTOR} direto para {PARA}!',
+    'Que venha mais música boa! Pedi {MUSICA} de {CANTOR} pra celebrar a vida com {PARA}!',
+    'Alô minha querida {CIDADE}! Hoje dedico {MUSICA} de {CANTOR} com todo amor para {PARA}!',
+    'Impossível não sorrir ouvindo {MUSICA} com {CANTOR}! Um alô de coração para {PARA}!',
+    'Tô no expediente em {CIDADE} ligado na 87,9! Toca {MUSICA} de {CANTOR} para {PARA}!',
+    'Esse clássico {MUSICA} de {CANTOR} não pode faltar! Dedico especialmente para {PARA}!',
+    'Um salve especial de {CIDADE}! Aqui todo mundo tá pedindo {MUSICA} de {CANTOR} para {PARA}!',
+    'Admirador número um dessa programação! Solta {MUSICA} de {CANTOR} pro coração de {PARA}!',
+    'De {CIDADE} com muita fé e alegria! Ofereço {MUSICA} com {CANTOR} para {PARA}!',
+    'A rádio que fala a nossa língua! Pedi {MUSICA} de {CANTOR} e mando um cheiro para {PARA}!',
+    'Cada vez melhor essa rádio! Toca {MUSICA} de {CANTOR} em homenagem a {PARA}!',
+    'Ouvindo e curtindo muito em {CIDADE}! Essa vai dedicada com carinho para {PARA}: {MUSICA} de {CANTOR}!',
+    'Que paz traz ouvir {MUSICA} de {CANTOR}! Mando esse presente sonoro para {PARA}!',
+    'Aqui em {CIDADE} o som já começou animado! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Ligado na melhor companhia do Brasil! Pedi {MUSICA} de {CANTOR} pra fazer o dia de {PARA}!',
+    'Manda um abraço aqui pra gente de {CIDADE}! Curte aí {MUSICA} com {CANTOR} para {PARA}!',
+    'Hoje eu tô só na nostalgia boa! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Da minha casa em {CIDADE} pra vocês! Toca {MUSICA} de {CANTOR} pra emocionar {PARA}!',
+    'Não largo essa emissora por nada! Pedi {MUSICA} de {CANTOR} com muito carinho para {PARA}!',
+    'Sintonizadaço direto de {CIDADE}! Solta o som com {MUSICA} de {CANTOR} para {PARA}!',
+    'Uma canção que diz tudo! Ofereço {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Um chamego musical de {CIDADE}! Quero ouvir {MUSICA} de {CANTOR} pensando em {PARA}!',
+    'Tá show demais a programação de hoje! Toca {MUSICA} com {CANTOR} para {PARA}!',
+    'Abraçando toda a equipe de {CIDADE}! Minha escolha de hoje é {MUSICA} de {CANTOR} para {PARA}!',
+    'Ouvir {MUSICA} de {CANTOR} aqui na Brasil Líder recarrega minhas energias! Vai para {PARA}!',
+    'Alô galera de {CIDADE}, aumenta o som! Pedi {MUSICA} de {CANTOR} pra curtir com {PARA}!',
+    'Sempre presente aqui no site! Solta {MUSICA} de {CANTOR} com um super abraço para {PARA}!',
+    'De {CIDADE} mandando a melhor vibe! Dedico {MUSICA} de {CANTOR} de coração para {PARA}!',
+    'Esse hit {MUSICA} de {CANTOR} é pura emoção! Mando especialmente para {PARA}!',
+    'Acompanhando ao vivo aqui de {CIDADE}! Toca {MUSICA} de {CANTOR} e um salve para {PARA}!',
+    'Que repertório de primeira qualidade! Ofereço {MUSICA} de {CANTOR} com amor para {PARA}!',
+    'Oi pessoal amado da rádio! Em {CIDADE} estamos pedindo {MUSICA} de {CANTOR} para {PARA}!',
+    'Música linda merece ser dedicada! Vai para {PARA}: {MUSICA} na voz de {CANTOR}!',
+    'Ligado na 87,9 desde manhãzinha em {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Muita gratidão por tocarem o meu pedido! Dedico {MUSICA} de {CANTOR} a {PARA}!',
+    'Um oi super animado de {CIDADE}! Quero curtir {MUSICA} de {CANTOR} ao lado de {PARA}!',
+    'Essa canção aquece o coração! Pedi {MUSICA} com {CANTOR} especialmente para {PARA}!',
+    'No comando do rádio aqui em {CIDADE}! Manda {MUSICA} de {CANTOR} pro pessoal e para {PARA}!',
+    'Adoro a sintonia de vocês! Ofereço {MUSICA} de {CANTOR} com todo carinho para {PARA}!',
+    'Um abraço apertado direto de {CIDADE}! Toca {MUSICA} de {CANTOR} pra animar {PARA}!',
+    'Minha trilha favorita tocando agora! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Salve Brasil Líder FM! Em {CIDADE} a gente curte {MUSICA} de {CANTOR} pensando em {PARA}!',
+    'Fico muito feliz ouvindo essa! Solta {MUSICA} com {CANTOR} em homenagem a {PARA}!',
+    'Da janela aqui de {CIDADE} curtindo o som! Pedi {MUSICA} de {CANTOR} para {PARA}!',
+    'Que rádio abençoada e alegre! Dedico {MUSICA} de {CANTOR} com gratidão para {PARA}!',
+    'Ouvinte de carteirinha falando de {CIDADE}! Toca {MUSICA} de {CANTOR} para {PARA}!',
+    'Energia lá no alto com essa música! Ofereço {MUSICA} de {CANTOR} diretamente para {PARA}!',
+    'Um beijão pra todo mundo de {CIDADE}! Bora ouvir {MUSICA} de {CANTOR} junto com {PARA}!',
+    'Essa música nunca envelhece! Pedi {MUSICA} de {CANTOR} com muito carinho para {PARA}!',
+    'Tô no celular ligado no site aqui em {CIDADE}! Manda {MUSICA} de {CANTOR} para {PARA}!',
+    'Cada acorde de {MUSICA} com {CANTOR} é especial! Dedico com ternura para {PARA}!',
+    'Bom astral garantido em {CIDADE}! Solta {MUSICA} de {CANTOR} pra alegrar o dia de {PARA}!',
+    'Amo ouvir minhas preferidas na Brasil Líder! Hoje peço {MUSICA} de {CANTOR} para {PARA}!',
+    'Sintonizado 100% de {CIDADE}! Essa vai de presente musical para {PARA}: {MUSICA} de {CANTOR}!',
+    'Agradecendo demais pelo espaço! Toca {MUSICA} de {CANTOR} aí pra mim e para {PARA}!',
+    'Um forte aperto de mão de {CIDADE}! Dedico {MUSICA} de {CANTOR} a {PARA}!',
+    'Quando começa {MUSICA} de {CANTOR} eu canto junto! Mando um alô especial para {PARA}!',
+    'De {CIDADE} com todo entusiasmo! Pedi {MUSICA} com {CANTOR} pra celebrar com {PARA}!',
+    'A programação tá impecável hoje! Ofereço {MUSICA} de {CANTOR} de coração para {PARA}!',
+    'Tô sintonizado na loja aqui em {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Essa música tem tudo a ver com a gente! Dedico {MUSICA} de {CANTOR} para {PARA}!',
+    'Chegando com alegria aqui de {CIDADE}! Toca {MUSICA} de {CANTOR} em homenagem a {PARA}!',
+    'Obrigada por animarem tanto meu dia! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Aqui em {CIDADE} a família inteira tá ouvindo! Manda {MUSICA} com {CANTOR} para {PARA}!',
+    'Som top demais na Brasil Líder! Ofereço {MUSICA} de {CANTOR} com muita estima para {PARA}!',
+    'Um abraço caloroso de {CIDADE}! Hoje quero curtir {MUSICA} de {CANTOR} junto com {PARA}!',
+    'Que letra linda tem {MUSICA} de {CANTOR}! Dedico especialmente para {PARA}!',
+    'Conectado ao vivo direto de {CIDADE}! Solta {MUSICA} de {CANTOR} pra encantar {PARA}!',
+    'Essa nunca sai da minha playlist! Pedi {MUSICA} de {CANTOR} com carinho para {PARA}!',
+    'Aqui em {CIDADE} o som rola solto! Toca {MUSICA} com {CANTOR} pra homenagear {PARA}!',
+    'Não passo um dia sem ouvir vocês! Ofereço {MUSICA} de {CANTOR} diretamente para {PARA}!',
+    'Manda aquele alô caprichado pra {CIDADE}! Pedi {MUSICA} de {CANTOR} pra curtir com {PARA}!',
+    'A emoção toma conta quando toca {MUSICA} de {CANTOR}! Dedico com amor para {PARA}!',
+    'Tô na cozinha preparando o café em {CIDADE} ouvindo vocês! Vai pra {PARA}: {MUSICA} de {CANTOR}!',
+    'Vocês são nota 1000! Solta {MUSICA} de {CANTOR} e manda um abraço gigante para {PARA}!',
+    'Direto do meu coração em {CIDADE}! Quero oferecer {MUSICA} de {CANTOR} para {PARA}!',
+    'A música certa pra esse momento! Toca {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Sintonizada aqui em {CIDADE} torcendo e cantando! Pedi {MUSICA} com {CANTOR} para {PARA}!',
+    'Esse som me traz paz e alegria! Dedico {MUSICA} de {CANTOR} com muito amor para {PARA}!',
+    'Alô vizinhança de {CIDADE}! Aumenta o volume com {MUSICA} de {CANTOR} para {PARA}!',
+    'Meu pedido favorito tá no ar! Obrigado por tocarem {MUSICA} de {CANTOR} para {PARA}!',
+    'Curtindo na varanda aqui em {CIDADE}! Ofereço {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Impossível ficar parado com {MUSICA} de {CANTOR}! Um abraço daqueles para {PARA}!',
+    'Acompanhando no rádio do carro em {CIDADE}! Toca {MUSICA} de {CANTOR} para {PARA}!',
+    'Essa canção é inesquecível! Pedi {MUSICA} de {CANTOR} pra dedicar com afeto a {PARA}!',
+    'Saúde e alegria pra todo mundo em {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Aqui ninguém perde a Brasil Líder FM! Ofereço {MUSICA} com {CANTOR} para {PARA}!',
+    'De {CIDADE} mandando aquele abraço amigo! Hoje vai {MUSICA} de {CANTOR} para {PARA}!',
+    'Tô adorando a sequência musical! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Sintonizado firme aqui de {CIDADE}! Manda {MUSICA} de {CANTOR} direto pro coração de {PARA}!',
+    'Que energia contagiante dessa música! Dedico {MUSICA} de {CANTOR} com alegria para {PARA}!',
+    'Ouvindo com toda a turma em {CIDADE}! Toca {MUSICA} de {CANTOR} pra celebrar com {PARA}!',
+    'Um carinho especial saindo no rádio agora: {MUSICA} com {CANTOR} para {PARA}!',
+    'Ligado 24 horas aqui de {CIDADE}! Pedi {MUSICA} de {CANTOR} pra mandar um alô para {PARA}!',
+    'A melhor programação do Brasil tá aqui! Ofereço {MUSICA} de {CANTOR} para {PARA}!',
+    'Saudades boas ao ouvir {MUSICA} de {CANTOR}! De {CIDADE} envio um abraço para {PARA}!',
+    'Tô no fone de ouvido em {CIDADE} curtindo muito! Solta {MUSICA} de {CANTOR} para {PARA}!',
+    'Esse sucesso {MUSICA} de {CANTOR} tem nossa história! Dedico com todo amor para {PARA}!',
+    'Alô Brasil Líder de {CIDADE} pro mundo! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
+    'Que Deus abençoe todos os ouvintes! Toca {MUSICA} de {CANTOR} pra iluminar o dia de {PARA}!',
+    'Fechando com chave de ouro aqui de {CIDADE}! Ofereço {MUSICA} com {CANTOR} para {PARA}!'
+  ];
 
-    if (/remix|dj|club|dance|beat|party|electronic|house/.test(combo)) {
-      phrases = [
-        `Aumenta o volume do rádio que ${musica} na batida contagiante de ${cantor} chegou para animar o seu dia!`,
-        `Na pista da Brasil Líder FM, esse som eletrizante de ${cantor} faz todo mundo vibrar junto com ${musica}!`
-      ];
-    } else if (/chuva|lagrima|lágrima|rain|saudade|chorar|cry|tempo|lonely|mess/.test(combo)) {
-      phrases = [
-        `Sente a emoção de ${musica} na voz marcante de ${cantor} — uma canção que toca fundo o coração!`,
-        `Clima perfeito para abrir o coração e cantar cada verso de ${musica}, sucesso inesquecível de ${cantor}!`
-      ];
-    } else if (/amor|love|heart|coracao|coração|paixao|paixão|kiss|beijo|forever|sempre|baby|you/.test(combo)) {
-      phrases = [
-        `Momento romântico no ar! ${musica} com ${cantor} embala os corações apaixonados aqui na Brasil Líder FM!`,
-        `Essa declaração musical tem endereço certo: ${musica} de ${cantor} chega cheia de carinho na sua companhia!`
-      ];
-    } else if (/gospel|deus|god|jesus|fe|fé|louvor|oracao|oração|graca|graça|benção|bencao|gloria|glória/.test(combo)) {
-      phrases = [
-        `Palavra de fé e esperança em forma de canção: ouça ${musica} na voz abençoada de ${cantor}!`,
-        `Momento de paz e gratidão na Brasil Líder FM com esse lindo louvor: ${musica}, de ${cantor}!`
-      ];
-    } else if (/rock|pop|guitar|band|metal|punk|live|stone|queen|bon jovi|oasis|coldplay|u2|kid abelha|legiao|titans|paralamas/.test(combo)) {
-      phrases = [
-        `Clássico que atravessa gerações! Solta o som com ${musica} de ${cantor} no comando da nossa programação!`,
-        `Pura energia no estúdio da Brasil Líder FM! Esse hino ${musica} de ${cantor} nunca sai de moda!`
-      ];
-    } else if (/sertanejo|country|viola|modao|modão|cowboy|bruto|fazenda|rancho|jorge|henrique|gusttavo|marilia|luan|bruno|zeze|chitaozinho/.test(combo)) {
-      phrases = [
-        `Segura o coração, Brasil! Toca o modão apaixonado ${musica} na interpretação de ${cantor}!`,
-        `De ${pessoa.cidade} direto para os estúdios da Líder FM: hora de cantar alto ${musica} com ${cantor}!`
-      ];
-    } else if (/forro|forró|pagode|samba|festa|alegria|sol|verao|verão|danca|dança/.test(combo)) {
-      phrases = [
-        `Astral lá em cima! ${musica} com ${cantor} traz o melhor clima de alegria e boas vibrações para você!`,
-        `Ninguém fica parado quando toca ${musica} de ${cantor} ao vivo aqui na Rádio Brasil Líder FM!`
-      ];
-    } else {
-      phrases = [
-        `Alô ${pessoa.cidade}! A programação musical da Brasil Líder FM atende esse pedido especial com ${musica} de ${cantor}!`,
-        `Sintonizados na melhor do Brasil! Curta cada acorde de ${musica}, sucesso consagrado de ${cantor}!`
-      ];
-    }
-
-    const base = phrases[slotIndex % phrases.length];
-    const intro = slotIndex === 0
-      ? `Alô Brasil Líder! "${base}" — pediu e dedicou para ${pessoa.para}`
-      : `Mais um carinho no ar! "${base}" — ofereceu especialmente para ${pessoa.para}`;
-    return intro;
+  function buildLocutorPhraseForSong(cantor: string, musica: string, pessoa: { nome: string; cidade: string; para: string }, listenerIndex: number): string {
+    const rawTpl = PEDIDOS_FRASES_OUVINTES[Math.abs(listenerIndex) % PEDIDOS_FRASES_OUVINTES.length];
+    return rawTpl
+      .replace(/\{MUSICA\}/g, musica)
+      .replace(/\{CANTOR\}/g, cantor)
+      .replace(/\{CIDADE\}/g, pessoa.cidade)
+      .replace(/\{PARA\}/g, pessoa.para);
   }
-
-  let pedidoMusicalRotateTimer: any = null;
 
   function isReporterBrasilNewsOnAir(): boolean {
     const liveTexts = [
@@ -1633,9 +1923,9 @@ export function initRadioRuntime() {
 
     const idx1 = currentPedidoTrackIndex % PEDIDOS_NOMES_POOL.length;
     const p1 = PEDIDOS_NOMES_POOL[idx1];
-    const frase1 = buildLocutorPhraseForSong(cleanCantor, cleanMusica, p1, 0);
+    const frase1 = buildLocutorPhraseForSong(cleanCantor, cleanMusica, p1, idx1);
 
-    const buildDedicationHtml = (p: { nome: string; cidade: string; para: string }, locutorFrase: string) => `
+    const buildDedicationHtml = (p: { nome: string; cidade: string; para: string }, ouvinteFrase: string) => `
       <span class="pedido-musical-item" style="display:inline-flex; align-items:center; gap:8px;">
         <span style="color:#00ff88; font-weight:900;">★</span>
         <strong style="color:var(--yellow); font-weight:800;">${escapeDailyHtml(p.nome)} (${escapeDailyHtml(p.cidade)})</strong>
@@ -1643,18 +1933,11 @@ export function initRadioRuntime() {
         <strong style="color:#00ff88; font-weight:800;">${escapeDailyHtml(cleanMusica)}</strong>
         <span style="color:#cbd5e1;">de</span>
         <strong style="color:#38bdf8; font-weight:800;">${escapeDailyHtml(cleanCantor)}</strong>
-        <span style="color:#e2e8f0; font-style:italic;">— 🎙️ ${escapeDailyHtml(locutorFrase)}</span>
+        <span style="color:#e2e8f0; font-style:italic;">— 💬 "${escapeDailyHtml(ouvinteFrase)}"</span>
       </span>
     `;
 
     track.innerHTML = buildDedicationHtml(p1, frase1);
-  }
-
-  if (!pedidoMusicalRotateTimer) {
-    pedidoMusicalRotateTimer = setInterval(() => {
-      currentPedidoTrackIndex = (currentPedidoTrackIndex + 1) % PEDIDOS_NOMES_POOL.length;
-      renderPedidoMusicalTicker();
-    }, 120000);
   }
 
   const OFFICIAL_PROGRAM_DISPLAY_MAP: Record<string, string> = {
@@ -1825,7 +2108,10 @@ export function initRadioRuntime() {
     'super tarde': 'Super Tarde',
     'tarde catolica': 'Tarde Católica',
     'toca aquela': 'Toca Aquela',
-    'toca tudo': 'Toca Tudo',
+    'toca tudo': 'Toca Tudo Líder',
+    'toca tudo lider': 'Toca Tudo Líder',
+    'brasil lider mix': 'Toca Tudo Líder',
+    'jornalismo': 'Jornalismo',
     'top 10 gospel': 'Top 10 Gospel',
     'top 10': 'Top 10',
     'top brasil': 'Top Brasil',
@@ -1856,7 +2142,7 @@ export function initRadioRuntime() {
   }
 
   let ledCycleTimer: any = null;
-  let ledCyclePhase: 'programa' | 'pause1' | 'tocando' | 'pause2' | 'hora' | 'pause3' | 'saudacao_led' | 'pause4' | 'estacao_led' | 'pause5' | 'stream_info_led' | 'pause6' | 'intervalo_led' = 'programa';
+  let ledCyclePhase: 'programa' | 'pause1' | 'tocando' | 'pause2' | 'hora' | 'pause3' | 'saudacao_led' | 'saudacao_tempo_led' | 'boas_festas_led' | 'pause4' | 'estacao_led' | 'pause5' | 'stream_info_led' | 'pause6' | 'intervalo_led' = 'programa';
   let currentLedCycleKey = '';
   let ledGreetingPhraseIdx = 0;
   let justReturnedFromIntervalUntil = 0;
@@ -2577,8 +2863,12 @@ export function initRadioRuntime() {
       }, (passSec + 0.5) * 1000);
     };
 
-    const runPhase = (phase: 'programa' | 'tocando' | 'journalism_pause' | 'clima_sp' | 'hora' | 'a_seguir' | 'intervalo_led' | 'retorno_led') => {
-      ledCyclePhase = phase === 'a_seguir' ? 'saudacao_led' : (phase === 'clima_sp' || phase === 'retorno_led' || phase === 'journalism_pause' ? 'programa' : phase);
+    const runPhase = (phase: 'programa' | 'tocando' | 'journalism_pause' | 'clima_sp' | 'hora' | 'saudacao_tempo_led' | 'boas_festas_led' | 'a_seguir' | 'intervalo_led' | 'retorno_led') => {
+      ledCyclePhase = phase === 'a_seguir'
+        ? 'saudacao_led'
+        : (phase === 'saudacao_tempo_led' || phase === 'boas_festas_led')
+          ? phase
+          : (phase === 'clima_sp' || phase === 'retorno_led' || phase === 'journalism_pause' ? 'programa' : phase);
       if (activeLedAnimationCleanup) {
         activeLedAnimationCleanup();
         activeLedAnimationCleanup = null;
@@ -2589,7 +2879,7 @@ export function initRadioRuntime() {
       }
 
       const activeSource = currentLedPlayedProgram || currentProgramName || '';
-      const progCleanNow = cleanProgramName(activeSource) || 'Brasil Líder FM 87,9';
+      const progCleanNow = cleanProgramName(activeSource) || 'Toca Tudo Líder';
       const progNow = progCleanNow.toUpperCase();
       const officialActive = !radioInInterval && Boolean(currentVoxhdIsOfficialProgram || (isRealVoxhdTitle(activeSource) && isOfficialRadioProgram(activeSource)));
       const restTitleNow = (stripBlocoArtifacts(currentVoxhdCleanTitle || activeSource || 'Brasil Líder FM 87,9') || 'BRASIL LÍDER FM 87,9').toUpperCase();
@@ -2676,6 +2966,43 @@ export function initRadioRuntime() {
           if (radioInInterval) {
             runPhase('intervalo_led');
           } else {
+            runPhase('saudacao_tempo_led');
+          }
+        });
+        return;
+      }
+
+      if (phase === 'saudacao_tempo_led') {
+        let spH = new Date().getHours();
+        try {
+          spH = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date(getSyncedScheduleNowMs())), 10) % 24;
+        } catch {}
+        let gTitle = 'BOM DIA!';
+        let gSub = 'UM LINDO DIA AO SOM DA BRASIL LÍDER FM 87,9!';
+        if (spH >= 0 && spH < 5) {
+          gTitle = 'BOA MADRUGADA!';
+          gSub = 'A MADRUGADA SEGUE LIGADA NA BRASIL LÍDER FM 87,9!';
+        } else if (spH >= 12 && spH < 18) {
+          gTitle = 'BOA TARDE!';
+          gSub = 'CURTA A SUA TARDE COM OS MAIORES SUCESSOS!';
+        } else if (spH >= 18) {
+          gTitle = 'BOA NOITE!';
+          gSub = 'UMA EXCELENTE NOITE NA COMPANHIA DA BRASIL LÍDER FM 87,9!';
+        }
+        const htmlMsg = `<span style="color:#00ff88; font-weight:900; margin-right:6px;">${gTitle}</span> <span style="color:#ffffff; font-weight:800;">${gSub}</span>`;
+        triggerSingleScrollPass(htmlMsg, gTitle.length + gSub.length + 2, () => {
+          runPhase('boas_festas_led');
+        });
+        return;
+      }
+
+      if (phase === 'boas_festas_led') {
+        const festTxt = 'DESEJAMOS A TODOS UM FELIZ NATAL E UM PRÓSPERO ANO NOVO DE 2027!';
+        const htmlMsg = `<span style="color:#00ff88; font-weight:900; margin-right:6px;">BOAS FESTAS:</span> <span style="color:#ffdf00; font-weight:900;">${festTxt}</span>`;
+        triggerSingleScrollPass(htmlMsg, festTxt.length + 15, () => {
+          if (radioInInterval) {
+            runPhase('intervalo_led');
+          } else {
             runPhase(hasNextDifferent ? 'a_seguir' : 'programa');
           }
         });
@@ -2742,7 +3069,6 @@ export function initRadioRuntime() {
 
     const titleStrongEl = $('playerTitleName');
     const prevSongTextEl = $('playerPrevSongText');
-    const dotEl = $('ledStatusDot');
 
     const formatted = `${currentArtistName.toUpperCase()} - ${currentSongName.toUpperCase()}`;
 
@@ -2759,7 +3085,9 @@ export function initRadioRuntime() {
         !lastPlayedSongKey.includes('VINHETA') &&
         !lastPlayedSongKey.includes('PODCAST') &&
         !lastPlayedSongKey.toUpperCase().includes('MODELO') &&
+        !lastPlayedSongKey.toUpperCase().includes('AUTODJ') &&
         !lastPlayedSongKey.includes('7626') &&
+        !lastPlayedSongKey.includes('7578') &&
         !lastPlayedSongKey.includes('11978') &&
         !lastPlayedSongKey.toUpperCase().includes('MASCULINO') &&
         !lastPlayedSongKey.toUpperCase().includes('FEMININO') &&
@@ -2810,11 +3138,6 @@ export function initRadioRuntime() {
         metaTop.style.width = '100%';
         metaTop.style.textAlign = 'center';
       }
-    }
-
-    if (dotEl) {
-      dotEl.style.background = '#00ff88';
-      dotEl.style.boxShadow = '0 0 8px #00ff88';
     }
 
     const statusEl = $('playerStatus');
@@ -3816,12 +4139,12 @@ export function initRadioRuntime() {
     startStreamingVoxHD({ forceReload: false });
   }
 
-  const VOXHD_STREAM_URL = 'https://stm3.painelaudiocast.com.br:7626/stream//';
+  const VOXHD_STREAM_URL = 'https://s02.svrdedicado.org:7578/stream';
   const VOXHD_STREAM_PROXY = '/api/live-stream';
 
   function isLiveRadioStreamSrc(src: string = ''): boolean {
     if (!src) return false;
-    return src.includes('7626/stream') || src.includes('painelaudiocast') || src.includes('11978/stream') || src.includes('voxhd') || src.includes('/api/live-stream');
+    return src.includes('7578/stream') || src.includes('svrdedicado') || src.includes('7626/stream') || src.includes('painelaudiocast') || src.includes('11978/stream') || src.includes('voxhd') || src.includes('/api/live-stream');
   }
 
   let lastVoxhdMetaRaw = '';
@@ -4182,7 +4505,7 @@ export function initRadioRuntime() {
             renderPedidoMusicalTicker();
           }
         }
-        if (mpbMetaClient && !wasInBreakBeforeExit && !isJournalismOnAirNow(cleanedProg)) {
+        if (mpbMetaClient && !wasInBreakBeforeExit) {
           const changedMpb = mpbMetaClient.artist !== recognizedArtistName || mpbMetaClient.song !== recognizedSongName || !hasRecognizedSong;
           recognizedArtistName = mpbMetaClient.artist;
           recognizedSongName = mpbMetaClient.song;
@@ -4194,7 +4517,7 @@ export function initRadioRuntime() {
               hour: '2-digit',
               minute: '2-digit'
             }).format(new Date());
-            registrarMusicaTocadaDoDia(horaAtualSp, mpbMetaClient.artist, mpbMetaClient.song, mpbMetaClient.program || cleanedProg || 'Brasil Líder FM');
+            registrarMusicaTocadaDoDia(horaAtualSp, mpbMetaClient.artist, mpbMetaClient.song, mpbMetaClient.program || cleanedProg || 'Toca Tudo Líder');
           }
         }
         if (wasInBreakBeforeExit) {
@@ -4238,7 +4561,7 @@ export function initRadioRuntime() {
       const streamTimeout = setTimeout(() => ctrl.abort(), 7000);
       let streamRes: Response | null = null;
       try {
-        streamRes = await fetch(`https://stm3.painelaudiocast.com.br:7626/stream//?_t=${Date.now()}`, {
+        streamRes = await fetch(`https://s02.svrdedicado.org:7578/stream?_t=${Date.now()}`, {
           signal: ctrl.signal,
           cache: 'no-store'
         });
@@ -4465,7 +4788,9 @@ export function initRadioRuntime() {
       }
       radioStateBootstrapped = true;
 
-      if (isJournalismOnAirNow(targetOfficialProg || liveProgram)) {
+      const directMetaFromVoxhd = isRealVoxhdTitle(liveVoxhdRaw) ? (resolveClientMpbTrackMeta(liveVoxhdRaw) || resolveDirectClientSongMeta(liveVoxhdRaw)) : null;
+
+      if (isJournalismOnAirNow(targetOfficialProg || liveProgram) && !directMetaFromVoxhd && !(data && data.isMusic && data.artist && data.song)) {
         recognitionMissStreak = 0;
         hasRecognizedSong = false;
         recognizedArtistName = '';
@@ -4478,7 +4803,6 @@ export function initRadioRuntime() {
         return;
       }
 
-      const directMetaFromVoxhd = isRealVoxhdTitle(liveVoxhdRaw) ? (resolveClientMpbTrackMeta(liveVoxhdRaw) || resolveDirectClientSongMeta(liveVoxhdRaw)) : null;
       const musicArtistCand = (data && data.isMusic && data.artist) ? String(data.artist).trim() : (directMetaFromVoxhd?.artist || '');
       const musicSongCand = (data && data.isMusic && data.song) ? String(data.song).trim() : (directMetaFromVoxhd?.song || '');
       if (musicArtistCand && musicSongCand) {
@@ -5662,7 +5986,8 @@ export function initRadioRuntime() {
   let sunoPlaylistTracksList: Array<{ id: string; clipId?: string; title: string; artist?: string; playlistName?: string; audioUrl: string }> = [];
   let currentSunoTrackIdx = 0;
   let osVigaristasList: Array<{ id?: string; quote: string; author?: string }> = [];
-  let currentOsVigaristasIdx = 0;
+  let osVigaristasDeck: number[] = [];
+  let lastOsVigaristasDeckIdx = -1;
   let noticiasTvTodasList: Array<{ id?: string; title: string; link?: string }> = [];
   let currentNoticiasTvTodasIdx = 0;
   let noticiasTvSeriesList: Array<{ id?: string; title: string; link?: string }> = [];
@@ -5771,6 +6096,18 @@ export function initRadioRuntime() {
   let currentSenadoNoticiasIdx = 0;
   let vagalumeNewsList: Array<{ id?: string; title: string; summary?: string; link?: string }> = [];
   let currentVagalumeNewsIdx = 0;
+  let gospelSingersList: Array<{ pageid: number; name: string; summary: string; thumb?: string; url?: string }> = [];
+  let currentGospelSingerIdx = 0;
+  let milhas123PromoData: {
+    headline: string;
+    minFlightValue?: string;
+    minHotelValue?: string;
+    minPackageValue?: string;
+    updatedAt?: number;
+    cards: Array<{ destination: string; badge: string; priceFrom?: string; priceTo: string; summary: string; link?: string }>;
+  } | null = null;
+  let currentMilhas123CardIdx = 0;
+  let activePortalSearchQuery = '';
   let clickbusPromosList: Array<{ id?: string; trecho: string; preco: string; viacao: string; link?: string }> = [...CLICKBUS_PROMOCOES_DATA];
   let espnNbaGamesList: Array<{
     id: string;
@@ -5956,7 +6293,9 @@ export function initRadioRuntime() {
     enel_noticias: '/api/enel/noticias',
     fuxicogospel_noticias: '/api/fuxicogospel/noticias',
     ntgospel_noticias: '/api/ntgospel/noticias',
-    senado_noticias: '/api/senado/noticias'
+    senado_noticias: '/api/senado/noticias',
+    cantores_gospel: '/api/gospel-singers',
+    milhas123: '/api/promos/123milhas'
   };
 
   function wakeTickerForLoadedTopics(topics: TickerTopicFilter[]) {
@@ -6142,6 +6481,7 @@ export function initRadioRuntime() {
       case '/api/osvigaristas/frases':
         if (Array.isArray(d) && d.length > 0) {
           osVigaristasList = d;
+          osVigaristasDeck = [];
           wakeTickerForLoadedTopics(['vigaristas']);
         }
         break;
@@ -6468,6 +6808,18 @@ export function initRadioRuntime() {
           wakeTickerForLoadedTopics(['ofertas']);
         }
         break;
+      case '/api/gospel-singers':
+        if (d && Array.isArray(d.singers) && d.singers.length > 0) {
+          gospelSingersList = d.singers;
+          wakeTickerForLoadedTopics(['cantores_gospel']);
+        }
+        break;
+      case '/api/promos/123milhas':
+        if (d && Array.isArray(d.cards) && d.cards.length > 0) {
+          milhas123PromoData = d;
+          wakeTickerForLoadedTopics(['milhas123']);
+        }
+        break;
     }
   }
 
@@ -6559,7 +6911,9 @@ export function initRadioRuntime() {
           '/api/senado/noticias',
           '/api/vagalume/news',
           '/api/clickbus/promocoes',
-          '/api/cidades-aniversario'
+          '/api/cidades-aniversario',
+          '/api/gospel-singers',
+          '/api/promos/123milhas'
         ];
         let cursor = 0;
         const workerCount = 6;
@@ -6990,169 +7344,102 @@ export function initRadioRuntime() {
     '31': ['Reveillon', 'Dia de São Silvestre']
   };
 
-  // Ordem sequencial exata (1 a 71) alinhada com os botões numerados da barra, seguida pelos blocos complementares da rádio
-  const TICKER_TOPIC_NUMBER_MAP: Partial<Record<TickerTopicFilter, number>> = {
-    clima: 1,
-    estacao_ano: 2,
-    espn: 3,
-    espn_nba: 4,
-    espn_nfl: 5,
-    espn_mma: 6,
-    lance: 7,
-    dazn: 8,
-    onefootball: 9,
-    ogol_noticias: 10,
-    ogol_transfers: 11,
-    sbt_sports: 12,
-    natgeo_mundo_animal: 13,
-    snb_turismo: 14,
-    snb_kids: 15,
-    snb_boas_acoes: 16,
-    brasil_paralelo: 17,
-    canal_rural_noticias: 18,
-    canal_rural_cotacoes: 19,
-    noticias_tv: 20,
-    noticias_tv_series: 21,
-    noticias_tv_celebridades: 22,
-    noticias_tv_televisao: 23,
-    oplanetatv_noticias: 24,
-    oplanetatv_bastidores: 25,
-    otempo_ultimas: 26,
-    otempo_sports: 27,
-    bbc_brasil: 28,
-    camara_noticias: 29,
-    poder360: 30,
-    educamais_biologia: 31,
-    todamateria_biologia: 32,
-    gov_saude: 33,
-    exame: 34,
-    gazeta_povo: 35,
-    agencia_brasil: 36,
-    radiogov: 37,
-    brasil61: 38,
-    agenciasp: 39,
-    soledade: 40,
-    correio24h: 41,
-    radio2: 42,
-    cetsp: 43,
-    artesp: 44,
-    ecovias: 45,
-    brasil_caminhoneiro: 46,
-    penaestrada: 47,
-    mobilidade_sampa: 48,
-    petlove_noticias: 49,
-    podcast: 50,
-    palcomp3_gospel: 51,
-    suno_hits: 52,
-    wgospel_oracao: 53,
-    presente_diario: 54,
-    biblioteca_pregador: 55,
-    wgospel: 56,
-    vigaristas: 57,
-    curiosos: 58,
-    cidades_aniversario: 59,
-    desenhos: 60,
-    receitas: 61,
-    perdigao_receitas: 62,
-    sadia_receitas: 63,
-    sadia_produtos: 64,
-    perdigao_produtos: 65,
-    friboi_mais: 66,
-    vagalume_news: 67,
-    carros: 68,
-    tv_agora: 69,
-    saimo_tv: 70,
-    ofertas: 71,
-    agrolink_noticias: 72,
-    paraibahub_ultimas: 73,
-    policiacivilpb_noticias: 74,
-    enel_noticias: 75,
-    fuxicogospel_noticias: 76,
-    ntgospel_noticias: 77,
-    senado_noticias: 78
-  };
+  const RAW_PORTALS_LIST: Array<{ topic: TickerTopicFilter; label: string; state: string }> = [
+    { topic: 'clima', label: 'Clima Tempo', state: 'clima_sudeste' },
+    { topic: 'estacao_ano', label: 'Estação do Ano', state: 'estacao_ano' },
+    { topic: 'espn', label: 'ESPN Futebol', state: 'espn_noticias' },
+    { topic: 'espn_nba', label: 'NBA Calendário', state: 'espn_nba' },
+    { topic: 'espn_nfl', label: 'NFL Calendário', state: 'espn_nfl' },
+    { topic: 'espn_mma', label: 'MMA Fightcenter', state: 'espn_mma' },
+    { topic: 'lance', label: 'Lance!', state: 'lance_noticias' },
+    { topic: 'dazn', label: 'DAZN News', state: 'dazn_noticias' },
+    { topic: 'onefootball', label: 'OneFootball', state: 'onefootball_noticias' },
+    { topic: 'ogol_noticias', label: 'oGol Notícias', state: 'ogol_noticias' },
+    { topic: 'ogol_transfers', label: 'oGol Transferências', state: 'ogol_transfers' },
+    { topic: 'sbt_sports', label: 'SBT Sports', state: 'sbt_sports_noticias' },
+    { topic: 'natgeo_mundo_animal', label: 'Mundo Animal', state: 'natgeo_mundo_animal' },
+    { topic: 'snb_turismo', label: 'Só Notícia Boa: Turismo', state: 'snb_turismo' },
+    { topic: 'snb_kids', label: 'Só Notícia Boa: Kids', state: 'snb_kids' },
+    { topic: 'snb_boas_acoes', label: 'Só Notícia Boa: Boas Ações', state: 'snb_boas_acoes' },
+    { topic: 'brasil_paralelo', label: 'Brasil Paralelo', state: 'brasil_paralelo' },
+    { topic: 'canal_rural_noticias', label: 'Canal Rural Notícias', state: 'canal_rural_noticias' },
+    { topic: 'canal_rural_cotacoes', label: 'Canal Rural Cotações', state: 'canal_rural_cotacoes' },
+    { topic: 'noticias_tv', label: 'Notícias da TV', state: 'noticias_tv_todas' },
+    { topic: 'noticias_tv_series', label: 'Séries', state: 'noticias_tv_series' },
+    { topic: 'noticias_tv_celebridades', label: 'Celebridades', state: 'noticias_tv_celebridades' },
+    { topic: 'noticias_tv_televisao', label: 'Televisão', state: 'noticias_tv_televisao' },
+    { topic: 'oplanetatv_noticias', label: 'O Planeta TV', state: 'oplanetatv_noticias' },
+    { topic: 'oplanetatv_bastidores', label: 'Bastidores TV', state: 'oplanetatv_bastidores' },
+    { topic: 'otempo_ultimas', label: 'O Tempo', state: 'otempo_ultimas' },
+    { topic: 'otempo_sports', label: 'O Tempo Sports', state: 'otempo_sports' },
+    { topic: 'bbc_brasil', label: 'BBC Brasil', state: 'bbc_brasil' },
+    { topic: 'camara_noticias', label: 'Câmara Notícias', state: 'camara_noticias' },
+    { topic: 'poder360', label: 'Poder360', state: 'poder360_noticias' },
+    { topic: 'educamais_biologia', label: 'Educa+ Biologia', state: 'educamais_biologia' },
+    { topic: 'todamateria_biologia', label: 'Toda Matéria Biologia', state: 'todamateria_biologia' },
+    { topic: 'gov_saude', label: 'Ministério da Saúde', state: 'gov_saude_noticias' },
+    { topic: 'exame', label: 'Exame', state: 'exame_noticias' },
+    { topic: 'gazeta_povo', label: 'Gazeta do Povo', state: 'gazeta_povo' },
+    { topic: 'agencia_brasil', label: 'Agência Brasil', state: 'ebc_noticias' },
+    { topic: 'radiogov', label: 'Rádio Gov EBC', state: 'radiogov_noticias' },
+    { topic: 'brasil61', label: 'Brasil 61', state: 'brasil61_noticias' },
+    { topic: 'agenciasp', label: 'Agência SP', state: 'agenciasp_noticias' },
+    { topic: 'soledade', label: 'Soledade Notícias', state: 'soledade_noticias' },
+    { topic: 'correio24h', label: 'Correio 24 Horas', state: 'correio24h_noticias' },
+    { topic: 'radio2', label: 'Rádio 2 Notícias', state: 'radio2_noticias' },
+    { topic: 'cetsp', label: 'CET-SP Trânsito', state: 'cetsp_transito' },
+    { topic: 'artesp', label: 'ARTESP Rodovias', state: 'artesp_trafego' },
+    { topic: 'ecovias', label: 'Ecovias Imigrantes', state: 'ecovias_noticias' },
+    { topic: 'brasil_caminhoneiro', label: 'Brasil Caminhoneiro', state: 'brasil_caminhoneiro' },
+    { topic: 'penaestrada', label: 'Pé na Estrada', state: 'penaestrada_noticias' },
+    { topic: 'mobilidade_sampa', label: 'Mobilidade Sampa', state: 'mobilidade_sampa' },
+    { topic: 'petlove_noticias', label: 'Petlove Notícias', state: 'petlove_noticias' },
+    { topic: 'podcast', label: 'Podcast', state: 'podcasts_destaque' },
+    { topic: 'palcomp3_gospel', label: 'Top Gospel', state: 'palcomp3_gospel' },
+    { topic: 'suno_hits', label: 'Sucessos Suno', state: 'suno_sucessos' },
+    { topic: 'wgospel_oracao', label: 'Oro Por Você', state: 'wgospel_oracao' },
+    { topic: 'presente_diario', label: 'Presente Diário', state: 'presente_diario' },
+    { topic: 'biblioteca_pregador', label: 'Pregações', state: 'biblioteca_pregador' },
+    { topic: 'wgospel', label: 'WGospel', state: 'wgospel_saude_urgente' },
+    { topic: 'vigaristas', label: 'Os Vigaristas', state: 'os_vigaristas' },
+    { topic: 'curiosos', label: 'Guia dos Curiosos', state: 'guia_curiosidade_dia' },
+    { topic: 'cidades_aniversario', label: 'Aniversário de Cidades', state: 'cidades_aniversario' },
+    { topic: 'desenhos', label: 'Desenhos Antigos', state: 'desenhos_retro' },
+    { topic: 'receitas', label: 'Receita TudoGostoso', state: 'tudogostoso_receita' },
+    { topic: 'perdigao_receitas', label: 'Perdigão Receitas', state: 'perdigao_receitas' },
+    { topic: 'sadia_receitas', label: 'Sadia Receitas', state: 'sadia_receitas' },
+    { topic: 'sadia_produtos', label: 'Sadia Produtos', state: 'sadia_produtos' },
+    { topic: 'perdigao_produtos', label: 'Perdigão Produtos', state: 'perdigao_produtos' },
+    { topic: 'friboi_mais', label: 'Friboi+', state: 'friboi_mais' },
+    { topic: 'vagalume_news', label: 'Vagalume News', state: 'vagalume_news' },
+    { topic: 'carros', label: 'Webmotors & iCarros', state: 'webmotors_carros' },
+    { topic: 'tv_agora', label: 'Na TV Agora', state: 'programacao_tv_emissoras' },
+    { topic: 'saimo_tv', label: 'Saimo TV', state: 'saimo_tv_destaque' },
+    { topic: 'ofertas', label: 'Ofertas', state: 'oferta_atacadao' },
+    { topic: 'agrolink_noticias', label: 'Agrolink', state: 'agrolink_noticias' },
+    { topic: 'paraibahub_ultimas', label: 'Paraíba Hub', state: 'paraibahub_ultimas' },
+    { topic: 'policiacivilpb_noticias', label: 'Polícia Civil PB', state: 'policiacivilpb_noticias' },
+    { topic: 'enel_noticias', label: 'Enel Brasil', state: 'enel_noticias' },
+    { topic: 'fuxicogospel_noticias', label: 'Fuxico Gospel', state: 'fuxicogospel_noticias' },
+    { topic: 'ntgospel_noticias', label: 'NT Gospel', state: 'ntgospel_noticias' },
+    { topic: 'senado_noticias', label: 'Senado Federal', state: 'senado_noticias' },
+    { topic: 'cantores_gospel', label: 'Cantores Gospel A-Z', state: 'cantores_gospel' },
+    { topic: 'milhas123', label: '123Milhas Promo', state: 'milhas123' }
+  ];
+  const SORTED_PORTALS_LIST = [...RAW_PORTALS_LIST].sort((a, b) => a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' }));
+
+  const PORTAL_LABEL_MAP: Partial<Record<TickerTopicFilter, string>> = {};
+  const TICKER_TOPIC_NUMBER_MAP: Partial<Record<TickerTopicFilter, number>> = {};
+  SORTED_PORTALS_LIST.forEach((p, idx) => {
+    TICKER_TOPIC_NUMBER_MAP[p.topic] = idx + 1;
+    PORTAL_LABEL_MAP[p.topic] = p.label;
+  });
 
   const tickerStatesSequence = [
-    // Sequência exata do 1 ao 78:
-    'clima_sudeste',            // 1. Clima Tempo
-    'estacao_ano',              // 2. Estação do Ano
-    'espn_noticias',            // 3. ESPN Futebol
-    'espn_nba',                 // 4. NBA Calendário
-    'espn_nfl',                 // 5. NFL Calendário
-    'espn_mma',                 // 6. MMA Fightcenter
-    'lance_noticias',           // 7. Lance!
-    'dazn_noticias',            // 8. DAZN News
-    'onefootball_noticias',     // 9. OneFootball
-    'ogol_noticias',            // 10. oGol Notícias
-    'ogol_transfers',           // 11. oGol Transferências
-    'sbt_sports_noticias',      // 12. SBT Sports
-    'natgeo_mundo_animal',      // 13. Mundo Animal
-    'snb_turismo',              // 14. Só Notícia Boa: Turismo
-    'snb_kids',                 // 15. Só Notícia Boa: Kids
-    'snb_boas_acoes',           // 16. Só Notícia Boa: Boas Ações
-    'brasil_paralelo',          // 17. Brasil Paralelo
-    'canal_rural_noticias',     // 18. Canal Rural Notícias
-    'canal_rural_cotacoes',     // 19. Canal Rural Cotações
-    'noticias_tv_todas',        // 20. Notícias da TV
-    'noticias_tv_series',       // 21. Séries
-    'noticias_tv_celebridades', // 22. Celebridades
-    'noticias_tv_televisao',    // 23. Televisão
-    'oplanetatv_noticias',      // 24. O Planeta TV
-    'oplanetatv_bastidores',    // 25. Bastidores TV
-    'otempo_ultimas',           // 26. O Tempo
-    'otempo_sports',            // 27. O Tempo Sports
-    'bbc_brasil',               // 28. BBC Brasil
-    'camara_noticias',          // 29. Câmara Notícias
-    'poder360_noticias',        // 30. Poder360
-    'educamais_biologia',       // 31. Educa+ Biologia
-    'todamateria_biologia',     // 32. Toda Matéria Biologia
-    'gov_saude_noticias',       // 33. Ministério da Saúde
-    'exame_noticias',           // 34. Exame
-    'gazeta_povo',              // 35. Gazeta do Povo
-    'ebc_noticias',             // 36. Agência Brasil
-    'radiogov_noticias',        // 37. Rádio Gov EBC
-    'brasil61_noticias',        // 38. Brasil 61
-    'agenciasp_noticias',       // 39. Agência SP
-    'soledade_noticias',        // 40. Soledade Notícias
-    'correio24h_noticias',      // 41. Correio 24 Horas
-    'radio2_noticias',          // 42. Rádio 2 Notícias
-    'cetsp_transito',           // 43. CET-SP Trânsito
-    'artesp_trafego',           // 44. ARTESP Rodovias
-    'ecovias_noticias',         // 45. Ecovias Imigrantes
-    'brasil_caminhoneiro',      // 46. Brasil Caminhoneiro
-    'penaestrada_noticias',     // 47. Pé na Estrada
-    'mobilidade_sampa',         // 48. Mobilidade Sampa
-    'petlove_noticias',         // 49. Petlove Notícias
-    'podcasts_destaque',        // 50. Podcast
-    'palcomp3_gospel',          // 51. Top Gospel
-    'suno_sucessos',            // 52. Sucessos Suno
-    'wgospel_oracao',           // 53. Oro Por Você
-    'presente_diario',          // 54. Presente Diário
-    'biblioteca_pregador',      // 55. Pregações
-    'wgospel_saude_urgente',    // 56. WGospel
-    'os_vigaristas',            // 57. Os Vigaristas
-    'guia_curiosidade_dia',     // 58. Guia dos Curiosos
-    'cidades_aniversario',      // 59. Aniversário de Cidades
-    'desenhos_retro',           // 60. Desenhos Antigos
-    'tudogostoso_receita',      // 61. Receita TudoGostoso
-    'perdigao_receitas',        // 62. Perdigão Receitas
-    'sadia_receitas',           // 63. Sadia Receitas
-    'sadia_produtos',           // 64. Sadia Produtos
-    'perdigao_produtos',        // 65. Perdigão Produtos
-    'friboi_mais',              // 66. Friboi+
-    'vagalume_news',            // 67. Vagalume News
-    'webmotors_carros',         // 68. Webmotors & iCarros
-    'programacao_tv_emissoras', // 69. Na TV Agora
-    'saimo_tv_destaque',        // 70. Saimo TV
-    'oferta_atacadao',          // 71. Ofertas
-    'agrolink_noticias',        // 72. Agrolink
-    'paraibahub_ultimas',       // 73. Paraíba Hub
-    'policiacivilpb_noticias',  // 74. Polícia Civil PB
-    'enel_noticias',            // 75. Enel Brasil
-    'fuxicogospel_noticias',    // 76. Fuxico Gospel
-    'ntgospel_noticias',        // 77. NT Gospel
-    'senado_noticias',          // 78. Senado Federal
-    // Blocos complementares da rádio e demais regiões antes de reiniciar no #1:
+    // Sequência exata do 1 ao 80 em ordem alfabética:
+    ...SORTED_PORTALS_LIST.map((p) => p.state),
+    // Mensagens especiais e blocos complementares da rádio antes de reiniciar no #1:
+    'boas_festas',
     'hora',                     'saudacao',                 'programacao_horario',      'no_ar',
     'tocou_as',                 'top3_musicas',             'clima_sul',                'clima_nordeste',
     'clima_centrooeste',        'clima_norte',              'cetsp_noticias',           'wgospel_tempo_refletir',
@@ -7343,9 +7630,27 @@ export function initRadioRuntime() {
 
   let activeTickerTopicFilter: TickerTopicFilter = 'all';
 
+  function normalizePortalSearchText(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
   function doesTickerStateMatchFilter(state: string, topic: TickerTopicFilter): boolean {
     if (state === 'intervalo_radio' || state === 'retorno_programacao') return false;
-    if (topic === 'all') return true;
+    if (topic === 'all') {
+      if (activePortalSearchQuery) {
+        const mapped = mapTickerStateToTopic(state);
+        if (!mapped) return false;
+        const normLabel = normalizePortalSearchText(PORTAL_LABEL_MAP[mapped] || '');
+        const normTopic = normalizePortalSearchText(mapped);
+        return normLabel.includes(activePortalSearchQuery) || normTopic.includes(activePortalSearchQuery);
+      }
+      return true;
+    }
     if (topic === 'clima') return state.startsWith('clima_');
     if (topic === 'estacao_ano') return state === 'estacao_ano';
     if (topic === 'espn_nba') return state === 'espn_nba';
@@ -7424,6 +7729,8 @@ export function initRadioRuntime() {
     if (topic === 'fuxicogospel_noticias') return state === 'fuxicogospel_noticias';
     if (topic === 'ntgospel_noticias') return state === 'ntgospel_noticias';
     if (topic === 'senado_noticias') return state === 'senado_noticias';
+    if (topic === 'cantores_gospel') return state === 'cantores_gospel';
+    if (topic === 'milhas123') return state === 'milhas123';
     return true;
   }
 
@@ -7507,6 +7814,8 @@ export function initRadioRuntime() {
     if (state === 'fuxicogospel_noticias') return 'fuxicogospel_noticias';
     if (state === 'ntgospel_noticias') return 'ntgospel_noticias';
     if (state === 'senado_noticias') return 'senado_noticias';
+    if (state === 'cantores_gospel') return 'cantores_gospel';
+    if (state === 'milhas123') return 'milhas123';
     return null;
   }
 
@@ -7706,6 +8015,7 @@ export function initRadioRuntime() {
 
           const infoPool: string[] = [
             `${desejoPeriodo} Hoje é <strong style="color:var(--yellow);">${dataHojeFmt}</strong> • Brasília: <strong style="color:var(--green-glow);">${horaFmt}</strong> • No ar: <strong style="color:#ffffff;">${escapeDailyHtml(progDisplay)}</strong>.`,
+            `Desejamos a todos os nossos ouvintes um <strong style="color:var(--yellow);">Feliz Natal</strong> e um próspero <strong style="color:var(--green-glow);">Ano Novo de 2027</strong> com muita paz, saúde, música boa e bênçãos!`,
             `Rádio Brasil Líder FM 24 horas no ar com os maiores sucessos, notícias em tempo real, previsão do tempo e futebol ao vivo — curta nossas músicas e compartilhe a rádio com os seus amigos e familiares!`,
             `Está gostando da nossa programação? Curta as músicas no player, envie seu pedido e compartilhe a Rádio Brasil Líder FM com seus amigos e familiares!`
           ];
@@ -8990,8 +9300,23 @@ export function initRadioRuntime() {
         case 'os_vigaristas': {
           label = "FRASES ENGRAÇADAS"; className = "ticker-label lbl-info";
           if (osVigaristasList.length > 0) {
-            const q = osVigaristasList[currentOsVigaristasIdx % osVigaristasList.length];
-            currentOsVigaristasIdx = (currentOsVigaristasIdx + 1) % osVigaristasList.length;
+            if (osVigaristasDeck.length === 0) {
+              osVigaristasDeck = osVigaristasList.map((_, i) => i);
+              for (let i = osVigaristasDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = osVigaristasDeck[i];
+                osVigaristasDeck[i] = osVigaristasDeck[j];
+                osVigaristasDeck[j] = tmp;
+              }
+              if (osVigaristasDeck.length > 1 && osVigaristasDeck[osVigaristasDeck.length - 1] === lastOsVigaristasDeckIdx) {
+                const swapTmp = osVigaristasDeck[0];
+                osVigaristasDeck[0] = osVigaristasDeck[osVigaristasDeck.length - 1];
+                osVigaristasDeck[osVigaristasDeck.length - 1] = swapTmp;
+              }
+            }
+            const nextDeckIdx = osVigaristasDeck.pop()!;
+            lastOsVigaristasDeckIdx = nextDeckIdx;
+            const q = osVigaristasList[nextDeckIdx] || osVigaristasList[0];
             items = [
               `<div class="ticker-item ticker-keep-markup vigaristas-item"><span style="color:#ffffff; font-weight:700;">"${escapeTickerText(q.quote)}"</span></div>`
             ];
@@ -9742,6 +10067,49 @@ export function initRadioRuntime() {
           }
           break;
         }
+        case 'boas_festas': {
+          label = "BOAS FESTAS 2027"; className = "ticker-label lbl-natal";
+          const festMsgs = [
+            `<strong style="color:var(--yellow); font-weight:900;">FELIZ NATAL E PRÓSPERO ANO NOVO DE 2027!</strong> <span style="color:#ffffff; font-weight:700;">A equipe da Rádio Brasil Líder FM 87,9 deseja a você e toda a sua família um Natal abençoado e um 2027 repleto de paz, saúde e grandes conquistas!</span>`,
+            `<strong style="color:#4ade80; font-weight:900;">BOAS FESTAS NA BRASIL LÍDER FM 87,9!</strong> <span style="color:#ffffff; font-weight:700;">Desejamos um Feliz Natal iluminado e um Ano Novo de 2027 com muita alegria, fé e música boa 24 horas no ar com você!</span>`
+          ];
+          const festPick = festMsgs[Math.floor(Date.now() / 30000) % festMsgs.length];
+          items = [`<div class="ticker-item">${festPick}</div>`];
+          break;
+        }
+        case 'cantores_gospel': {
+          label = "CANTORES GOSPEL A-Z"; className = "ticker-label lbl-gospel";
+          if (gospelSingersList.length > 0) {
+            const totalSingers = gospelSingersList.length;
+            const sIdx = currentGospelSingerIdx % totalSingers;
+            currentGospelSingerIdx = (currentGospelSingerIdx + 1) % totalSingers;
+            const singer = gospelSingersList[sIdx];
+            const thumbHtml = singer.thumb
+              ? `<img src="${escapeTickerText(singer.thumb)}" alt="" referrerpolicy="no-referrer" style="width:22px;height:22px;border-radius:50%;object-fit:cover;margin-right:7px;vertical-align:middle;border:1px solid rgba(255,255,255,0.35);" onerror="this.style.display='none'" />`
+              : '';
+            items = [
+              `<div class="ticker-item ticker-keep-markup ticker-gospel-singer-item">${thumbHtml}<span style="background:rgba(16,185,129,0.22);border:1px solid rgba(16,185,129,0.5);color:#86efac;font-size:10px;font-weight:900;padding:1px 6px;border-radius:4px;margin-right:7px;">${sIdx + 1}/${totalSingers}</span><strong style="color:var(--yellow); font-weight:900;">${escapeTickerText(singer.name)}:</strong> <span style="color:#f8fafc; font-weight:600; margin-left:4px;">${escapeTickerText(singer.summary || 'Artista da música cristã contemporânea do Brasil.')}</span></div>`
+            ];
+          }
+          break;
+        }
+        case 'milhas123': {
+          label = "123MILHAS PROMO"; className = "ticker-label lbl-oferta";
+          const cards = milhas123PromoData?.cards || [];
+          if (cards.length > 0) {
+            const cIdx = currentMilhas123CardIdx % cards.length;
+            currentMilhas123CardIdx = (currentMilhas123CardIdx + 1) % cards.length;
+            const card = cards[cIdx];
+            const headlineText = milhas123PromoData?.headline || 'VOOS COM ATÉ 50% DE DESCONTO';
+            const badgeHtml = card.badge
+              ? `<span style="background:#ef4444;color:#ffffff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:4px;margin:0 6px;">${escapeTickerText(card.badge)}</span>`
+              : '';
+            items = [
+              `<div class="ticker-item ticker-keep-markup ticker-123milhas-item"><span style="background:rgba(250,204,21,0.2);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:10px;font-weight:900;padding:1px 6px;border-radius:4px;margin-right:7px;">${escapeTickerText(headlineText)}</span><strong style="color:#ffffff;font-weight:900;">${escapeTickerText(card.destination)}</strong>${badgeHtml}<span style="color:#e2e8f0;font-weight:700;margin-left:4px;">${escapeTickerText(card.summary)}</span></div>`
+            ];
+          }
+          break;
+        }
       }
       if (items && items.length > 0) return { state, label, className, items, isFallback: false };
       attempts++;
@@ -9846,6 +10214,8 @@ export function initRadioRuntime() {
       withoutAnchors.includes('ticker-cotacao-item') ||
       withoutAnchors.includes('ticker-cotacao-icon') ||
       withoutAnchors.includes('ticker-redecanais-cover') ||
+      withoutAnchors.includes('ticker-gospel-singer-item') ||
+      withoutAnchors.includes('ticker-123milhas-item') ||
       withoutAnchors.includes('redecanais') ||
       withoutAnchors.includes('oferta_atacadao') ||
       withoutAnchors.includes('Atacadão') ||
@@ -10186,7 +10556,32 @@ export function initRadioRuntime() {
     }
   }
 
+  function restartTickerImmediatelyForFilter() {
+    lastShownTickerFingerprint = '';
+    tickerSequenceIndex = 0;
+
+    const track = $('ticker-track');
+    isTickerAnimating = false;
+    activeFinalizeTickerPass = null;
+    clearTimeout(waitTimeout);
+    if (tickerWatchdogTimeout) {
+      clearTimeout(tickerWatchdogTimeout);
+      tickerWatchdogTimeout = null;
+    }
+    if (track) {
+      track.onanimationend = null;
+      track.style.animation = 'none';
+      track.innerHTML = '';
+    }
+  }
+
   window.setTickerTopicFilter = (topic: TickerTopicFilter) => {
+    activePortalSearchQuery = '';
+    const searchInp = $('tickerPortalSearchInput') as HTMLInputElement | null;
+    if (searchInp && topic === 'all') {
+      searchInp.value = '';
+      $('tickerPortalSearchWrap')?.classList.remove('is-open');
+    }
     activeTickerTopicFilter = topic;
     document.querySelectorAll('.ticker-filter-dot-btn').forEach(btn => {
       const btnTopic = btn.getAttribute('data-topic');
@@ -10202,28 +10597,56 @@ export function initRadioRuntime() {
       principalBadge.textContent = clickedNum ? String(clickedNum) : '1';
     }
 
-    lastShownTickerFingerprint = '';
-    tickerSequenceIndex = 0;
-
-    // Se o letreiro já estava rodando, reinicia imediatamente no assunto selecionado sem aguardar o próximo ciclo
-    const track = $('ticker-track');
-    isTickerAnimating = false;
-    activeFinalizeTickerPass = null;
-    clearTimeout(waitTimeout);
-    if (tickerWatchdogTimeout) {
-      clearTimeout(tickerWatchdogTimeout);
-      tickerWatchdogTimeout = null;
-    }
-    if (track) {
-      track.onanimationend = null;
-      track.style.animation = 'none';
-      track.innerHTML = '';
-    }
+    restartTickerImmediatelyForFilter();
     if (topic === 'cetsp' || topic === 'artesp' || topic === 'ecovias') {
       void carregarServicosExternos();
     } else if (topic !== 'all') {
       void fetchSingleTickerTopic(topic);
       void carregarTodasAsNovasNoticias();
+    }
+    processNextTickerItem();
+  };
+
+  window.setTickerPortalSearch = (query: string) => {
+    const norm = normalizePortalSearchText(query);
+    activePortalSearchQuery = norm;
+    activeTickerTopicFilter = 'all';
+
+    const matchedPortals = norm
+      ? SORTED_PORTALS_LIST.filter((p) => {
+          const nLabel = normalizePortalSearchText(p.label);
+          const nTopic = normalizePortalSearchText(p.topic);
+          return nLabel.includes(norm) || nTopic.includes(norm);
+        })
+      : [];
+
+    document.querySelectorAll('.ticker-filter-dot-btn').forEach((btn) => {
+      const btnTopic = btn.getAttribute('data-topic') as TickerTopicFilter | null;
+      if (!norm) {
+        if (btnTopic === 'all') btn.classList.add('is-active');
+        else btn.classList.remove('is-active');
+      } else if (btnTopic && matchedPortals.some((m) => m.topic === btnTopic)) {
+        btn.classList.add('is-active');
+      } else {
+        btn.classList.remove('is-active');
+      }
+    });
+
+    const principalBadge = $('tickerPrincipalActiveNum');
+    if (principalBadge) {
+      if (!norm) {
+        principalBadge.textContent = '1';
+      } else if (matchedPortals.length > 0) {
+        const firstNum = TICKER_TOPIC_NUMBER_MAP[matchedPortals[0].topic];
+        principalBadge.textContent = firstNum ? String(firstNum) : '•';
+      } else {
+        principalBadge.textContent = '0';
+      }
+    }
+
+    restartTickerImmediatelyForFilter();
+    for (const m of matchedPortals.slice(0, 3)) {
+      void fetchSingleTickerTopic(m.topic);
     }
     processNextTickerItem();
   };
@@ -10391,7 +10814,9 @@ export function initRadioRuntime() {
 
   async function updateListeners() {
     const listenersEl = $('listenersCount');
-    if (!listenersEl) return;
+    if (listenersEl) {
+      listenersEl.textContent = 'AO VIVO 24H';
+    }
     try {
       const sid = getClientSessionId();
       const resp = await fetch(`/api/listeners/ping?sid=${encodeURIComponent(sid)}`, { cache: 'no-store' });
@@ -10402,13 +10827,74 @@ export function initRadioRuntime() {
         }
       }
     } catch {}
-    const h = new Date().getHours();
-    const simulatedBase = (h >= 8 && h < 15) ? Math.floor(Math.random() * 8) + 8 : Math.floor(Math.random() * 3) + 3;
-    const ouvintesNum = simulatedBase + Math.max(1, realConnectedVisitorsCount);
-    listenersEl.innerHTML = `<span style="width:6px;height:6px;background:var(--green-glow);border-radius:50%;display:inline-block;animation:blinkDot 1.5s infinite;margin-right:6px;"></span> ${ouvintesNum} CONECTADOS`;
   }
   setInterval(updateListeners, 30000);
   void updateListeners();
+
+  // Notificação compacta à direita acima do player: aparece logo ao acessar o site e depois a cada 8 minutos, saindo em 7 segundos
+  let listenerToastHideTimer: any = null;
+  let listenerToastRepeatTimer: any = null;
+  let listenerToastFirstTimer: any = null;
+
+  function showListenerConnectedToast() {
+    const toastEl = $('listenerConnectToast');
+    if (!toastEl) return;
+
+    const { cantor, musica } = getMusicaECantorAtualReal();
+    const hasTrack = isMusicaRealValida(cantor, musica);
+    const trackText = hasTrack ? `${cantor} — ${musica}` : 'Programação Ao Vivo • Brasil Líder FM 87,9';
+    const waText = encodeURIComponent('Olá! Estou ouvindo a Rádio Brasil Líder FM 87,9 e quero pedir uma música!');
+
+    toastEl.innerHTML = `
+      <div class="listener-toast-header">
+        <span class="listener-toast-badge">
+          <span class="listener-toast-dot"></span>
+          Mais um ouvinte conectado!
+        </span>
+        <button type="button" class="listener-toast-close" aria-label="Fechar aviso" id="closeListenerToastBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="listener-toast-body">
+        Você está ouvindo:
+        <strong title="${escapeDailyHtml(trackText)}">${escapeDailyHtml(trackText)}</strong>
+      </div>
+      <a class="listener-toast-cta" href="https://wa.me/5511964773750?text=${waText}" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-whatsapp"></i> Peça sua música!
+      </a>
+    `;
+
+    const closeBtn = $('closeListenerToastBtn');
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        if (listenerToastHideTimer) {
+          clearTimeout(listenerToastHideTimer);
+          listenerToastHideTimer = null;
+        }
+        toastEl.classList.remove('is-visible');
+      };
+    }
+
+    toastEl.classList.add('is-visible');
+    if (listenerToastHideTimer) clearTimeout(listenerToastHideTimer);
+    listenerToastHideTimer = setTimeout(() => {
+      listenerToastHideTimer = null;
+      toastEl.classList.remove('is-visible');
+    }, 7000);
+  }
+
+  (window as any).showListenerConnectedToast = showListenerConnectedToast;
+
+  if (!listenerToastFirstTimer) {
+    listenerToastFirstTimer = setTimeout(() => {
+      showListenerConnectedToast();
+      if (!listenerToastRepeatTimer) {
+        listenerToastRepeatTimer = setInterval(() => {
+          showListenerConnectedToast();
+        }, 480000);
+      }
+    }, 1200);
+  }
 
   // Regra 2: "enquete pode excluir governador ,centralizado presidente."
   function updateElections() {
@@ -11061,8 +11547,9 @@ export function initRadioRuntime() {
         const sh = parseInt(startAttr, 10);
         const eh = parseInt(endAttr, 10);
         const totalMin = Math.max(60, (eh - sh) * 60);
-        if (h >= sh && h < eh) {
-          const elapsedMin = ((h - sh) * 60) + m + (s / 60);
+        const isCurrentMidnightSlot = sh === 23 && eh === 24 && h === 0;
+        if ((h >= sh && h < eh) || isCurrentMidnightSlot) {
+          const elapsedMin = isCurrentMidnightSlot ? (60 + m + (s / 60)) : (((h - sh) * 60) + m + (s / 60));
           const slotPct = Math.min(100, Math.max(0, (elapsedMin / totalMin) * 100));
           c.classList.add('current');
           if (bar) bar.style.width = slotPct.toFixed(1) + '%';
@@ -11212,7 +11699,7 @@ export function initRadioRuntime() {
         }
       }
     }
-    localStorage.setItem('radio_top3_disputa_v14', JSON.stringify(musicasTop3));
+    localStorage.setItem('radio_top3_disputa_v16', JSON.stringify(musicasTop3));
     renderCharts3();
   }
 
@@ -11221,9 +11708,9 @@ export function initRadioRuntime() {
     const proxEpoch = currentEpoch + 1;
     const proxGenero = getGeneroForEpoch(proxEpoch);
     musicasTop3 = carregarMusicasDoGenero(proxGenero);
-    localStorage.setItem('radio_top3_disputa_v14', JSON.stringify(musicasTop3));
-    localStorage.setItem('top3_epoch_v14', proxEpoch.toString());
-    localStorage.setItem('top3_genero_v14', proxGenero);
+    localStorage.setItem('radio_top3_disputa_v16', JSON.stringify(musicasTop3));
+    localStorage.setItem('top3_epoch_v16', proxEpoch.toString());
+    localStorage.setItem('top3_genero_v16', proxGenero);
     fetchCoversTop3();
     updateTop3HeaderBadge();
   }
@@ -11243,7 +11730,7 @@ export function initRadioRuntime() {
       musicasTop3[0].votes = metaLider;
       musicasTop3[1].votes = Math.max(12, Math.round(metaLider * 0.88) - 4);
       musicasTop3[2].votes = Math.max(7, Math.round(metaLider * 0.76) - 8);
-      localStorage.setItem('radio_top3_disputa_v14', JSON.stringify(musicasTop3));
+      localStorage.setItem('radio_top3_disputa_v16', JSON.stringify(musicasTop3));
       renderCharts3();
     }
   }
@@ -11257,10 +11744,10 @@ export function initRadioRuntime() {
     try {
       const epoch1h = Math.floor(Date.now() / 3600000);
       currentTop3Epoch1h = epoch1h;
-      const savedEpoch = parseInt(localStorage.getItem('top3_billboard_epoch1h_v2') || '0', 10);
+      const savedEpoch = parseInt(localStorage.getItem('top3_billboard_epoch1h_v3') || '0', 10);
       if (!forceRefresh && savedEpoch === epoch1h) {
         try {
-          const cachedStr = localStorage.getItem('radio_top3_disputa_v15');
+          const cachedStr = localStorage.getItem('radio_top3_disputa_v16');
           if (cachedStr) {
             const parsed = JSON.parse(cachedStr);
             if (Array.isArray(parsed) && parsed.length >= 3 && String(parsed[0]?.id || '').startsWith(`bb_${epoch1h}_`)) {
@@ -11288,9 +11775,9 @@ export function initRadioRuntime() {
             votes: 1250 - idx * 180,
             pct: 100 - idx * 15
           }));
-          localStorage.setItem('radio_top3_disputa_v15', JSON.stringify(musicasTop3));
-          localStorage.setItem('top3_billboard_epoch1h_v2', String(epoch1h));
-          localStorage.setItem('top3_genero_v15', 'Billboard Hot 100');
+          localStorage.setItem('radio_top3_disputa_v16', JSON.stringify(musicasTop3));
+          localStorage.setItem('top3_billboard_epoch1h_v3', String(epoch1h));
+          localStorage.setItem('top3_genero_v16', 'Billboard Hot 100');
           renderCharts3();
           fetchCoversTop3();
           return;
@@ -11307,7 +11794,7 @@ export function initRadioRuntime() {
         votes: 1250 - idx * 180,
         pct: 100 - idx * 15
       }));
-      localStorage.setItem('radio_top3_disputa_v15', JSON.stringify(musicasTop3));
+      localStorage.setItem('radio_top3_disputa_v16', JSON.stringify(musicasTop3));
       renderCharts3();
       fetchCoversTop3();
     }
@@ -11315,12 +11802,13 @@ export function initRadioRuntime() {
 
   function checkTop3Reset() {
     try {
-      for (let v = 3; v <= 14; v++) {
+      for (let v = 3; v <= 15; v++) {
         localStorage.removeItem(`radio_top3_disputa_v${v}`);
         localStorage.removeItem(`top3_genero_v${v}`);
         localStorage.removeItem(`top3_epoch_v${v}`);
       }
       localStorage.removeItem('top3_billboard_epoch3h_v1');
+      localStorage.removeItem('top3_billboard_epoch1h_v2');
     } catch {}
 
     updateTop3HeaderBadge();
@@ -11531,7 +12019,7 @@ export function initRadioRuntime() {
     const track = musicasTop3.find(m => m.id === id);
     if (track) {
       track.votes += val;
-      localStorage.setItem('radio_top3_disputa_v14', JSON.stringify(musicasTop3));
+      localStorage.setItem('radio_top3_disputa_v16', JSON.stringify(musicasTop3));
       if (val > 0) {
         adicionarMusicaCurtida(`${track.artist} - ${track.name}`);
       }
@@ -13580,6 +14068,7 @@ export function initRadioRuntime() {
     scorer?: string;
     isWomens?: boolean;
     durationMs?: number;
+    noBlink?: boolean;
   }) {
     const popup = $('goalPopupCard');
     if (!popup) return;
@@ -13670,13 +14159,17 @@ export function initRadioRuntime() {
 
     const newH = Number(opts.homeScore ?? 0);
     const newA = Number(opts.awayScore ?? 0);
-    const oldH = typeof opts.oldHomeScore === 'number'
-      ? opts.oldHomeScore
-      : (opts.isHomeGoal === true ? Math.max(0, newH - 1) : newH);
-    const oldA = typeof opts.oldAwayScore === 'number'
-      ? opts.oldAwayScore
-      : (opts.isHomeGoal === false ? Math.max(0, newA - 1) : newA);
-    const shouldFlipAfterDelay = oldH !== newH || oldA !== newA;
+    const oldH = opts.noBlink
+      ? newH
+      : (typeof opts.oldHomeScore === 'number'
+        ? opts.oldHomeScore
+        : (opts.isHomeGoal === true ? Math.max(0, newH - 1) : newH));
+    const oldA = opts.noBlink
+      ? newA
+      : (typeof opts.oldAwayScore === 'number'
+        ? opts.oldAwayScore
+        : (opts.isHomeGoal === false ? Math.max(0, newA - 1) : newA));
+    const shouldFlipAfterDelay = !opts.noBlink && (oldH !== newH || oldA !== newA);
 
     const scoreH = $('tvScoreHome');
     const scoreA = $('tvScoreAway');
@@ -13692,7 +14185,7 @@ export function initRadioRuntime() {
     const triggerScoreFlip = () => {
       if (scoreH) {
         scoreH.innerText = String(newH);
-        if (opts.isHomeGoal === true || newH !== oldH) {
+        if (!opts.noBlink && (opts.isHomeGoal === true || newH !== oldH)) {
           scoreH.classList.remove('score-flip', 'score-blinking');
           void scoreH.offsetWidth;
           scoreH.classList.add('score-flip', 'score-blinking');
@@ -13701,7 +14194,7 @@ export function initRadioRuntime() {
       }
       if (scoreA) {
         scoreA.innerText = String(newA);
-        if (opts.isHomeGoal === false || newA !== oldA) {
+        if (!opts.noBlink && (opts.isHomeGoal === false || newA !== oldA)) {
           scoreA.classList.remove('score-flip', 'score-blinking');
           void scoreA.offsetWidth;
           scoreA.classList.add('score-flip', 'score-blinking');
@@ -13928,25 +14421,17 @@ export function initRadioRuntime() {
     if (shownTVScoreboardResultsSet.has(resultKey)) return;
     shownTVScoreboardResultsSet.add(resultKey);
 
-    const isHomeGoal = lastGoal.teamSide ? lastGoal.teamSide === 'home' : homeScore >= awayScore;
     const isWomens = Boolean(
       m.isWomens ||
       isWomensCompetition(`${m.leagueName || ''} ${homeName} ${awayName}`)
     );
-
-    isTvScoreboardOrBallActive = true;
-    show3DBall(isWomens, 5000);
-    last3DBallShownTimestamp = Date.now();
-
-    await new Promise(resolve => setTimeout(resolve, 5000));
-    hide3DBall();
-    await new Promise(resolve => setTimeout(resolve, 340));
 
     if (isVideoPlayingWithSound()) {
       isTvScoreboardOrBallActive = false;
       return;
     }
 
+    // Na entrada no site, exibe o placar já fixo e imediato (sem bolinha 3D nem piscar)
     renderTvScoreboardPopup({
       homeName,
       awayName,
@@ -13954,9 +14439,10 @@ export function initRadioRuntime() {
       awayLogo: awayComp.team?.logo,
       homeScore,
       awayScore,
-      oldHomeScore: isHomeGoal ? Math.max(0, homeScore - 1) : homeScore,
-      oldAwayScore: !isHomeGoal ? Math.max(0, awayScore - 1) : awayScore,
-      isHomeGoal,
+      oldHomeScore: homeScore,
+      oldAwayScore: awayScore,
+      isHomeGoal: undefined,
+      noBlink: true,
       liga: m.leagueName || 'AO VIVO',
       tempo: goalInfo.goalClock,
       scorer: goalInfo.playerName,
@@ -16347,6 +16833,7 @@ export function initRadioRuntime() {
       }
       try {
         localStorage.setItem('last_known_tv_main_card_html', activeCardHtml);
+        localStorage.setItem('last_known_tv_main_card_date', getSaoPauloDateKey());
       } catch {}
     }
   }
@@ -17190,7 +17677,18 @@ export function initRadioRuntime() {
 
   function renderCachedMatch() {
     try {
-      localStorage.removeItem('last_known_tv_main_card_html');
+      const savedDate = localStorage.getItem('last_known_tv_main_card_date');
+      const savedHtml = localStorage.getItem('last_known_tv_main_card_html');
+      const mainCardInicio = $('mainMatchCard');
+      if (savedDate === getSaoPauloDateKey() && savedHtml && mainCardInicio) {
+        mainCardInicio.innerHTML = savedHtml
+          .replace(/score-goal-flashing/g, '')
+          .replace(/spinning-ball/g, '')
+          .replace(/color:#ff1744/g, 'color:var(--blue-deep)');
+      } else {
+        localStorage.removeItem('last_known_tv_main_card_html');
+        localStorage.removeItem('last_known_tv_main_card_date');
+      }
     } catch {}
   }
 
@@ -17658,7 +18156,11 @@ export function initRadioRuntime() {
 
   const logoStrong = $('brandTextStrong');
   if (logoStrong) {
-    logoStrong.innerHTML = "Brasil Líder FM 87,9".split('').map(c => c === ' ' ? '&nbsp;' : `<span class="logo-letter">${c}</span>`).join('');
+    logoStrong.innerHTML =
+      '<span class="sel-nav-verde">Brasil</span> ' +
+      '<span class="sel-nav-amarelo">Líder</span> ' +
+      '<span class="sel-nav-azul">FM</span> ' +
+      '<span class="sel-nav-verde">87,9</span>';
   }
 
   // Clocks update every second

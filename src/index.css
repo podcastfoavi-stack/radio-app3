@@ -716,20 +716,85 @@ body.site-iniciado .site-abertura-overlay {
 
 .ticker-filter-pinned-btn {
   position: relative;
-  width: 180px;
+  width: auto;
+  min-width: 112px;
   height: 100%;
   flex-shrink: 0;
   z-index: 10;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   background: linear-gradient(135deg, #007d30, #004e1e);
   color: #ffffff !important;
   font-weight: 900 !important;
-  padding: 0 14px 0 8px !important;
+  padding: 0 14px 0 10px !important;
   box-sizing: border-box;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   animation: none !important;
+}
+
+.ticker-portal-search-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 100%;
+  padding: 0 6px 0 4px;
+  gap: 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 20, 62, 0.85);
+  z-index: 9;
+}
+
+.ticker-portal-search-btn {
+  width: 22px;
+  height: 20px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffdf00;
+  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.ticker-portal-search-btn:hover {
+  background: rgba(255, 223, 0, 0.22);
+  transform: scale(1.06);
+}
+
+.ticker-portal-search-input {
+  width: 0;
+  opacity: 0;
+  padding: 0;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 6px;
+  outline: none;
+  transition: width 0.2s ease, opacity 0.2s ease, padding 0.2s ease;
+  pointer-events: none;
+}
+
+.ticker-portal-search-wrap.is-open .ticker-portal-search-input,
+.ticker-portal-search-input:focus,
+.ticker-portal-search-input:not(:placeholder-shown) {
+  width: 112px;
+  opacity: 1;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 223, 0, 0.55);
+  pointer-events: auto;
+}
+
+.ticker-portal-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 9.5px;
 }
 
 .ticker-filter-dots-scroll-viewport {
@@ -1218,12 +1283,12 @@ body.site-iniciado .site-abertura-overlay {
 /* BOLA 3D - NOTIFICAÇÃO NO CANTO ESQUERDO ACIMA DO PLAYER SEM TOCAR O PLACAR */
 .goal-3d-ball { 
     position: fixed; 
-    bottom: 102px !important; 
-    left: 16px !important; 
+    bottom: 84px !important; 
+    left: 14px !important; 
     right: auto !important;
     transform: scale(0); 
-    width: 44px;
-    height: 44px; 
+    width: 32px;
+    height: 32px; 
     z-index: 100004; 
     opacity: 0; 
     visibility: hidden;
@@ -1258,7 +1323,7 @@ body.site-iniciado .site-abertura-overlay {
 .goal-3d-ball::before {
     content: '';
     position: absolute;
-    inset: -5px;
+    inset: -4px;
     border-radius: 50%;
     z-index: 1;
     opacity: 0;
@@ -1282,13 +1347,13 @@ body.site-iniciado .site-abertura-overlay {
     display: none !important;
 }
 
-/* NOTIFICAÇÃO BROADCAST DE GOL - ENTRADA E SAÍDA SUAVE SEM SALTO */
+/* NOTIFICAÇÃO BROADCAST DE GOL - MENOR E COMPACTA */
 .tv-scoreboard-container {
     position: fixed;
-    bottom: 74px;
+    bottom: 66px;
     left: 50%;
     transform-origin: bottom center;
-    transform: translateX(-50%) translateY(20px) scale(0.84);
+    transform: translateX(-50%) translateY(16px) scale(0.70);
     opacity: 0;
     visibility: hidden;
     z-index: 99990;
@@ -1297,9 +1362,9 @@ body.site-iniciado .site-abertura-overlay {
     display: none;
     flex-direction: column;
     align-items: center;
-    filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55));
-    width: min(94vw, 405px);
-    max-width: 405px;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5));
+    width: min(92vw, 340px);
+    max-width: 340px;
     min-width: 0;
     box-sizing: border-box;
 }
@@ -1308,7 +1373,7 @@ body.site-iniciado .site-abertura-overlay {
     display: flex !important;
     opacity: 1 !important;
     visibility: visible !important;
-    transform: translateX(-50%) translateY(0) scale(0.84) !important;
+    transform: translateX(-50%) translateY(0) scale(0.70) !important;
     pointer-events: auto !important;
 }
 body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
@@ -4204,7 +4269,12 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .fixed-center-alert-body { gap: 3px; }
   .var-alert-event-row, .var-alert-score-row { gap: 3px 5px; font-size: 10px; }
   .var-alert-team { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; }
-  .ticker-filter-pinned-btn { width: 118px; min-width: 118px; font-size: 9.5px !important; padding: 0 12px 0 6px !important; justify-content: center; }
+  .ticker-filter-pinned-btn { width: auto; min-width: 96px; font-size: 9.5px !important; padding: 0 10px 0 7px !important; justify-content: center; gap: 4px; }
+  .ticker-portal-search-wrap { padding: 0 4px 0 3px; }
+  .ticker-portal-search-btn { width: 20px; height: 18px; font-size: 9.5px; }
+  .ticker-portal-search-wrap.is-open .ticker-portal-search-input,
+  .ticker-portal-search-input:focus,
+  .ticker-portal-search-input:not(:placeholder-shown) { width: 88px; padding: 1.5px 5px; font-size: 9.5px; }
   .ticker-filter-dot-btn { font-size: 10px; gap: 4px; padding: 2px 4px; }
   .ticker-filter-green-dot { min-width: 15px; width: auto; height: 15px; padding: 0 4px; font-size: 9px; }
   .ticker-label{padding:0 12px 0 6px;font-size:9.5px;width:118px;min-width:118px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;} 
@@ -4516,12 +4586,12 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .eleicoes-box > div > div { padding: 8px !important; }
   
   .goal-3d-ball {
-      bottom: 92px !important;
-      left: 12px !important;
+      bottom: 78px !important;
+      left: 10px !important;
       right: auto !important;
       transform: scale(0) !important;
-      width: 38px !important;
-      height: 38px !important;
+      width: 26px !important;
+      height: 26px !important;
   }
   .goal-3d-ball.show {
       display: flex !important;
@@ -4533,12 +4603,12 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
       display: none !important;
   }
   .tv-scoreboard-container {
-      bottom: 64px !important;
+      bottom: 58px !important;
       left: 50% !important;
-      width: min(94vw, 326px) !important;
-      max-width: 326px !important;
+      width: min(92vw, 290px) !important;
+      max-width: 290px !important;
       transform-origin: bottom center !important;
-      transform: translateX(-50%) translateY(16px) scale(0.79) !important;
+      transform: translateX(-50%) translateY(14px) scale(0.64) !important;
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
@@ -4546,10 +4616,10 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   }
   .tv-scoreboard-container.show,
   .tv-scoreboard-container.active {
-      bottom: 64px !important;
+      bottom: 58px !important;
       left: 50% !important;
       transform-origin: bottom center !important;
-      transform: translateX(-50%) translateY(0) scale(0.79) !important;
+      transform: translateX(-50%) translateY(0) scale(0.64) !important;
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
@@ -6417,12 +6487,12 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 @media (max-width: 768px) {
   .tv-scoreboard-container {
     display: none;
-    bottom: 64px !important;
+    bottom: 58px !important;
     top: auto !important;
     left: 50% !important;
-    width: min(94vw, 326px) !important;
-    max-width: 326px !important;
-    transform: translateX(-50%) translateY(16px) scale(0.79) !important;
+    width: min(92vw, 290px) !important;
+    max-width: 290px !important;
+    transform: translateX(-50%) translateY(14px) scale(0.64) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -6431,10 +6501,10 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .tv-scoreboard-container.show,
   .tv-scoreboard-container.active {
     display: flex !important;
-    bottom: 64px !important;
+    bottom: 58px !important;
     top: auto !important;
     left: 50% !important;
-    transform: translateX(-50%) translateY(0) scale(0.79) !important;
+    transform: translateX(-50%) translateY(0) scale(0.64) !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
@@ -7326,6 +7396,287 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 .home-comercial-cta-btn:hover {
   transform: translateY(-2px);
 }
+
+/* NOTIFICAÇÃO DE NOVO OUVINTE CONECTADO ACIMA DO PLAYER NO LADO DIREITO */
+.listener-connect-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  z-index: 9998;
+  width: min(336px, calc(100vw - 24px));
+  background: linear-gradient(135deg, #071226 0%, #0d2147 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(0, 255, 136, 0.42);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 215, 0, 0.14) inset;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
+  box-sizing: border-box;
+}
+
+.listener-connect-toast {
+  position: fixed;
+  right: 12px;
+  bottom: 66px;
+  z-index: 100020;
+  width: min(236px, calc(100vw - 24px));
+  background: linear-gradient(145deg, rgba(7, 17, 42, 0.96) 0%, rgba(1, 31, 75, 0.97) 100%);
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  border-radius: 10px;
+  padding: 7px 9px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-family: 'Sora', 'Inter', sans-serif;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  box-sizing: border-box;
+}
+
+.listener-connect-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.listener-toast-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.listener-toast-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #00ff88;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+}
+
+.listener-toast-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #00ff88;
+  box-shadow: 0 0 6px #00ff88;
+  flex-shrink: 0;
+}
+
+.listener-toast-close {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 1px 3px;
+}
+
+.listener-toast-close:hover {
+  color: #ffffff;
+}
+
+.listener-toast-body {
+  font-size: 10px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 6px;
+}
+
+.listener-toast-body strong {
+  display: block;
+  color: #ffd700;
+  font-size: 10.8px;
+  font-weight: 800;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listener-toast-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #009c3b 0%, #00b84a 100%);
+  color: #ffffff;
+  font-size: 9.8px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  text-decoration: none;
+  box-shadow: 0 3px 8px rgba(0, 156, 59, 0.35);
+  box-sizing: border-box;
+}
+
+.listener-toast-cta:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 640px) {
+  .listener-connect-toast {
+    right: 8px;
+    bottom: 58px;
+    width: min(214px, calc(100vw - 16px));
+    padding: 6px 8px;
+  }
+}
+
+/* CORES DA SELEÇÃO DO BRASIL PARA BRASIL LÍDER FM 87,9 */
+.brand-selecao-title .sel-nav-verde {
+  color: #009c3b !important;
+  font-weight: 900;
+}
+.brand-selecao-title .sel-nav-amarelo {
+  color: #eab308 !important;
+  text-shadow: 0 1px 0 rgba(0, 39, 118, 0.25);
+  font-weight: 900;
+}
+.brand-selecao-title .sel-nav-azul {
+  color: #002776 !important;
+  font-weight: 900;
+}
+
+#aberturaTitleLetters.abertura-title-selecao .abertura-letter.lit.sel-verde {
+  color: #00e676 !important;
+  text-shadow: 0 0 14px rgba(0, 200, 83, 0.9) !important;
+}
+#aberturaTitleLetters.abertura-title-selecao .abertura-letter.lit.sel-amarelo {
+  color: #ffdf00 !important;
+  text-shadow: 0 0 14px rgba(255, 223, 0, 0.95) !important;
+}
+#aberturaTitleLetters.abertura-title-selecao .abertura-letter.lit.sel-azul {
+  color: #38bdf8 !important;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.95) !important;
+}
+#aberturaTitleLetters.abertura-title-selecao .abertura-letter.lit.sel-branco {
+  color: #ffffff !important;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9) !important;
+}
+
+/* PAPAI NOEL CAMINHANDO NO TOPO DO PLAYER TOCANDO O SININHO */
+.santa-player-walker {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 10005;
+}
+
+.santa-walker-sprite {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 44px;
+  height: 36px;
+  display: inline-flex;
+  align-items: flex-end;
+  pointer-events: none;
+  will-change: transform;
+  animation: santaPatrolAcrossPlayer 24s linear infinite;
+}
+
+.santa-walker-sprite .santa-svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  animation: santaWalkBounce 0.45s ease-in-out infinite alternate;
+}
+
+.santa-bell-swing {
+  transform-origin: 51px 21px;
+  animation: santaBellRing 0.45s ease-in-out infinite alternate;
+}
+
+.santa-leg-front {
+  transform-origin: 36px 36px;
+  animation: santaLegStepA 0.45s ease-in-out infinite alternate;
+}
+
+.santa-leg-back {
+  transform-origin: 26px 36px;
+  animation: santaLegStepB 0.45s ease-in-out infinite alternate;
+}
+
+.santa-bell-chime {
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  color: #ffdf00;
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: 0 0 6px rgba(255, 223, 0, 0.95);
+  animation: santaChimeFloat 0.9s ease-in-out infinite;
+}
+
+@keyframes santaPatrolAcrossPlayer {
+  0% {
+    left: -48px;
+    transform: scaleX(1);
+  }
+  47% {
+    left: calc(100% + 4px);
+    transform: scaleX(1);
+  }
+  50% {
+    left: calc(100% + 4px);
+    transform: scaleX(-1);
+  }
+  97% {
+    left: -48px;
+    transform: scaleX(-1);
+  }
+  100% {
+    left: -48px;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes santaWalkBounce {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-2.5px); }
+}
+
+@keyframes santaBellRing {
+  0% { transform: rotate(-16deg); }
+  100% { transform: rotate(18deg); }
+}
+
+@keyframes santaLegStepA {
+  0% { transform: rotate(-14deg); }
+  100% { transform: rotate(14deg); }
+}
+
+@keyframes santaLegStepB {
+  0% { transform: rotate(14deg); }
+  100% { transform: rotate(-14deg); }
+}
+
+@keyframes santaChimeFloat {
+  0%, 100% { opacity: 0.25; transform: translateY(2px) scale(0.85); }
+  50% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+}
+
 
 
 

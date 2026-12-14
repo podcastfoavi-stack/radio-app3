@@ -95,16 +95,26 @@ export default function App() {
               className="abertura-logo-img"
             />
           </div>
-          <h1 className="abertura-title" id="aberturaTitleLetters" aria-label="Rádio Brasil Líder FM 87,9">
-            {'Rádio Brasil Líder FM 87,9'.split('').map((ch, idx) => (
-              <span
-                key={idx}
-                className={`abertura-letter${ch === ' ' ? ' abertura-letter-space' : ''}`}
-                data-letter-idx={idx}
-              >
-                {ch === ' ' ? '\u00A0' : ch}
-              </span>
-            ))}
+          <h1 className="abertura-title abertura-title-selecao" id="aberturaTitleLetters" aria-label="Rádio Brasil Líder FM 87,9">
+            {'Rádio Brasil Líder FM 87,9'.split('').map((ch, idx) => {
+              const colorClass =
+                idx >= 6 && idx <= 11
+                  ? 'sel-verde'
+                  : (idx >= 13 && idx <= 17) || idx >= 22
+                  ? 'sel-amarelo'
+                  : idx >= 19 && idx <= 20
+                  ? 'sel-azul'
+                  : 'sel-branco';
+              return (
+                <span
+                  key={idx}
+                  className={`abertura-letter ${colorClass}${ch === ' ' ? ' abertura-letter-space' : ''}`}
+                  data-letter-idx={idx}
+                >
+                  {ch === ' ' ? '\u00A0' : ch}
+                </span>
+              );
+            })}
           </h1>
           <button
             id="btnEntrarSite"
@@ -237,19 +247,64 @@ export default function App() {
         </div>
       </div>
 
-      {/* BARRA DE PONTOS VERDES DE FILTRO DO LETREIRO (PRINCIPAL FIXO PISCANDO + ASSUNTOS PASSANDO POR DENTRO) */}
+      {/* BARRA DE PONTOS VERDES DE FILTRO DO LETREIRO (PRINCIPAL + NÚMERO À DIREITA + LUPA DE PORTAIS + PORTAIS EM ORDEM ALFABÉTICA) */}
       <div className="ticker-filter-dots-bar" id="tickerFilterDotsBar" aria-label="Filtrar assunto do letreiro">
         <button
           type="button"
           id="tickerFilterPinnedBtn"
           className="ticker-filter-dot-btn ticker-filter-pinned-btn is-active"
           data-topic="all"
-          title="Voltar ao letreiro principal (recomeçar do 1º assunto)"
-          onClick={() => (window as any).setTickerTopicFilter?.('all')}
+          title="Voltar ao letreiro principal (limpar busca e recomeçar do 1º assunto)"
+          onClick={() => {
+            const inp = document.getElementById('tickerPortalSearchInput') as HTMLInputElement | null;
+            if (inp) inp.value = '';
+            (window as any).setTickerPortalSearch?.('');
+            (window as any).setTickerTopicFilter?.('all');
+          }}
         >
-          <span className="ticker-filter-green-dot" id="tickerPrincipalActiveNum">1</span>
           <span>Principal</span>
+          <span className="ticker-filter-green-dot" id="tickerPrincipalActiveNum">1</span>
         </button>
+        <div className="ticker-portal-search-wrap" id="tickerPortalSearchWrap">
+          <button
+            type="button"
+            id="tickerPortalSearchBtn"
+            className="ticker-portal-search-btn"
+            aria-label="Pesquisar portal pelo nome"
+            title="Pesquisar portal (ex: lance!)"
+            onClick={() => {
+              const wrap = document.getElementById('tickerPortalSearchWrap');
+              const inp = document.getElementById('tickerPortalSearchInput') as HTMLInputElement | null;
+              if (wrap) {
+                const isOpen = wrap.classList.toggle('is-open');
+                if (isOpen && inp) setTimeout(() => inp.focus(), 40);
+                else if (!isOpen && inp && inp.value) {
+                  (window as any).setTickerPortalSearch?.(inp.value);
+                }
+              }
+            }}
+          >
+            <i className="fa-solid fa-magnifying-glass" />
+          </button>
+          <input
+            type="text"
+            id="tickerPortalSearchInput"
+            className="ticker-portal-search-input"
+            placeholder="Portal (ex: lance!)"
+            aria-label="Nome do portal"
+            onChange={(e) => (window as any).setTickerPortalSearch?.(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                (window as any).setTickerPortalSearch?.((e.currentTarget as HTMLInputElement).value);
+              } else if (e.key === 'Escape') {
+                (e.currentTarget as HTMLInputElement).value = '';
+                (window as any).setTickerPortalSearch?.('');
+                document.getElementById('tickerPortalSearchWrap')?.classList.remove('is-open');
+              }
+            }}
+          />
+        </div>
         <div className="ticker-filter-dots-scroll-viewport">
           <div className="ticker-filter-dots-track" id="tickerFilterDotsTrack">
             {[0, 1].map((dupIdx) => (
@@ -332,8 +387,13 @@ export default function App() {
                   { topic: 'enel_noticias', label: 'Enel Brasil' },
                   { topic: 'fuxicogospel_noticias', label: 'Fuxico Gospel' },
                   { topic: 'ntgospel_noticias', label: 'NT Gospel' },
-                  { topic: 'senado_noticias', label: 'Senado Federal' }
-                ].map((item, topicIdx) => (
+                  { topic: 'senado_noticias', label: 'Senado Federal' },
+                  { topic: 'cantores_gospel', label: 'Cantores Gospel A-Z' },
+                  { topic: 'milhas123', label: '123Milhas Promo' }
+                ]
+                  .slice()
+                  .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' }))
+                  .map((item, topicIdx) => (
                   <button
                     key={`${dupIdx}_${item.topic}`}
                     type="button"
@@ -375,7 +435,12 @@ export default function App() {
               <img alt="Brasil Líder FM 87,9" src="https://image.singular.live/ac460c37840392a53fe5eb678e5f993d/images/6bfuHHblscTbvXLTnnB369_w1920h2025.png" />
             </div>
             <div className="brand-text" id="brandTextContainer">
-              <strong id="brandTextStrong">Brasil Líder FM 87,9</strong>
+              <strong id="brandTextStrong" className="brand-selecao-title">
+                <span className="sel-nav-verde">Brasil</span>{' '}
+                <span className="sel-nav-amarelo">Líder</span>{' '}
+                <span className="sel-nav-azul">FM</span>{' '}
+                <span className="sel-nav-verde">87,9</span>
+              </strong>
               <small id="listenersCount">AO VIVO 24H</small>
               <div id="dataTopBar" style={{ fontSize: '9px', color: 'var(--text-3)', fontWeight: 700, marginTop: '3px', letterSpacing: '0.5px' }} />
             </div>
@@ -588,7 +653,13 @@ export default function App() {
             </div>
 
             {/* TOP 3 PLAYER - LADO A LADO ABAIXO DO PLACAR */}
-            <div id="home-top3-section" style={{ width: '100%', maxWidth: '1100px', margin: '8px auto 0 auto' }}>
+            <div id="home-top3-section" style={{ width: '100%', maxWidth: '1100px', margin: '18px auto 0 auto' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', marginBottom: '20px', background: 'transparent', border: 'none', padding: 0 }}>
+                <h3 style={{ fontSize: 'clamp(22px, 4vw, 28px)', fontWeight: 900, color: 'var(--blue-deep)', margin: '0 0 8px 0', letterSpacing: '-0.4px', textTransform: 'uppercase' }}>
+                  Top 3
+                </h3>
+                <div style={{ width: '72px', height: '4px', borderRadius: '99px', background: 'linear-gradient(90deg, var(--green), var(--yellow))' }} />
+              </div>
               <div className="top3-side-by-side-grid" id="chartsList" />
 
               {/* LETREIRO DE PEDIDO MUSICAL */}
@@ -874,47 +945,83 @@ export default function App() {
         <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(0, 39, 118, 0.03), transparent)' }}>
           <div className="app">
             <div className="prog-grid" id="gradeProgramacao">
+              <div className="prog-card" data-start-hour="1" data-end-hour="3">
+                <div className="prog-time"><span className="prog-time-text">01h às 03h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Insônia</h3>
+                <div className="prog-host"><div className="avatar-mini">IN</div>Programação da Madrugada</div>
+                <p className="prog-desc">Sucessos selecionados para acompanhar sua madrugada todos os dias na Brasil Líder FM.</p>
+              </div>
+              <div className="prog-card" data-start-hour="3" data-end-hour="5">
+                <div className="prog-time"><span className="prog-time-text">03h às 05h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Love Music</h3>
+                <div className="prog-host"><div className="avatar-mini">LM</div>Clássicos Românticos</div>
+                <p className="prog-desc">As mais belas baladas românticas nacionais e internacionais antes do amanhecer.</p>
+              </div>
               <div className="prog-card" data-start-hour="5" data-end-hour="7">
                 <div className="prog-time"><span className="prog-time-text">05h às 07h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Jornal Café com Notícias</h3>
-                <div className="prog-host"><div className="avatar-mini">JC</div>Informação &amp; Pop Internacional</div>
-                <p className="prog-desc">Jornal Café com Notícias, Jornal Repórter Brasil News, Disco, 80s Pop e Pop Internacional para começar o dia informado.</p>
-              </div>
-              <div className="prog-card" data-start-hour="7" data-end-hour="10">
-                <div className="prog-time"><span className="prog-time-text">07h às 10h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
                 <h3 className="prog-name">Manhã Com Cristo</h3>
                 <div className="prog-host"><div className="avatar-mini">MC</div>Louvor &amp; Fé</div>
-                <p className="prog-desc">Manhã Com Cristo, Diante do Altar, Oro Por Você e mensagens diárias de fé e esperança.</p>
+                <p className="prog-desc">Manhã Com Cristo, Oro Por Você, louvores inspiradores e mensagens diárias de fé e esperança.</p>
               </div>
-              <div className="prog-card" data-start-hour="10" data-end-hour="11">
-                <div className="prog-time"><span className="prog-time-text">10h às 11h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Pediu Tocou</h3>
-                <div className="prog-host"><div className="avatar-mini">PT</div>Clássicos dos Anos 80</div>
-                <p className="prog-desc">Das 10h às 11h: Pediu Tocou tocando as músicas dos Anos 80. Confira!</p>
+              <div className="prog-card" data-start-hour="7" data-end-hour="9">
+                <div className="prog-time"><span className="prog-time-text">07h às 09h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Jornalismo</h3>
+                <div className="prog-host"><div className="avatar-mini">JR</div>Informação ao Vivo</div>
+                <p className="prog-desc">Informação, notícias do Brasil e do mundo, trânsito e prestação de serviço logo cedo.</p>
               </div>
-              <div className="prog-card" data-start-hour="11" data-end-hour="18">
-                <div className="prog-time"><span className="prog-time-text">11h às 18h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Brasil Líder Mix</h3>
-                <div className="prog-host"><div className="avatar-mini">BL</div>Sucessos ao Vivo</div>
-                <p className="prog-desc">Sertanejo Classe A, Baú Sertanejo, Retrô Hits, Vibe Mix, Pop Play, Top Play, Music Pop e Nitro Music.</p>
+              <div className="prog-card" data-start-hour="9" data-end-hour="11">
+                <div className="prog-time"><span className="prog-time-text">09h às 11h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Diante do Altar</h3>
+                <div className="prog-host"><div className="avatar-mini">DA</div>Adoração &amp; Louvor</div>
+                <p className="prog-desc">Momentos de adoração, reflexão e grandes sucessos da música cristã.</p>
               </div>
-              <div className="prog-card" data-start-hour="18" data-end-hour="22">
-                <div className="prog-time"><span className="prog-time-text">18h às 22h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Jornal Repórter Brasil News</h3>
-                <div className="prog-host"><div className="avatar-mini">JR</div>Jornalismo &amp; Românticas</div>
-                <p className="prog-desc">Resumo jornalístico no Jornal Repórter Brasil News seguido de Falando de Amor, Love Nejo e Cidade Love.</p>
+              <div className="prog-card" data-start-hour="11" data-end-hour="13">
+                <div className="prog-time"><span className="prog-time-text">11h às 13h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Cidade Love</h3>
+                <div className="prog-host"><div className="avatar-mini">CL</div>Trilha do Amor</div>
+                <p className="prog-desc">Músicas apaixonadas e grandes sucessos para embalar o seu meio-dia.</p>
               </div>
-              <div className="prog-card" data-start-hour="22" data-end-hour="24">
-                <div className="prog-time"><span className="prog-time-text">22h às 00h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Falando de Amor &amp; Love Songs</h3>
+              <div className="prog-card" data-start-hour="13" data-end-hour="15">
+                <div className="prog-time"><span className="prog-time-text">13h às 15h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Music Pop</h3>
+                <div className="prog-host"><div className="avatar-mini">MP</div>Sucessos do Pop</div>
+                <p className="prog-desc">Os maiores hits do pop nacional e internacional na programação da tarde.</p>
+              </div>
+              <div className="prog-card" data-start-hour="15" data-end-hour="17">
+                <div className="prog-time"><span className="prog-time-text">15h às 17h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Nitro Music</h3>
+                <div className="prog-host"><div className="avatar-mini">NM</div>Energia Total</div>
+                <p className="prog-desc">Muita energia, ritmo e músicas animadas para levantar o astral da sua tarde.</p>
+              </div>
+              <div className="prog-card" data-start-hour="17" data-end-hour="19">
+                <div className="prog-time"><span className="prog-time-text">17h às 19h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Baú Sertanejo</h3>
+                <div className="prog-host"><div className="avatar-mini">BS</div>Modão &amp; Raiz</div>
+                <p className="prog-desc">Os grandes clássicos do sertanejo e os sucessos que marcaram gerações.</p>
+              </div>
+              <div className="prog-card" data-start-hour="19" data-end-hour="21">
+                <div className="prog-time"><span className="prog-time-text">19h às 21h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Pop Play</h3>
+                <div className="prog-host"><div className="avatar-mini">PP</div>Hits da Noite</div>
+                <p className="prog-desc">Os destaques do pop e flashbacks inesquecíveis para começar bem a noite.</p>
+              </div>
+              <div className="prog-card" data-start-hour="21" data-end-hour="23">
+                <div className="prog-time"><span className="prog-time-text">21h às 23h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">The Music Off Time</h3>
+                <div className="prog-host"><div className="avatar-mini">TM</div>Seleção Especial</div>
+                <p className="prog-desc">Uma seleção refinada de clássicos internacionais e faixas marcantes.</p>
+              </div>
+              <div className="prog-card" data-start-hour="23" data-end-hour="24">
+                <div className="prog-time"><span className="prog-time-text">23h às 01h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Falando de Amor</h3>
                 <div className="prog-host"><div className="avatar-mini">FA</div>Clima Romântico</div>
-                <p className="prog-desc">Falando de Amor, Love Music, Love Songs e R&amp;B para encerrar a noite na melhor companhia.</p>
+                <p className="prog-desc">Canções românticas e declarações para encerrar o dia na melhor companhia.</p>
               </div>
-              <div className="prog-card" data-start-hour="0" data-end-hour="5">
-                <div className="prog-time"><span className="prog-time-text">00h às 05h</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
-                <h3 className="prog-name">Insônia &amp; The Music Off Time</h3>
-                <div className="prog-host"><div className="avatar-mini">IN</div>Programação da Madrugada</div>
-                <p className="prog-desc">Clássicos românticos, R&amp;B, Disco, 80s Pop, Insônia e The Music Off Time durante toda a madrugada.</p>
+              <div className="prog-card">
+                <div className="prog-time"><span className="prog-time-text">Intervalos Musicais</span> <div className="prog-progress-container"><div className="prog-progress-bar" /></div></div>
+                <h3 className="prog-name">Toca Tudo Líder</h3>
+                <div className="prog-host"><div className="avatar-mini">TT</div>Programação Musical 24h</div>
+                <p className="prog-desc">Sempre que só está passando música fora dos blocos temáticos, o comando musical se chama Toca Tudo Líder!</p>
               </div>
             </div>
           </div>
@@ -1208,8 +1315,50 @@ export default function App() {
         </div>
       </div>
 
+      {/* NOTIFICAÇÃO LATERAL DE OUVINTE CONECTADO ACIMA DO PLAYER (DIREITA) */}
+      <div id="listenerConnectToast" className="listener-connect-toast" aria-live="polite" role="status" />
+
       {/* STICKY BOTTOM PLAYER BAR - COMPACT MODERN BROADCAST STREAMING PLAYER */}
       <div className="player-bar" id="radioPlayerBar">
+        {/* PAPAI NOEL CAMINHANDO EM CIMA DO PLAYER TOCANDO O SININHO */}
+        <div id="santaPlayerWalker" className="santa-player-walker" aria-hidden="true">
+          <div className="santa-walker-sprite">
+            <svg viewBox="0 0 64 52" width="44" height="36" className="santa-svg">
+              {/* Pernas caminhando */}
+              <g className="santa-leg-back">
+                <rect x="23" y="36" width="6" height="10" rx="2" fill="#b91c1c" />
+                <ellipse cx="26" cy="47" rx="5" ry="3" fill="#111827" />
+              </g>
+              <g className="santa-leg-front">
+                <rect x="33" y="36" width="6" height="10" rx="2" fill="#dc2626" />
+                <ellipse cx="37" cy="47" rx="5" ry="3" fill="#111827" />
+              </g>
+              {/* Corpo & Cinto */}
+              <ellipse cx="30" cy="30" rx="13" ry="11" fill="#dc2626" />
+              <rect x="17" y="29" width="26" height="4" rx="1.5" fill="#111827" />
+              <rect x="27" y="28" width="6" height="6" rx="1" fill="#facc15" />
+              {/* Cabeça & Barba */}
+              <circle cx="31" cy="17" r="7.5" fill="#fed7aa" />
+              <path d="M23 18 Q31 30 39 18 Q36 27 31 28 Q26 27 23 18 Z" fill="#ffffff" />
+              <circle cx="33.5" cy="15.5" r="1.1" fill="#1e293b" />
+              {/* Gorro do Papai Noel */}
+              <path d="M23 14 Q31 2 40 14 Z" fill="#dc2626" />
+              <path d="M23 14 Q29 4 21 9" stroke="#dc2626" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <circle cx="20" cy="9.5" r="2.8" fill="#ffffff" />
+              <rect x="22.5" y="12.5" width="17" height="3.2" rx="1.6" fill="#ffffff" />
+              {/* Braço com Sininho */}
+              <g className="santa-bell-arm">
+                <line x1="36" y1="25" x2="49" y2="21" stroke="#dc2626" strokeWidth="4.2" strokeLinecap="round" />
+                <circle cx="49" cy="21" r="2.3" fill="#ffffff" />
+                <g className="santa-bell-swing">
+                  <path d="M47 21 L55 21 L57 29 L45 29 Z" fill="#facc15" stroke="#ca8a04" strokeWidth="1" />
+                  <circle cx="51" cy="30" r="1.7" fill="#fef08a" />
+                </g>
+              </g>
+            </svg>
+            <span className="santa-bell-chime" aria-hidden="true">♪</span>
+          </div>
+        </div>
         <div className="app player-inner">
           {/* Left: Play/Pause with Circular Progress Ring */}
           <div className="player-left-cluster">
@@ -1235,14 +1384,10 @@ export default function App() {
             </button>
           </div>
 
-          {/* Center: Digital LED Screen with NO AR badge and scrolling RDS track */}
+          {/* Center: Digital LED Screen with scrolling RDS track */}
           <div className="player-info">
             <div className="player-led-wrapper">
               <div className="player-led-screen" id="playerLedScreen">
-                <div className="led-no-ar-badge" title="Transmissão Digital Ao Vivo">
-                  <span className="led-status-dot" id="ledStatusDot" />
-                  <span className="led-no-ar-label">NO AR</span>
-                </div>
                 <div className="led-text-track" id="playerLedTrack">
                   <span className="led-text" id="playerLedText">
                     <span id="playerTrackInfo">BRASIL LÍDER FM 87,9 • AO VIVO</span>

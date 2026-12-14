@@ -6170,60 +6170,56 @@ function normalizeFotmobTeamKey(name) {
 }
 async function fetchShoutcastCasthostPage(pagePath, timeoutMs = 3500) {
   const cleanPath = pagePath.replace(/^\/+/, "");
-  const tryCasthost = () => new Promise(async (resolve, reject) => {
-    try {
-      const https = await import("https");
-      const tls = await import("tls");
-      const req = https.request(
-        `https://stm3.casthost.com.br:7626/${cleanPath}`,
-        {
-          method: "GET",
-          timeout: timeoutMs,
-          headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-            Accept: "text/html,text/plain,*/*"
-          },
-          checkServerIdentity: (host, cert) => {
-            if (host === "stm3.casthost.com.br" && cert?.subject?.CN === "stm3.painelaudiocast.com.br") {
-              return void 0;
-            }
-            return tls.checkServerIdentity(host, cert);
-          }
-        },
-        (resp) => {
-          if (!resp.statusCode || resp.statusCode < 200 || resp.statusCode >= 300) {
-            resp.resume();
-            reject(new Error(`HTTP ${resp.statusCode}`));
-            return;
-          }
-          const chunks = [];
-          resp.on("data", (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
-          resp.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-          resp.on("error", reject);
-        }
-      );
-      req.on("timeout", () => {
-        req.destroy(new Error("Timeout"));
-      });
-      req.on("error", reject);
-      req.end();
-    } catch (err) {
-      reject(err);
-    }
-  });
   try {
-    const html = await tryCasthost();
-    if (html) return html;
+    const resp = await fetch(`https://s02.svrdedicado.org:7578/${cleanPath}`, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        Accept: "text/html,text/plain,*/*"
+      },
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    if (resp.ok) {
+      const text = await resp.text();
+      if (text) return text;
+    }
   } catch {
   }
   try {
-    const fallbackResp = await fetch(`https://stm3.painelaudiocast.com.br:7626/${cleanPath}`, {
-      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
-      signal: AbortSignal.timeout(timeoutMs)
+    const html = await new Promise(async (resolve, reject) => {
+      try {
+        const https = await import("https");
+        const req = https.request(
+          `https://s02.svrdedicado.org:7578/${cleanPath}`,
+          {
+            method: "GET",
+            timeout: timeoutMs,
+            headers: {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+              Accept: "text/html,text/plain,*/*"
+            }
+          },
+          (resp) => {
+            if (!resp.statusCode || resp.statusCode < 200 || resp.statusCode >= 300) {
+              resp.resume();
+              reject(new Error(`HTTP ${resp.statusCode}`));
+              return;
+            }
+            const chunks = [];
+            resp.on("data", (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+            resp.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+            resp.on("error", reject);
+          }
+        );
+        req.on("timeout", () => {
+          req.destroy(new Error("Timeout"));
+        });
+        req.on("error", reject);
+        req.end();
+      } catch (err) {
+        reject(err);
+      }
     });
-    if (fallbackResp.ok) {
-      return await fallbackResp.text();
-    }
+    if (html) return html;
   } catch {
   }
   return "";
@@ -6413,13 +6409,17 @@ function registerFotmobAndMediaProxy(middlewares) {
       res.setHeader("Connection", "keep-alive");
       try {
         const https = await import("https");
-        const targetStreamUrl = "https://stm3.painelaudiocast.com.br:7626/stream//";
+        const targetStreamUrl = "https://s02.svrdedicado.org:7578/stream";
         const clientReq = https.get(targetStreamUrl, {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
             "Accept": "*/*"
           }
         }, (streamRes) => {
+          const upstreamCt = streamRes.headers["content-type"];
+          if (upstreamCt && !res.headersSent) {
+            res.setHeader("Content-Type", String(upstreamCt));
+          }
           res.statusCode = streamRes.statusCode || 200;
           streamRes.pipe(res);
         });
@@ -8264,7 +8264,7 @@ function registerFotmobAndMediaProxy(middlewares) {
     if (req.url && req.url.startsWith("/api/redecanais/filmes")) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Access-Control-Allow-Origin", "*");
-      const cachedRc = apiResponseCache.get("redecanais_by_live_catalog");
+      const cachedRc = apiResponseCache.get("redecanais_by_live_catalog_v2");
       if (cachedRc && Date.now() - cachedRc.ts < 6e5) {
         res.end(cachedRc.body);
         return;
@@ -8337,7 +8337,7 @@ function registerFotmobAndMediaProxy(middlewares) {
         await Promise.all(fetchTasks.map((fn) => fn()));
         if (allItems.length > 0) {
           const payload = JSON.stringify({ movies: allItems, total: allItems.length, live: true });
-          apiResponseCache.set("redecanais_by_live_catalog", { body: payload, ts: Date.now() });
+          apiResponseCache.set("redecanais_by_live_catalog_v2", { body: payload, ts: Date.now() });
           res.statusCode = 200;
           res.end(payload);
           return;
@@ -8349,71 +8349,47 @@ function registerFotmobAndMediaProxy(middlewares) {
         const seenUrls = /* @__PURE__ */ new Set();
         const fallbackColecao = [
           // FILMES
-          { title: "Deadpool & Wolverine (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Gladiador II (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Duna: Parte 2 (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/8b8R8l88Qje9dn9OE8PY05Nxl1X.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Coringa: Del\xEDrio a Dois (Dublado) - 2024 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNTRlNmU1NzEtODNkNC00ZGM3LWFmNzQtMjBlMWRiYTcyMGRhXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Furiosa: Uma Saga Mad Max (Dublado) - 2024 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNTcwYWE1NTYtOWNiYy00NzY3LWIwY2MtNjJmZDkxNDNmOWE1XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Alien: Romulus (Dublado) - 2024 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BMDU0NjcwOGQtNjNjOS00NzQ3LWIwM2YtYWVmODZjMzQzN2ExXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Planeta dos Macacos: O Reinado (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/gKkl37BQuKTanygYQG1pyYgLVgf.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Bad Boys: At\xE9 o Fim (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/nP6RliHjxsz4irTKsxe8FRhKZYl.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Godzilla e Kong: O Novo Imp\xE9rio (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/tMefBSflR6PGQLv7WvFPpKLZkyk.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Um Lugar Silencioso: Dia Um (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BMDdjZTljZWMtMDIwNi00MTA5LTkxZmItNmY0NDA3ZDM0N2M2XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Twisters (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/pjnD08FlMAIXsfOLKQbvmO0f0MD.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Os Fantasmas Ainda se Divertem: Beetlejuice (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNTQ4Y2MzY2MtYzQyMS00ZTQ3LWIzZGQtNjVjYzgwYzA1MDkzXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Oppenheimer (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2023", quality: "1080p", audio: "Dublado" },
-          { title: "Top Gun: Maverick (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDaBO2i1DX17ljH.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2022", quality: "1080p", audio: "Dublado" },
-          { title: "Avatar: O Caminho da \xC1gua (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2022", quality: "1080p", audio: "Dublado" },
-          { title: "The Batman (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2022", quality: "1080p", audio: "Dublado" },
-          { title: "John Wick 4: Baba Yaga (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2023", quality: "1080p", audio: "Dublado" },
-          { title: "Interestelar (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2014", quality: "1080p", audio: "Dublado" },
-          { title: "Vingadores: Ultimato (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/q6725aR8Zs4IwGMXzZT8aC8lh41.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2019", quality: "1080p", audio: "Dublado" },
-          { title: "Matrix Resurrections (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2021", quality: "1080p", audio: "Dublado" },
-          { title: "Miss\xE3o Imposs\xEDvel: Acerto de Contas (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BN2U4OTdmM2QtZTkxYy00ZmQyLTg2N2UtMDdmMGJmNDhlZDU1XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2023", quality: "1080p", audio: "Dublado" },
-          { title: "O Poderoso Chef\xE3o (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "1972", quality: "1080p", audio: "Dublado" },
-          { title: "Jurassic World: Dom\xEDnio (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BZGExMWU2NWMtNzczYi00NjQ4LTk2YzctZGZkYmRmMDdhMjllXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2022", quality: "1080p", audio: "Dublado" },
+          { title: "F1: O Filme (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNGI0MDI4NjEtOWU3ZS00ODQyLWFhYTgtNGYxM2ZkM2Q2YjE3XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Superman (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BMGNkZWQzMTgtMWVlZC00YTdhLTg4MDktNzBkNTg5YzQwZDFlXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Miss\xE3o: Imposs\xEDvel - O Acerto Final (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BZGQ5NGEyYTItMjNiMi00Y2EwLTkzOWItMjc5YjJiMjMyNTI0XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Quarteto Fant\xE1stico: Primeiros Passos (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BOGM5MzA3MDAtYmEwMi00ZDNiLTg4MDgtMTZjOTc0ZGMyNTIwXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Jurassic World: Recome\xE7o (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNjg2NTcwYWQtYzk4NS00MTJhLWEzZjItMzIxNjk3YzlkYzU0XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Thunderbolts* (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNDIzNGUwZmYtODM0Yy00NjA3LTgxOGUtOTY0ZGM5MjBkM2I3XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Pecadores / Sinners (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNjIwZWY4ZDEtMmIxZS00NDA4LTg4ZGMtMzUwZTYyNzgxMzk5XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Como Treinar o Seu Drag\xE3o (Live-Action Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BODA5Y2M0NjctNWQzMy00ODRhLWE0MzUtYmE1YTAzZjYyYmQyXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Lilo & Stitch (Live-Action Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BYmFmZjM1ZTEtYzQ5ZS00MTRmLTkzMDktYWMxNTg2NGE3YjY4XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Um Filme Minecraft (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BYzFjMzNjOTktNDBlNy00YWZhLWExYTctZDcxNDA4OWVhOTJjXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Avatar: Fogo e Cinzas (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BZDYxY2I1OGMtN2Y4MS00ZmU1LTgyNDAtODA0MzAyYjI0N2Y2XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Wicked: Parte 2 (For Good) (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNzRhNTE4ZTYtNTM0Mi00MzU3LTk4MTktYWE3MzQ2NTU0MDNlXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "filme", categoriaLabel: "Filme", ano: "2025", quality: "1080p", audio: "Dublado" },
           // SÉRIES
-          { title: "Stranger Things - Temporada 5 (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
-          { title: "Wandinha - Temporada 2 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/586/1466410.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Ruptura (Severance) - Temporada 2 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Demolidor: Renascido (Daredevil: Born Again) (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/616/1540605.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Andor - Temporada 2 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/564/1411766.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "The White Lotus - Temporada 3 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/557/1393876.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Reacher - Temporada 3 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/636/1591350.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
           { title: "The Last of Us - Temporada 2 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/563/1409008.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
-          { title: "A Casa do Drag\xE3o - Temporada 2 (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/1X4h40fcB4WWUmIBK0auT4zRBAV.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Fallout - Temporada 1 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/599/1499142.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "The Boys - Temporada 4 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/619/1547768.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Breaking Bad - S\xE9rie Completa (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2013", quality: "1080p", audio: "Dublado" },
-          { title: "Peaky Blinders - Todas as Temporadas (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/vUUqzWa2LnHIVqkaKVlVGkVcZIW.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2022", quality: "1080p", audio: "Dublado" },
-          { title: "O Urso (The Bear) - Temporada 3 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/629/1574642.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Sh\u014Dgun (X\xF3gum: A Gloriosa Saga do Jap\xE3o) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/506/1265637.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Game of Thrones - Cole\xE7\xE3o Completa 8 Temporadas (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2019", quality: "1080p", audio: "Dublado" },
-          { title: "Vikings - S\xE9rie Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/286/715906.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2020", quality: "1080p", audio: "Dublado" },
-          { title: "Dark - S\xE9rie Completa 3 Temporadas (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/504/1262352.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2020", quality: "1080p", audio: "Dublado" },
-          { title: "Round 6 (Squid Game) - Temporada 2 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/576/1440521.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Cobra Kai - Temporada 6 Final (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/536/1340290.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2024", quality: "1080p", audio: "Dublado" },
+          { title: "Wandinha - Temporada 2 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/586/1466410.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Round 6 (Squid Game) - Temporada Final (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/576/1440521.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "serie", categoriaLabel: "S\xE9rie", ano: "2025", quality: "1080p", audio: "Dublado" },
           // ANIMES
-          { title: "Dragon Ball Daima (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/506/1267352.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Solo Leveling (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/497/1244908.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Demon Slayer: Kimetsu no Yaiba (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/456/1140750.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Naruto Shippuden - Cl\xE1ssico Completo (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/3/9413.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "Cavaleiros do Zod\xEDaco: Saga do Santu\xE1rio (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/20/52044.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "One Piece - Arco de Egghead (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/617/1543011.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2024", quality: "1080p", audio: "Dublado" },
-          // DESENHOS
-          { title: "Divertida Mente 2 (Dublado) - 2024 - 1080p", poster: "https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "X-Men 97 - Temporada 1 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/630/1576859.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Homem-Aranha: Atrav\xE9s do Aranhaverso (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2023", quality: "1080p", audio: "Dublado" },
-          { title: "Kung Fu Panda 4 (Dublado) - 1080p", poster: "https://image.tmdb.org/t/p/w500/kDp1vUBnMpe8ak4rjgl3cLELqjU.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Os Simpsons - Temporada 35 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/637/1594614.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2024", quality: "1080p", audio: "Dublado" },
-          { title: "Tom & Jerry: Cl\xE1ssicos Inesquec\xEDveis (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/483/1209807.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "Pica-Pau: Cole\xE7\xE3o Ouro (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/25/64879.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "Caverna do Drag\xE3o - S\xE9rie Completa Remasterizada (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/152/380755.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "Scooby-Doo, Cad\xEA Voc\xEA? - Cl\xE1ssico Completo (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/528/1320376.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "Bob Esponja Cal\xE7a Quadrada - Melhores Epis\xF3dios (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/594/1486607.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "Cl\xE1ssico", quality: "1080p", audio: "Dublado" },
-          { title: "Shrek 2 (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BMzNmNjQ1NmUtNzhiZS00YWE2LTg4N2ItZTA2ODdmOTMwOTQ1XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2004", quality: "1080p", audio: "Dublado" },
-          { title: "Toy Story 4 (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BMTYzMDM4NzkxOV5BMl5BanBnXkFtZTgwNzM1Mzg2NzM@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2019", quality: "1080p", audio: "Dublado" },
-          { title: "Arcane: League of Legends - Temporada 2 (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2024", quality: "1080p", audio: "Dublado" },
+          { title: "Dan Da Dan (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/537/1344868.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Sakamoto Days (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/580/1450303.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Frieren e a Jornada para o Al\xE9m (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/479/1198409.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Bleach: A Guerra Sangrenta dos Mil Anos (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/630/1575962.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Jujutsu Kaisen - Temporada 2 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/608/1521905.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Solo Leveling: Arise from the Shadow (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/497/1244908.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "anime", categoriaLabel: "Anime", ano: "2025", quality: "1080p", audio: "Dublado" },
+          // DESENHOS & ANIMAÇÕES
+          { title: "Zootopia 2 (Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BYjg1Mjc3MjQtMTZjNy00YWVlLWFhMWEtMWI3ZTgxYjJmNmRlXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Guerreiras do K-Pop (KPop Demon Hunters) (Dublado) - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BNTBiYWJlMjQtOTIyMy00NTY4LWFhOWItOWZhNzc3NGMyMjc2XkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Elio (Pixar Dublado) - 2025 - 1080p", poster: "https://m.media-amazon.com/images/M/MV5BOWE5ZDMyMWEtOTZjMi00YzFhLWE4OTEtNDc3MDMzZjFmMmIzXkEyXkFqcGc@._V1_UX500_.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Invenc\xEDvel - Temporada 3 Completa (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/618/1545777.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Seu Amig\xE3o da Vizinhan\xE7a Homem-Aranha (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/646/1615177.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2025", quality: "1080p", audio: "Dublado" },
+          { title: "Comando das Criaturas (Creature Commandos) (Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/546/1365583.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "desenho", categoriaLabel: "Desenho", ano: "2025", quality: "1080p", audio: "Dublado" },
           // NOVELAS & DORAMAS
-          { title: "Avenida Brasil - S\xE9rie Completa (Nacional) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/79/199326.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "Cl\xE1ssico", quality: "1080p", audio: "Nacional" },
-          { title: "O Clone - Edi\xE7\xE3o Especial (Nacional) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/88/222285.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "Cl\xE1ssico", quality: "1080p", audio: "Nacional" },
-          { title: "Renascer (Nacional) - 2024 - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/532/1332293.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "2024", quality: "1080p", audio: "Nacional" },
-          { title: "Mania de Voc\xEA (Nacional) - 2024 - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/534/1335544.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "2024", quality: "1080p", audio: "Nacional" }
+          { title: "Tr\xEAs Gra\xE7as (Nacional) - 2025 - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/593/1483464.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "2025", quality: "1080p", audio: "Nacional" },
+          { title: "Vale Tudo (Nova Vers\xE3o - Nacional) - 2025 - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/561/1402651.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "2025", quality: "1080p", audio: "Nacional" },
+          { title: "Beleza Fatal (Nacional) - 2025 - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/553/1384423.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "2025", quality: "1080p", audio: "Nacional" },
+          { title: "\xCAta Mundo Melhor! (Nacional) - 2025 - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/576/1441821.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "novela", categoriaLabel: "Novela", ano: "2025", quality: "1080p", audio: "Nacional" },
+          { title: "Se a Vida Te Der Tangerinas... (Dorama Dublado) - 1080p", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/553/1383936.jpg", url: "https://saimo-tv.pages.dev/home", embedUrl: "https://saimo-tv.pages.dev/home", category: "dorama", categoriaLabel: "Dorama", ano: "2025", quality: "1080p", audio: "Dublado" }
         ];
         fallbackColecao.forEach((item) => {
           if (!seenUrls.has(item.title)) {
@@ -8422,7 +8398,7 @@ function registerFotmobAndMediaProxy(middlewares) {
           }
         });
         const payload = JSON.stringify({ movies: allItems, total: allItems.length });
-        apiResponseCache.set("redecanais_by_live_catalog", { body: payload, ts: Date.now() - 48e4 });
+        apiResponseCache.set("redecanais_by_live_catalog_v2", { body: payload, ts: Date.now() - 48e4 });
         res.setHeader("Content-Type", "application/json; charset=utf-8");
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.statusCode = 200;
@@ -9118,7 +9094,9 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     "super tarde": "Super Tarde",
     "tarde catolica": "Tarde Cat\xF3lica",
     "toca aquela": "Toca Aquela",
-    "toca tudo": "Toca Tudo",
+    "toca tudo": "Toca Tudo L\xEDder",
+    "toca tudo lider": "Toca Tudo L\xEDder",
+    "jornalismo": "Jornalismo",
     "top 10 gospel": "Top 10 Gospel",
     "top 10": "Top 10",
     "top brasil": "Top Brasil",
@@ -9205,19 +9183,25 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     const clean = normalizeScheduleKey(raw);
     if (!clean || clean.length < 2) return false;
     if (clean.includes("hora certa")) return true;
-    if (clean === "brasil lider fm" || clean === "ao vivo 24h" || clean === "modelo" || clean === "locucao modelo" || clean.includes("404 not found") || clean.includes("7626") || clean.includes("11978") || clean.includes("carregando") || clean.includes("conectando") || clean.startsWith("<") || clean.startsWith("{")) {
+    if (clean === "brasil lider fm" || clean === "ao vivo 24h" || clean === "modelo" || clean === "locucao modelo" || clean.includes("autodj") || clean.includes("404 not found") || clean.includes("7626") || clean.includes("7578") || clean.includes("11978") || clean.includes("carregando") || clean.includes("conectando") || clean.startsWith("<") || clean.startsWith("{")) {
       return false;
     }
     return true;
   };
   const WEEKDAY_HOUR_BLOCKS = [
-    { startHour: 0, endHour: 5, name: "Ins\xF4nia & The Music Off Time", startLabel: "00:00" },
-    { startHour: 5, endHour: 7, name: "Jornal Caf\xE9 com Not\xEDcias", startLabel: "05:00" },
-    { startHour: 7, endHour: 10, name: "Manh\xE3 Com Cristo", startLabel: "07:00" },
-    { startHour: 10, endHour: 11, name: "Pediu Tocou", startLabel: "10:00" },
-    { startHour: 11, endHour: 18, name: "Brasil L\xEDder Mix", startLabel: "11:00" },
-    { startHour: 18, endHour: 22, name: "Jornal Rep\xF3rter Brasil News", startLabel: "18:00" },
-    { startHour: 22, endHour: 24, name: "Falando de Amor & Love Songs", startLabel: "22:00" }
+    { startHour: 0, endHour: 1, name: "Falando de Amor", startLabel: "23:00" },
+    { startHour: 1, endHour: 3, name: "Ins\xF4nia", startLabel: "01:00" },
+    { startHour: 3, endHour: 5, name: "Love Music", startLabel: "03:00" },
+    { startHour: 5, endHour: 7, name: "Manh\xE3 Com Cristo", startLabel: "05:00" },
+    { startHour: 7, endHour: 9, name: "Jornalismo", startLabel: "07:00" },
+    { startHour: 9, endHour: 11, name: "Diante do Altar", startLabel: "09:00" },
+    { startHour: 11, endHour: 13, name: "Cidade Love", startLabel: "11:00" },
+    { startHour: 13, endHour: 15, name: "Music Pop", startLabel: "13:00" },
+    { startHour: 15, endHour: 17, name: "Nitro Music", startLabel: "15:00" },
+    { startHour: 17, endHour: 19, name: "Ba\xFA Sertanejo", startLabel: "17:00" },
+    { startHour: 19, endHour: 21, name: "Pop Play", startLabel: "19:00" },
+    { startHour: 21, endHour: 23, name: "The Music Off Time", startLabel: "21:00" },
+    { startHour: 23, endHour: 24, name: "Falando de Amor", startLabel: "23:00" }
   ];
   const getSpHourNumber = (d = /* @__PURE__ */ new Date()) => {
     try {
@@ -9623,13 +9607,16 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     if (!artist || !song) return false;
     if (isBlockedDomainOrAd(artist) || isBlockedDomainOrAd(song) || isBlockedDomainOrAd(`${artist} ${song}`)) return false;
     if (isBreakBedTrack(artist, song)) return false;
-    const combined = normText(`${artist} ${song}`).toUpperCase();
+    const combinedRaw = `${artist} ${song}`.replace(/[\[(]\s*radio\s+(?:edit|mix|version|cut|club)(?:\s+remix)?\s*[\])]/gi, " ").replace(/\bradio\s+(?:edit|mix|version)\b/gi, " ");
+    const combined = normText(combinedRaw).toUpperCase();
     if (/\bBLOCO\w*\b/i.test(combined) || combined.includes("BLOCO")) return false;
     if (/\bHORA CERTA\b/i.test(combined) || /\bPAODIARIO\b/i.test(combined) || /\bPAO DIARIO\b/i.test(combined)) return false;
     const blacklist = [
       "MODELO",
       "7626",
+      "7578",
       "11978",
+      "AUTODJ",
       "MASCULINO",
       "FEMININO",
       "VINHETA",
@@ -9656,6 +9643,10 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       "WEBTV",
       "CRIE SUA",
       "PAINELAUDIOCAST",
+      "SVRDEDICADO",
+      "AMAISOUVIDA",
+      "PREVIS DO TEMPO",
+      "PREVISAO DO TEMPO",
       "CUIDA TU SUENO",
       "MARAVILLOSA MUSICA",
       "MUSICA PARA DORMIR",
@@ -9691,6 +9682,7 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     for (const token of blacklist) {
       if (combined.includes(token)) return false;
     }
+    if (/^\d+\s*\./.test(artist.trim()) || normText(artist) === normText(song) || artist.includes("[")) return false;
     return artist.trim().length >= 2 && song.trim().length >= 2;
   };
   const resolveDirectMusicTrackMeta = (raw, now = Date.now(), preferredProgram = "") => {
@@ -9699,7 +9691,7 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     if (isBlockedDomainOrAd(cleanRaw)) return null;
     const normAll = normalizeScheduleKey(cleanRaw);
     if (!normAll) return null;
-    if (/^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) || /^\d+\s*[-–]\s*/.test(cleanRaw) || /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) || /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal|natalhost|webtv|crie sua)\b/i.test(normAll)) {
+    if (/^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) || /^\d+\s*[\.\-–]\s*/.test(cleanRaw) || /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) || /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal|natalhost|webtv|crie sua|autodj|amaisouvida|mais ouvida|previs)\b/i.test(normAll)) {
       return null;
     }
     for (const phrase of SPECIFIC_INTERVAL_PHRASES) {
@@ -9717,16 +9709,28 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     if (songPart === songPart.toUpperCase()) {
       songPart = songPart.toLowerCase().replace(/(?:^|\s)\S/g, (ch) => ch.toUpperCase());
     }
+    const SCHEDULE_BLOCK_NAMES = /* @__PURE__ */ new Set([
+      "Insonia",
+      "Ins\xF4nia",
+      "Love Music",
+      "Manh\xE3 Com Cristo",
+      "Jornalismo",
+      "Diante do Altar",
+      "Cidade Love",
+      "Music Pop",
+      "Nitro Music",
+      "Ba\xFA Sertanejo",
+      "Pop Play",
+      "The Music Off Time",
+      "Falando de Amor"
+    ]);
     let activeProgram = "";
-    if (preferredProgram && !isBlockedDomainOrAd(preferredProgram)) {
+    if (preferredProgram && !isBlockedDomainOrAd(preferredProgram) && !isJournalismProgramName(preferredProgram) && SCHEDULE_BLOCK_NAMES.has(preferredProgram.trim())) {
       activeProgram = preferredProgram.trim();
     }
-    if (!activeProgram && !isSpWeekend(new Date(now))) {
-      const h = getSpHourNumber(new Date(now));
-      const blk = WEEKDAY_HOUR_BLOCKS.find((b) => h >= b.startHour && h < b.endHour) || WEEKDAY_HOUR_BLOCKS[0];
-      if (blk) activeProgram = blk.name;
+    if (!activeProgram || isJournalismProgramName(activeProgram)) {
+      activeProgram = "Toca Tudo L\xEDder";
     }
-    if (!activeProgram) activeProgram = "Brasil L\xEDder FM";
     return { artist: artistPart, song: songPart, program: activeProgram };
   };
   void loadScheduleEntries();
@@ -9747,6 +9751,18 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
     dateKey: getSpDateKey(),
     songs: []
   };
+  const normalizeTrackPieceForDedup = (raw, stripFeat) => {
+    let s = normText(raw || "");
+    if (stripFeat) {
+      s = s.replace(/\s*[\[(][^)\]]*(?:feat\.?|ft\.?|featuring|with|com|ao vivo|live|radio|remix|mix|edit|version|vers[aã]o|extended|club|dub|instrumental|ac[uú]stico|acoustic|remaster\w*|deluxe)[^)\]]*[\])]/gi, " ").replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.*/gi, " ");
+    }
+    return s.replace(/[^a-z0-9]/g, "").trim();
+  };
+  const canonicalTrackKey = (cantor, musica) => {
+    const a = normalizeTrackPieceForDedup(cantor, true);
+    const m = normalizeTrackPieceForDedup(musica, true);
+    return `${a}::${m}`;
+  };
   const sortDailySongsDesc = (songs) => {
     return [...songs].sort((a, b) => {
       const ta = Number(a?.ts || 0);
@@ -9755,56 +9771,56 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       return String(b?.hora || "").localeCompare(String(a?.hora || ""));
     });
   };
+  const deduplicateServerDailySongs = (songs) => {
+    const sorted = sortDailySongsDesc(songs);
+    const result = [];
+    for (const s of sorted) {
+      if (!s || !s.cantor || !s.musica) continue;
+      const key = canonicalTrackKey(s.cantor, s.musica);
+      const sTs = Number(s.ts || 0);
+      const existing = result.find((ex) => {
+        if (canonicalTrackKey(ex.cantor, ex.musica) !== key) return false;
+        if (ex.hora && s.hora && ex.hora === s.hora) return true;
+        const exTs = Number(ex.ts || 0);
+        return sTs > 0 && exTs > 0 && Math.abs(exTs - sTs) < 15 * 60 * 1e3;
+      });
+      if (!existing) {
+        result.push(s);
+      } else {
+        if (s.musica.length < existing.musica.length && !/\b(?:feat|ft)\b/i.test(s.musica)) {
+          existing.musica = s.musica;
+        }
+        if (!existing.programa && s.programa) {
+          existing.programa = s.programa;
+        }
+      }
+    }
+    return sortDailySongsDesc(result);
+  };
   const getExpectedScheduleProgramForTs = (tsMs) => {
     try {
       const d = new Date(tsMs || Date.now());
-      if (isSpWeekend(d)) return "";
       const h = getSpHourNumber(d);
       const blk = WEEKDAY_HOUR_BLOCKS.find((b) => h >= b.startHour && h < b.endHour);
-      return blk ? blk.name : "";
+      return blk ? blk.name : "Toca Tudo L\xEDder";
     } catch {
-      return "";
+      return "Toca Tudo L\xEDder";
     }
   };
   const isJournalismProgramName = (raw) => {
     const clean = normalizeScheduleKey(raw || "");
     if (!clean) return false;
-    return /^jornal\b/.test(clean) || clean.includes("jornal cafe com noticias") || clean.includes("cafe com noticias") || clean.includes("jornal reporter brasil news") || clean.includes("reporter brasil news") || clean.includes("jornal reporter news") || clean.includes("jornal conexao noticia") || clean.includes("jornal e noticia") || clean.includes("jornal radio news");
+    return clean === "jornalismo" || clean.includes("jornalismo") || /^jornal\b/.test(clean) || clean.includes("jornal cafe com noticias") || clean.includes("cafe com noticias") || clean.includes("jornal reporter brasil news") || clean.includes("reporter brasil news") || clean.includes("jornal reporter news") || clean.includes("jornal conexao noticia") || clean.includes("jornal e noticia") || clean.includes("jornal radio news");
   };
   const sanitizeDailySongProgram = (cantor, musica, programaRaw, tsMs) => {
     const mpbMatch = resolveMpbTrackMeta(`${cantor} ${musica}`);
     if (mpbMatch?.program) return mpbMatch.program;
-    const d = new Date(tsMs || Date.now());
-    const weekend = isSpWeekend(d);
-    const h = getSpHourNumber(d);
     let cleaned = cleanProgramName(programaRaw || "");
-    if (isJournalismProgramName(cleaned)) {
-      return cleaned;
+    if (isJournalismProgramName(cleaned) || cleaned === "Brasil L\xEDder Mix" || cleaned === "Brasil L\xEDder FM") {
+      cleaned = "";
     }
-    if (!weekend) {
-      if (h === 10) {
-        if (!cleaned || cleaned === "Manh\xE3 Com Cristo" || cleaned === "80s Pop" || cleaned === "Programa Sem Parar") {
-          return "Pediu Tocou";
-        }
-      } else if (h >= 7 && h < 10) {
-        if (cleaned === "Sertanejo Classe A" || cleaned === "Ba\xFA Sertanejo") {
-          return "Diante do Altar";
-        }
-        if (!cleaned) return "Manh\xE3 Com Cristo";
-      } else if (h >= 11 && h < 18) {
-        if (!cleaned || cleaned === "Pediu Tocou" || cleaned === "Manh\xE3 Com Cristo") {
-          return "Brasil L\xEDder Mix";
-        }
-      } else if (h >= 22) {
-        if (!cleaned) return "Falando de Amor & Love Songs";
-      } else if (h < 5) {
-        if (!cleaned) return "Ins\xF4nia & The Music Off Time";
-      }
-    }
-    const schedProg = getExpectedScheduleProgramForTs(tsMs);
     if (cleaned) return cleaned;
-    if (schedProg && !isJournalismProgramName(schedProg)) return schedProg;
-    return "";
+    return "Toca Tudo L\xEDder";
   };
   const loadServerDailyStore = async () => {
     try {
@@ -9815,7 +9831,7 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
         const todayKey = getSpDateKey();
         if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.songs)) {
           let changed = false;
-          const validFiltered = sortDailySongsDesc(
+          const validFiltered = deduplicateServerDailySongs(
             parsed.songs.filter((s) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica) && !isJournalismProgramName(String(s.programa || ""))).map((s) => {
               const tsNum = Number(s.ts || Date.now());
               const fixedProg = sanitizeDailySongProgram(String(s.cantor), String(s.musica), String(s.programa || ""), tsNum);
@@ -9851,32 +9867,40 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       dailyStore = { dateKey: todayKey, songs: [] };
       void saveServerDailyStore();
     } else if (dailyStore.songs.length > 1) {
-      dailyStore.songs = sortDailySongsDesc(dailyStore.songs);
+      dailyStore.songs = deduplicateServerDailySongs(dailyStore.songs);
     }
     return dailyStore;
   };
   const recordServerDailySong = (cantor, musica, programa = "") => {
     ensureDailyStoreFresh();
     if (cached.isInterval) return;
-    if (isJournalismProgramName(programa) || isJournalismProgramName(cached.program) || isJournalismProgramName(cached.voxhdRaw)) return;
+    if (isJournalismProgramName(programa)) return;
     if (!isValidServerSong(cantor, musica)) return;
     const cleanCantor = cantor.trim();
     const cleanMusica = musica.trim();
     const now = Date.now();
     const cleanProg = sanitizeDailySongProgram(cleanCantor, cleanMusica, programa, now);
     if (isJournalismProgramName(cleanProg)) return;
+    const incomingKey = canonicalTrackKey(cleanCantor, cleanMusica);
+    const nowHora = getSpTimeHHMM(new Date(now));
     const recentSame = dailyStore.songs.find(
-      (s) => s.cantor.toLowerCase() === cleanCantor.toLowerCase() && s.musica.toLowerCase() === cleanMusica.toLowerCase() && now - (s.ts || 0) < 10 * 60 * 1e3
+      (s) => canonicalTrackKey(s.cantor, s.musica) === incomingKey && (s.hora === nowHora || now - (s.ts || 0) < 15 * 60 * 1e3)
     );
     if (recentSame) {
+      let modified = false;
       if (cleanProg && recentSame.programa !== cleanProg) {
         recentSame.programa = cleanProg;
-        void saveServerDailyStore();
+        modified = true;
       }
+      if (cleanMusica.length < recentSame.musica.length && !/\b(?:feat|ft)\b/i.test(cleanMusica)) {
+        recentSame.musica = cleanMusica;
+        modified = true;
+      }
+      if (modified) void saveServerDailyStore();
       return;
     }
     const top = dailyStore.songs[0];
-    if (top && top.cantor.toLowerCase() === cleanCantor.toLowerCase() && top.musica.toLowerCase() === cleanMusica.toLowerCase()) {
+    if (top && canonicalTrackKey(top.cantor, top.musica) === incomingKey) {
       if (cleanProg && top.programa !== cleanProg) {
         top.programa = cleanProg;
         void saveServerDailyStore();
@@ -9887,11 +9911,11 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       id: `srv_${now}_${Math.random().toString(36).slice(2, 6)}`,
       cantor: cleanCantor,
       musica: cleanMusica,
-      hora: getSpTimeHHMM(new Date(now)),
+      hora: nowHora,
       programa: cleanProg,
       ts: now
     });
-    dailyStore.songs = sortDailySongsDesc(dailyStore.songs);
+    dailyStore.songs = deduplicateServerDailySongs(dailyStore.songs);
     if (dailyStore.songs.length > 250) {
       dailyStore.songs.length = 250;
     }
@@ -10113,32 +10137,42 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
           intervalVoxhdRaw = newest.title;
         }
       }
+      ensureDailyStoreFresh();
+      const todaySpKey = getSpDateKey(new Date(now));
       let updatedDaily = false;
       const fallbackProg = latestPlayedHistoryNewestFirst.find((r) => r.isProgram && r.programDisplay)?.programDisplay || cleanProgramName(cached.program || "");
       for (const row of chronological) {
-        const named = resolveMpbTrackMeta(row.title);
+        const tsUse = row.startedAtMs > 0 ? row.startedAtMs : now;
+        if (getSpDateKey(new Date(tsUse)) !== todaySpKey) continue;
+        const named = resolveMpbTrackMeta(row.title) || resolveDirectMusicTrackMeta(row.title, tsUse, fallbackProg);
         if (named && isValidServerSong(named.artist, named.song)) {
-          const tsUse = row.startedAtMs > 0 ? row.startedAtMs : now;
           const progAtTrack = sanitizeDailySongProgram(named.artist, named.song, named.program || findProgramForTimestamp(tsUse) || fallbackProg, tsUse);
           if (isJournalismProgramName(progAtTrack)) continue;
-          const already = dailyStore.songs.some(
-            (s) => s.cantor.toLowerCase() === named.artist.toLowerCase() && s.musica.toLowerCase() === named.song.toLowerCase() && Math.abs((s.ts || 0) - (row.startedAtMs || now)) < 15 * 60 * 1e3
+          const rowKey = canonicalTrackKey(named.artist, named.song);
+          const rowHora = getSpTimeHHMM(new Date(tsUse));
+          const already = dailyStore.songs.find(
+            (s) => canonicalTrackKey(s.cantor, s.musica) === rowKey && (s.hora === rowHora || Math.abs((s.ts || 0) - tsUse) < 15 * 60 * 1e3)
           );
           if (!already) {
             dailyStore.songs.unshift({
               id: `srv_hist_${tsUse}_${Math.random().toString(36).slice(2, 6)}`,
               cantor: named.artist,
               musica: named.song,
-              hora: getSpTimeHHMM(new Date(tsUse)),
+              hora: rowHora,
               programa: progAtTrack,
               ts: tsUse
             });
+            updatedDaily = true;
+          } else if (named.song.length < already.musica.length && !/\b(?:feat|ft)\b/i.test(named.song)) {
+            already.musica = named.song;
             updatedDaily = true;
           }
         }
       }
       const beforeFilterLen = dailyStore.songs.length;
-      dailyStore.songs = dailyStore.songs.filter((s) => !isJournalismProgramName(s.programa || ""));
+      dailyStore.songs = deduplicateServerDailySongs(
+        dailyStore.songs.filter((s) => !isJournalismProgramName(s.programa || "") && isValidServerSong(s.cantor, s.musica))
+      );
       if (dailyStore.songs.length !== beforeFilterLen) updatedDaily = true;
       if (dailyStore.songs.length > 250) {
         dailyStore.songs.length = 250;
@@ -10151,7 +10185,7 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
         }
       }
       if (updatedDaily) {
-        dailyStore.songs = sortDailySongsDesc(dailyStore.songs);
+        dailyStore.songs = deduplicateServerDailySongs(dailyStore.songs);
         void saveServerDailyStore();
       }
     } catch {
@@ -10425,6 +10459,19 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
         }
       }
     }
+    try {
+      const curResp = await fetch("https://player.svrdedicadocasthost.com.br/musica-atual/7578", {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+        signal: AbortSignal.timeout(2500)
+      });
+      if (curResp.ok) {
+        const txt = decodeShoutcastEntities(await curResp.text());
+        if (isRealVoxhdTitle(txt)) {
+          return txt;
+        }
+      }
+    } catch {
+    }
     return "";
   };
   const getFreshVoxhdTitle = async (maxAgeMs = 1200) => {
@@ -10524,13 +10571,13 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       return { known: true, isProgram: false, justReturned: false };
     }
     const cleanProg = cleanProgramName(voxhdRaw);
-    const liveRecentProg = findProgramForTimestamp(now) || cleanProgramName(cached.program || "") || cleanProg;
-    const progNowIsJournalism = isJournalismProgramName(cleanProg) || isJournalismProgramName(voxhdRaw);
-    const mpbMeta = progNowIsJournalism ? null : resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now, liveRecentProg);
+    const recentHistProg = findProgramForTimestamp(now) || "";
+    const mpbMeta = resolveMpbTrackMeta(voxhdRaw) || resolveDirectMusicTrackMeta(voxhdRaw, now, recentHistProg);
+    const progNowIsJournalism = !mpbMeta && (isJournalismProgramName(cleanProg) || isJournalismProgramName(voxhdRaw));
     const diffProj = getNextDifferentProgramInfo(now, mpbMeta ? mpbMeta.program : cleanProg);
     const wasInInterval = cached.isInterval;
     const posNow = scheduleCursorIdx >= 0 && SCHEDULE_ENTRIES[scheduleCursorIdx] ? SCHEDULE_ENTRIES[scheduleCursorIdx].num : 0;
-    const progNowFinal = (mpbMeta ? mpbMeta.program : cleanProg) || "Brasil L\xEDder FM";
+    const progNowFinal = (mpbMeta ? mpbMeta.program : cleanProg) || "Toca Tudo L\xEDder";
     if (!serverRadioBootstrapped) {
       serverRadioBootstrapped = true;
       lastPushRadioState = "program";
@@ -10683,7 +10730,7 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       const execTimeoutMs = 13e3;
       const success = await new Promise((resolve) => {
         exec(
-          `/usr/bin/ffmpeg -nostdin -y -t ${sampleSec} -i "https://stm3.painelaudiocast.com.br:7626/stream//" -vn -ar 16000 -ac 1 -f s16le /tmp/current_radio_sample.raw`,
+          `/usr/bin/ffmpeg -nostdin -y -t ${sampleSec} -i "https://s02.svrdedicado.org:7578/stream" -vn -ar 16000 -ac 1 -f s16le /tmp/current_radio_sample.raw`,
           { timeout: execTimeoutMs },
           (err) => {
             if (err) resolve(false);
@@ -10909,9 +10956,15 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
   serverClosed = isServerless;
   if (!isServerless) {
     const bootTimer = setTimeout(runRecognition, 50);
+    const historyBgInterval = setInterval(() => {
+      if (!serverClosed) {
+        void syncFromPlayedHistory(Date.now(), true);
+      }
+    }, 25e3);
     serverOrMiddlewares?.httpServer?.once("close", () => {
       serverClosed = true;
       clearTimeout(bootTimer);
+      clearInterval(historyBgInterval);
       if (adaptiveTimer) {
         clearTimeout(adaptiveTimer);
         adaptiveTimer = null;
@@ -11080,12 +11133,15 @@ function registerRadioMetadata(serverOrMiddlewares, opts) {
       if (dailyStore.songs.length === 0) {
         await loadServerDailyStore();
       }
-      await syncFromPlayedHistory(Date.now(), latestPlayedHistoryNewestFirst.length === 0);
+      const nowSync = Date.now();
+      await syncFromPlayedHistory(nowSync, latestPlayedHistoryNewestFirst.length === 0 || nowSync - lastPlayedHistoryFetchAt > 12e3);
       const store = ensureDailyStoreFresh();
-      const enrichedSongs = sortDailySongsDesc(store.songs).filter((s) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica) && !isJournalismProgramName(s.programa || "")).map((s) => ({
-        ...s,
-        programa: sanitizeDailySongProgram(s.cantor, s.musica, s.programa || findProgramForTimestamp(s.ts) || "", s.ts)
-      })).filter((s) => !isJournalismProgramName(s.programa || ""));
+      const enrichedSongs = deduplicateServerDailySongs(
+        store.songs.filter((s) => s && s.cantor && s.musica && isValidServerSong(s.cantor, s.musica) && !isJournalismProgramName(s.programa || "")).map((s) => ({
+          ...s,
+          programa: sanitizeDailySongProgram(s.cantor, s.musica, s.programa || findProgramForTimestamp(s.ts) || "", s.ts)
+        })).filter((s) => !isJournalismProgramName(s.programa || ""))
+      );
       res.end(JSON.stringify({ ...store, songs: enrichedSongs }));
       return;
     }
@@ -13601,17 +13657,52 @@ function registerExternalServices(middlewares) {
         }
       } catch {
       }
-      if (quotes.length > 0) {
-        const bodyStr = JSON.stringify(quotes);
-        apiResponseCache.set("osvigaristas_frases", { body: bodyStr, ts: Date.now() });
-        res.end(bodyStr);
-        return;
-      }
-      res.end(JSON.stringify([
+      const vigFallback = [
         { id: "vig_1", quote: "A pregui\xE7a \xE9 a m\xE3e de todos os v\xEDcios, e como m\xE3e, ela merece respeito." },
         { id: "vig_2", quote: "O dinheiro n\xE3o traz felicidade, mas paga a internet para voc\xEA procurar onde ela est\xE1." },
-        { id: "vig_3", quote: "Se a vida te der lim\xF5es, pe\xE7a sal e tequila antes de reclamar." }
-      ]));
+        { id: "vig_3", quote: "Se a vida te der lim\xF5es, pe\xE7a sal e tequila antes de reclamar." },
+        { id: "vig_4", quote: "Eu queria ter a mesma disposi\xE7\xE3o que o boleto tem para chegar todo m\xEAs sem atraso." },
+        { id: "vig_5", quote: "Dieta \xE9 igual a sexta-feira: a gente passa a semana inteira esperando, mas quando chega exagera." },
+        { id: "vig_6", quote: "Meu plano A era ficar rico. O plano B era esperar o plano A funcionar." },
+        { id: "vig_7", quote: "O despertador n\xE3o me acorda, ele s\xF3 me avisa que \xE9 hora de negociar mais cinco minutinhos com a cama." },
+        { id: "vig_8", quote: "Dinheiro na m\xE3o \xE9 vendaval; no Pix ent\xE3o nem deixa rastro." },
+        { id: "vig_9", quote: "Quem cedo madruga passa o dia inteiro com sono procurando caf\xE9." },
+        { id: "vig_10", quote: "A paci\xEAncia \xE9 uma virtude, pena que a fila do banco n\xE3o colabora." },
+        { id: "vig_11", quote: "Nunca deixe para amanh\xE3 o caf\xE9 que voc\xEA pode tomar agora." },
+        { id: "vig_12", quote: "A \xFAnica coisa que corre atr\xE1s de mim hoje em dia \xE9 a fatura do cart\xE3o." },
+        { id: "vig_13", quote: "Se o trabalho dignifica o homem, o feriado prolongado o consagra." },
+        { id: "vig_14", quote: "Tem gente que fala que dinheiro n\xE3o \xE9 tudo... geralmente \xE9 quem j\xE1 pagou as contas do m\xEAs." },
+        { id: "vig_15", quote: "Foco, for\xE7a e f\xE9: foco no fim de semana, for\xE7a na segunda-feira e f\xE9 no pagamento." },
+        { id: "vig_16", quote: "A bateria do meu celular dura mais quando eu esque\xE7o onde coloquei ele." },
+        { id: "vig_17", quote: "Meu metabolismo \xE9 t\xE3o lento que at\xE9 o boleto vence mais r\xE1pido que ele." },
+        { id: "vig_18", quote: "Antes de julgar algu\xE9m, experimente ficar sem Wi-Fi por dez minutos." },
+        { id: "vig_19", quote: "Sou a prova viva de que d\xE1 para falar cinco minutos no grupo e mandar um \xE1udio de quatro minutos e meio." },
+        { id: "vig_20", quote: "A esperan\xE7a \xE9 a \xFAltima que morre, mas a vontade de sair da cama na segunda morre logo cedo." },
+        { id: "vig_21", quote: "O dif\xEDcil n\xE3o \xE9 economizar, dif\xEDcil \xE9 o supermercado ajudar." },
+        { id: "vig_22", quote: "Quem ri por \xFAltimo provavelmente demorou para entender a piada." },
+        { id: "vig_23", quote: "Hoje estou s\xF3 o modo avi\xE3o: conectado em mim mesmo e sem responder ningu\xE9m." },
+        { id: "vig_24", quote: "Prometi que ia poupar esse ano; consegui poupar energia ficando deitado." },
+        { id: "vig_25", quote: "N\xE3o \xE9 pregui\xE7a, \xE9 modo de economia de energia ativado automaticamente." },
+        { id: "vig_26", quote: "Quando o assunto \xE9 boleto, minha mem\xF3ria falha; quando \xE9 churrasco, chego antes do carv\xE3o acender." },
+        { id: "vig_27", quote: "A vida \xE9 feita de escolhas: hoje escolhi mais uma x\xEDcara de caf\xE9." },
+        { id: "vig_28", quote: "Tem dias que s\xF3 uma m\xFAsica boa no r\xE1dio salva o humor de segunda a sexta." },
+        { id: "vig_29", quote: "O segredo da juventude \xE9 mentir a idade e aumentar o volume da m\xFAsica boa." },
+        { id: "vig_30", quote: "Se organizar direitinho, todo mundo consegue cochilar depois do almo\xE7o." },
+        { id: "vig_31", quote: "N\xE3o discuta com quem acordou antes de tomar caf\xE9 \u2014 o perigo \xE9 real." },
+        { id: "vig_32", quote: "A gente tenta ser fitness, mas a padaria da esquina n\xE3o respeita o projeto." },
+        { id: "vig_33", quote: "Todo mundo tem um amigo que s\xF3 manda \xE1udio gigante e come\xE7a com \u201Cresumindo r\xE1pido\u201D." },
+        { id: "vig_34", quote: "A felicidade mora nos pequenos detalhes: p\xE3o quentinho, sinal verde e m\xFAsica favorita tocando." },
+        { id: "vig_35", quote: "Economizei tanto no almo\xE7o hoje que j\xE1 mere\xE7o pedir uma pizza \xE0 noite." },
+        { id: "vig_36", quote: "O verdadeiro luxo moderno \xE9 dormir sem colocar despertador." },
+        { id: "vig_37", quote: "Sempre h\xE1 luz no fim do t\xFAnel... geralmente \xE9 a tela do celular \xE0s duas da manh\xE3." },
+        { id: "vig_38", quote: "Quem inventou o \u201Cs\xF3 mais cinco minutinhos\u201D merece o Pr\xEAmio Nobel da Soneca." },
+        { id: "vig_39", quote: "N\xE3o sei o que est\xE1 mais caro hoje em dia: a gasolina ou meu gosto por sobremesa." },
+        { id: "vig_40", quote: "Sorria: amanh\xE3 \xE9 um novo dia cheio de m\xFAsica boa na Brasil L\xEDder FM!" }
+      ];
+      const mergedVig = quotes.length >= 10 ? quotes : [...quotes, ...vigFallback.filter((fb) => !seen.has(fb.quote.toLowerCase()))];
+      const bodyStr = JSON.stringify(mergedVig);
+      apiResponseCache.set("osvigaristas_frases", { body: bodyStr, ts: Date.now() });
+      res.end(bodyStr);
       return;
     }
     if (req.url && req.url.startsWith("/api/noticiasdatv/noticias")) {
@@ -13846,9 +13937,10 @@ function registerExternalServices(middlewares) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Access-Control-Allow-Origin", "*");
       const epoch1h = Math.floor(Date.now() / (1 * 3600 * 1e3));
-      const cacheKey = `billboard_hot100_v2_epoch_${epoch1h}`;
+      const forceRefreshBb = req.url.includes("refresh=1");
+      const cacheKey = `billboard_hot100_v3_epoch_${epoch1h}`;
       const cachedBb = apiResponseCache.get(cacheKey);
-      if (cachedBb && Date.now() - cachedBb.ts < 25 * 60 * 1e3) {
+      if (!forceRefreshBb && cachedBb && Date.now() - cachedBb.ts < 25 * 60 * 1e3) {
         res.end(cachedBb.body);
         return;
       }
@@ -13861,8 +13953,8 @@ function registerExternalServices(middlewares) {
       };
       let pool = [];
       try {
-        const chartCache = apiResponseCache.get("billboard_hot100_raw_pool_v2");
-        if (chartCache && Date.now() - chartCache.ts < 30 * 60 * 1e3) {
+        const chartCache = apiResponseCache.get("billboard_hot100_raw_pool_v3");
+        if (!forceRefreshBb && chartCache && Date.now() - chartCache.ts < 30 * 60 * 1e3) {
           pool = JSON.parse(chartCache.body);
         } else {
           const bRes = await fetch("https://www.billboard.com/charts/hot-100/", {
@@ -13895,7 +13987,7 @@ function registerExternalServices(middlewares) {
               }
             }
             if (pool.length >= 9) {
-              apiResponseCache.set("billboard_hot100_raw_pool_v2", {
+              apiResponseCache.set("billboard_hot100_raw_pool_v3", {
                 body: JSON.stringify(pool),
                 ts: Date.now()
               });
@@ -13906,26 +13998,26 @@ function registerExternalServices(middlewares) {
       }
       if (pool.length < 6) {
         pool = [
-          { name: "Ordinary", artist: "Alex Warren", cover: "", chartRank: 1 },
-          { name: "Die With A Smile", artist: "Lady Gaga & Bruno Mars", cover: "", chartRank: 2 },
-          { name: "Luther", artist: "Kendrick Lamar & SZA", cover: "", chartRank: 3 },
-          { name: "Birds Of A Feather", artist: "Billie Eilish", cover: "", chartRank: 4 },
-          { name: "APT.", artist: "ROSE & Bruno Mars", cover: "", chartRank: 5 },
-          { name: "A Bar Song (Tipsy)", artist: "Shaboozey", cover: "", chartRank: 6 },
-          { name: "Lose Control", artist: "Teddy Swims", cover: "", chartRank: 7 },
-          { name: "Espresso", artist: "Sabrina Carpenter", cover: "", chartRank: 8 },
-          { name: "Beautiful Things", artist: "Benson Boone", cover: "", chartRank: 9 },
-          { name: "That\u2019s So True", artist: "Gracie Abrams", cover: "", chartRank: 10 },
-          { name: "DTMF", artist: "Bad Bunny", cover: "", chartRank: 11 },
-          { name: "Nokia", artist: "Drake", cover: "", chartRank: 12 },
+          { name: "The Fate of Ophelia", artist: "Taylor Swift", cover: "", chartRank: 1 },
+          { name: "Golden", artist: "HUNTR/X", cover: "", chartRank: 2 },
+          { name: "Ordinary", artist: "Alex Warren", cover: "", chartRank: 3 },
+          { name: "Manchild", artist: "Sabrina Carpenter", cover: "", chartRank: 4 },
+          { name: "DAISIES", artist: "Justin Bieber", cover: "", chartRank: 5 },
+          { name: "back to friends", artist: "sombr", cover: "", chartRank: 6 },
+          { name: "Sports car", artist: "Tate McRae", cover: "", chartRank: 7 },
+          { name: "Messy", artist: "Lola Young", cover: "", chartRank: 8 },
+          { name: "Die With A Smile", artist: "Lady Gaga & Bruno Mars", cover: "", chartRank: 9 },
+          { name: "BIRDS OF A FEATHER", artist: "Billie Eilish", cover: "", chartRank: 10 },
+          { name: "APT.", artist: "ROS\xC9 & Bruno Mars", cover: "", chartRank: 11 },
+          { name: "Anxiety", artist: "Doechii", cover: "", chartRank: 12 },
           { name: "Pink Pony Club", artist: "Chappell Roan", cover: "", chartRank: 13 },
-          { name: "Anxiety", artist: "Doechii", cover: "", chartRank: 14 },
-          { name: "Blue Strips", artist: "Jessie Murph", cover: "", chartRank: 15 }
+          { name: "luther", artist: "Kendrick Lamar & SZA", cover: "", chartRank: 14 },
+          { name: "Lose Control", artist: "Teddy Swims", cover: "", chartRank: 15 }
         ];
       }
       let recentKeys = [];
       try {
-        const recCache = apiResponseCache.get("billboard_recent_picked_keys_v2");
+        const recCache = apiResponseCache.get("billboard_recent_picked_keys_v3");
         if (recCache) recentKeys = JSON.parse(recCache.body);
       } catch {
       }
@@ -13941,7 +14033,7 @@ function registerExternalServices(middlewares) {
         }
       }
       const updatedRecent = [...recentKeys, ...picked.map(songKey)].slice(-Math.max(9, Math.min(24, pool.length - 3)));
-      apiResponseCache.set("billboard_recent_picked_keys_v2", {
+      apiResponseCache.set("billboard_recent_picked_keys_v3", {
         body: JSON.stringify(updatedRecent),
         ts: Date.now()
       });
@@ -16960,25 +17052,56 @@ function registerExternalServices(middlewares) {
     if (req.url && req.url.startsWith("/api/fuxicogospel/noticias")) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Access-Control-Allow-Origin", "*");
-      const cacheKey = "fuxicogospel_noticias_v1";
+      const cacheKey = "fuxicogospel_noticias_v2";
       const cached = apiResponseCache.get(cacheKey);
-      if (cached && Date.now() - cached.ts < 15 * 60 * 1e3) {
+      if (cached && Date.now() - cached.ts < 8 * 60 * 1e3) {
         res.end(cached.body);
         return;
       }
       const items = [];
       try {
-        const [rssRes, htmlRes] = await Promise.allSettled([
-          fetch("https://www.fuxicogospel.com.br/feed/", {
-            signal: AbortSignal.timeout(5500),
-            headers: { "User-Agent": "Mozilla/5.0" }
-          }),
+        const [htmlRes, rssRes] = await Promise.allSettled([
           fetch("https://www.fuxicogospel.com.br/ultimas-noticias/", {
-            signal: AbortSignal.timeout(5500),
+            signal: AbortSignal.timeout(6500),
+            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
+          }),
+          fetch("https://www.fuxicogospel.com.br/feed/", {
+            signal: AbortSignal.timeout(4500),
             headers: { "User-Agent": "Mozilla/5.0" }
           })
         ]);
-        if (rssRes.status === "fulfilled" && rssRes.value.ok) {
+        if (htmlRes.status === "fulfilled" && htmlRes.value.ok) {
+          const html = await htmlRes.value.text();
+          const seen = /* @__PURE__ */ new Set();
+          const artRe = /<article[^>]*class="[^"]*noticia[^"]*"[^>]*>([\s\S]*?)<\/article>/gi;
+          let am;
+          while ((am = artRe.exec(html)) !== null && items.length < 30) {
+            const blk = am[1];
+            const linkM = blk.match(/<a[^>]+href="([^"]+)"/i);
+            const hM = blk.match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i);
+            const pM = blk.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+            const link = linkM ? linkM[1].trim() : "https://www.fuxicogospel.com.br/ultimas-noticias/";
+            const title = hM ? decodeHtmlEntities(hM[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()) : "";
+            const summary = pM ? decodeHtmlEntities(pM[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()) : "";
+            if (title && title.length > 10 && !/^ultimas noticias$/i.test(title.normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && !seen.has(title.toLowerCase())) {
+              seen.add(title.toLowerCase());
+              items.push({ id: `fuxico_a_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate: "", link, category: "Fuxico Gospel" });
+            }
+          }
+          if (items.length === 0) {
+            const aHeadRe = /<a[^>]+href="(https?:\/\/www\.fuxicogospel\.com\.br\/[^"]+)"[^>]*>[\s\S]*?<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi;
+            let hm;
+            while ((hm = aHeadRe.exec(html)) !== null && items.length < 25) {
+              const link = hm[1].trim();
+              const title = decodeHtmlEntities(hm[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+              if (title && title.length > 10 && !seen.has(title.toLowerCase())) {
+                seen.add(title.toLowerCase());
+                items.push({ id: `fuxico_h_${items.length + 1}`, title, summary: "", pubDate: "", link, category: "Fuxico Gospel" });
+              }
+            }
+          }
+        }
+        if (items.length === 0 && rssRes.status === "fulfilled" && rssRes.value.ok) {
           const xml = await rssRes.value.text();
           const itemRe = /<item>([\s\S]*?)<\/item>/gi;
           let m;
@@ -16994,20 +17117,6 @@ function registerExternalServices(middlewares) {
             const pubDate = extractTag(blk, "pubDate");
             if (title) {
               items.push({ id: `fuxico_${items.length + 1}`, title, summary: summary.slice(0, 170), pubDate, link, category: "Mundo Gospel" });
-            }
-          }
-        }
-        if (items.length === 0 && htmlRes.status === "fulfilled" && htmlRes.value.ok) {
-          const html = await htmlRes.value.text();
-          const hRe = /<h[23][^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-          const seen = /* @__PURE__ */ new Set();
-          let m;
-          while ((m = hRe.exec(html)) !== null && items.length < 22) {
-            const link = m[1].trim();
-            const title = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-            if (title && !seen.has(title.toLowerCase())) {
-              seen.add(title.toLowerCase());
-              items.push({ id: `fuxico_h_${items.length + 1}`, title, summary: "", pubDate: "", link, category: "Fuxico Gospel" });
             }
           }
         }
@@ -17364,6 +17473,228 @@ function registerExternalServices(middlewares) {
       };
       apiResponseCache.set(cacheKey, { body: JSON.stringify(payloadObj), ts: Date.now() });
       res.end(JSON.stringify({ ...payloadObj, serverNowMs: Date.now() }));
+      return;
+    }
+    if (req.url && req.url.startsWith("/api/gospel-singers")) {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      const cacheKey = "wiki_ccm_singers_br_v1";
+      const cached = apiResponseCache.get(cacheKey);
+      if (cached && Date.now() - cached.ts < 6 * 60 * 60 * 1e3) {
+        res.end(cached.body);
+        return;
+      }
+      const members = [];
+      try {
+        let cmcontinue = "";
+        for (let page = 0; page < 6; page++) {
+          const listUrl = "https://pt.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Categoria:Cantores_de_m%C3%BAsica_crist%C3%A3_contempor%C3%A2nea_do_Brasil&cmtype=page&cmlimit=500&format=json" + (cmcontinue ? `&cmcontinue=${encodeURIComponent(cmcontinue)}` : "");
+          const lr = await fetch(listUrl, {
+            signal: AbortSignal.timeout(7e3),
+            headers: { "User-Agent": "RadioBrasilLiderFM/1.0 (https://brasil-lider-fm.vercel.app)" }
+          });
+          if (!lr.ok) break;
+          const lj = await lr.json();
+          const batch = Array.isArray(lj?.query?.categorymembers) ? lj.query.categorymembers : [];
+          for (const b of batch) {
+            if (b?.pageid && b?.title && !String(b.title).startsWith("Categoria:") && !String(b.title).startsWith("Lista ")) {
+              members.push({ pageid: Number(b.pageid), title: String(b.title) });
+            }
+          }
+          cmcontinue = String(lj?.continue?.cmcontinue || "");
+          if (!cmcontinue) break;
+        }
+      } catch {
+      }
+      members.sort((a, b) => a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" }));
+      const pageMetaMap = /* @__PURE__ */ new Map();
+      const chunkSize = 20;
+      const batches = [];
+      for (let i = 0; i < members.length; i += chunkSize) {
+        batches.push(members.slice(i, i + chunkSize));
+      }
+      await Promise.allSettled(
+        batches.map(async (chunk) => {
+          try {
+            const ids = chunk.map((c) => c.pageid).join("|");
+            const extUrl = `https://pt.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|info&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=120&inprop=url&pageids=${ids}&format=json`;
+            const er = await fetch(extUrl, {
+              signal: AbortSignal.timeout(8e3),
+              headers: { "User-Agent": "RadioBrasilLiderFM/1.0" }
+            });
+            if (er.ok) {
+              const ej = await er.json();
+              const pages = ej?.query?.pages || {};
+              for (const key of Object.keys(pages)) {
+                const p = pages[key];
+                if (p?.pageid) {
+                  const rawExtract = String(p.extract || "").replace(/\s+/g, " ").trim();
+                  pageMetaMap.set(Number(p.pageid), {
+                    extract: rawExtract.slice(0, 420) + (rawExtract.length > 420 ? "..." : ""),
+                    thumb: String(p?.thumbnail?.source || ""),
+                    fullurl: String(p?.fullurl || "")
+                  });
+                }
+              }
+            }
+          } catch {
+          }
+        })
+      );
+      const singers = members.map((m) => {
+        const meta = pageMetaMap.get(m.pageid);
+        const wikiUrl = meta?.fullurl || `https://pt.wikipedia.org/wiki/${encodeURIComponent(m.title.replace(/ /g, "_"))}`;
+        return {
+          pageid: m.pageid,
+          name: m.title,
+          summary: meta?.extract || `${m.title} \xE9 cantor(a) de m\xFAsica crist\xE3 contempor\xE2nea do Brasil.`,
+          thumb: meta?.thumb || "",
+          url: wikiUrl
+        };
+      });
+      if (singers.length === 0) {
+        singers.push(
+          { pageid: 1, name: "Aline Barros", summary: "Aline Kistenmacker Barros dos Santos \xE9 uma cantora, compositora e pastora brasileira de m\xFAsica crist\xE3 contempor\xE2nea.", thumb: "", url: "https://pt.wikipedia.org/wiki/Aline_Barros" },
+          { pageid: 2, name: "Fernandinho", summary: "Fernando Jer\xF4nimo dos Santos J\xFAnior, conhecido como Fernandinho, \xE9 um cantor, compositor e pastor brasileiro de m\xFAsica crist\xE3 contempor\xE2nea.", thumb: "", url: "https://pt.wikipedia.org/wiki/Fernandinho_(cantor)" },
+          { pageid: 3, name: "Gabriela Rocha", summary: "Gabriela Rocha Corr\xEAa Moreira \xE9 uma cantora brasileira de m\xFAsica crist\xE3 contempor\xE2nea.", thumb: "", url: "https://pt.wikipedia.org/wiki/Gabriela_Rocha" }
+        );
+      }
+      const body = JSON.stringify({ total: singers.length, singers });
+      apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+      res.end(body);
+      return;
+    }
+    if (req.url && req.url.startsWith("/api/promos/123milhas")) {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      const cacheKey = "promos_123milhas_v1";
+      const cached = apiResponseCache.get(cacheKey);
+      if (cached && Date.now() - cached.ts < 15 * 60 * 1e3) {
+        res.end(cached.body);
+        return;
+      }
+      const cards = [];
+      const seenDest = /* @__PURE__ */ new Set();
+      let headline = "VOOS COM AT\xC9 50% DE DESCONTO";
+      let minFlightValue = "156";
+      let minHotelValue = "145";
+      let minPackageValue = "337";
+      try {
+        const [homeRes, vooRes] = await Promise.allSettled([
+          fetch("https://123milhas.com/", {
+            signal: AbortSignal.timeout(6500),
+            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
+          }),
+          fetch("https://123milhas.com/promo123/produto-categoria/voo-promo/", {
+            signal: AbortSignal.timeout(6500),
+            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
+          })
+        ]);
+        if (homeRes.status === "fulfilled" && homeRes.value.ok) {
+          const html = await homeRes.value.text();
+          const titleM = html.match(/Voos com at[eé]\s*\d+%\s*de desconto/i);
+          if (titleM) headline = titleM[0].toUpperCase();
+          const nd = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+          if (nd && nd[1]) {
+            try {
+              const parsed = JSON.parse(nd[1]);
+              const pc = parsed?.props?.pageProps?.promoCards || parsed?.props?.pageProps?.promoPackages?.mainCards;
+              if (pc?.flights?.value) minFlightValue = String(pc.flights.value);
+              if (pc?.hotels?.value) minHotelValue = String(pc.hotels.value);
+              if (pc?.packages?.value) minPackageValue = String(pc.packages.value);
+            } catch {
+            }
+          }
+        }
+        if (vooRes.status === "fulfilled" && vooRes.value.ok) {
+          const vHtml = await vooRes.value.text();
+          const prodRe = /<li[^>]*class="[^"]*product[^"]*"[^>]*>([\s\S]*?)<\/li>/gi;
+          let pm;
+          while ((pm = prodRe.exec(vHtml)) !== null && cards.length < 10) {
+            const blk = pm[1];
+            const titM = blk.match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i);
+            const linkM = blk.match(/<a[^>]+href="([^"]+)"/i);
+            const discM = blk.match(/-\d+%/);
+            const prices = [...blk.matchAll(/R\$\s*[\d.,]+/g)].map((m) => m[0].replace(/\s+/g, " ").trim());
+            const dest = titM ? decodeHtmlEntities(titM[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()) : "";
+            if (dest && prices.length > 0 && !seenDest.has(dest.toLowerCase())) {
+              seenDest.add(dest.toLowerCase());
+              const pFrom = prices.length >= 2 ? prices[0] : "";
+              const pTo = prices.length >= 2 ? prices[1] : prices[0];
+              cards.push({
+                destination: dest,
+                badge: discM ? discM[0] : "PROMO",
+                priceFrom: pFrom,
+                priceTo: pTo,
+                summary: pFrom ? `De ${pFrom} por ${pTo}` : `A partir de ${pTo}`,
+                link: linkM ? linkM[1] : "https://123milhas.com/"
+              });
+            }
+          }
+        }
+      } catch {
+      }
+      const curatedCards = [
+        {
+          destination: "Recife",
+          badge: "OFERTA",
+          priceFrom: "",
+          priceTo: "R$ 342",
+          summary: "A partir de R$ 342",
+          link: "https://123milhas.com/"
+        },
+        {
+          destination: "Rio de Janeiro",
+          badge: "Mais barato",
+          priceFrom: "R$ 350",
+          priceTo: "R$ 182",
+          summary: "De R$ 350 por R$ 182",
+          link: "https://123milhas.com/"
+        },
+        {
+          destination: "Petrolina",
+          badge: "-54%",
+          priceFrom: "R$ 474",
+          priceTo: "R$ 218",
+          summary: "De R$ 474 por R$ 218",
+          link: "https://123milhas.com/"
+        },
+        {
+          destination: "Fortaleza",
+          badge: "-22%",
+          priceFrom: "R$ 401",
+          priceTo: "R$ 312",
+          summary: "De R$ 401 por R$ 312",
+          link: "https://123milhas.com/"
+        }
+      ];
+      for (const fb of curatedCards) {
+        if (!seenDest.has(fb.destination.toLowerCase())) {
+          seenDest.add(fb.destination.toLowerCase());
+          cards.push(fb);
+        }
+      }
+      if (minFlightValue) {
+        cards.push({
+          destination: "Voos Promo 123Milhas",
+          badge: "A PARTIR DE",
+          priceFrom: "",
+          priceTo: `R$ ${minFlightValue}`,
+          summary: `Passagens a\xE9reas a partir de R$ ${minFlightValue} \u2022 Hot\xE9is R$ ${minHotelValue} \u2022 Pacotes 3 di\xE1rias R$ ${minPackageValue}`,
+          link: "https://123milhas.com/promo123/produto-categoria/voo-promo/"
+        });
+      }
+      const payload = {
+        headline,
+        minFlightValue,
+        minHotelValue,
+        minPackageValue,
+        updatedAt: Date.now(),
+        cards
+      };
+      const body = JSON.stringify(payload);
+      apiResponseCache.set(cacheKey, { body, ts: Date.now() });
+      res.end(body);
       return;
     }
     next();
