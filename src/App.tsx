@@ -132,12 +132,12 @@ export default function App() {
       {/* PRESENTES CAINDO DO TRENÓ PELA TELA */}
       <div id="santaGiftsLayer" className="santa-gifts-layer" aria-hidden="true" />
 
-      {/* PAPAI NOEL COM TRENÓ E 4 RENAS NO CHÃO DO PLAYER + VOO PELO SITE */}
+      {/* PAPAI NOEL COM TRENÓ E 2 RENAS NO CHÃO DO PLAYER + VOO PELO SITE */}
       <div id="flyingSantaOverlay" className="flying-santa-overlay" aria-hidden="true">
         <div className="flying-santa-mover">
           <div id="flyingSantaBubble" className="flying-santa-bubble">Feliz Natal!</div>
           <div className="flying-santa-flip-unit">
-            <svg viewBox="0 0 340 84" className="flying-santa-svg">
+            <svg viewBox="0 0 264 84" className="flying-santa-svg">
               <defs>
                 <linearGradient id="sleighBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#ef4444" />
@@ -151,139 +151,256 @@ export default function App() {
                 </linearGradient>
                 <linearGradient id="santaCoatGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#ef4444" />
-                  <stop offset="100%" stopColor="#b91c1c" />
+                  <stop offset="100%" stopColor="#991b1b" />
+                </linearGradient>
+                <linearGradient id="santaHatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#ef4444" />
+                  <stop offset="55%" stopColor="#dc2626" />
+                  <stop offset="100%" stopColor="#7f1d1d" />
                 </linearGradient>
                 <linearGradient id="lightTrailGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="rgba(255,223,0,0)" />
-                  <stop offset="50%" stopColor="rgba(253,224,71,0.42)" />
-                  <stop offset="100%" stopColor="rgba(255,255,255,0.72)" />
+                  <stop offset="35%" stopColor="rgba(253,224,71,0.72)" />
+                  <stop offset="75%" stopColor="rgba(254,240,138,0.95)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,1)" />
                 </linearGradient>
               </defs>
 
-              {/* SUAVE RASTRO DOURADO DO TRENÓ (VISÍVEL APENAS DURANTE O VOO) */}
+              {/* RASTRO MÁGICO FORTE DOURADO E ESTRELAS ATRÁS DO TRENÓ (VISÍVEL DURANTE O VOO) */}
               <g className="xmas-sparkle-trail">
-                <path d="M-18 65 Q10 60 36 63" stroke="url(#lightTrailGrad)" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-                <path d="M-8 55 Q16 51 38 54" stroke="url(#lightTrailGrad)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-                <circle cx="20" cy="56" r="1.8" fill="#fde047" />
-                <circle cx="7" cy="62" r="1.5" fill="#ffffff" />
-                <circle cx="-4" cy="58" r="1.3" fill="#fde047" />
+                <path d="M-46 66 Q-10 61 36 63" stroke="url(#lightTrailGrad)" strokeWidth="4.6" strokeLinecap="round" fill="none" />
+                <path d="M-38 56 Q-6 50 38 54" stroke="url(#lightTrailGrad)" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+                <path d="M-30 46 Q0 42 35 46" stroke="url(#lightTrailGrad)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+                <path d="M-24 72 Q6 69 34 71" stroke="url(#lightTrailGrad)" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+                <path d="M16 49 L18 53 L22 54.5 L18 56 L16 60 L14 56 L10 54.5 L14 53 Z" fill="#fef08a" />
+                <path d="M-2 56 L-0.5 59.5 L3 61 L-0.5 62.5 L-2 66 L-3.5 62.5 L-7 61 L-3.5 59.5 Z" fill="#ffffff" />
+                <path d="M-18 48 L-16.8 51 L-14 52 L-16.8 53 L-18 56 L-19.2 53 L-22 52 L-19.2 51 Z" fill="#fde047" />
+                <circle cx="26" cy="59" r="2.3" fill="#ffffff" />
+                <circle cx="8" cy="48" r="2.0" fill="#fde047" />
+                <circle cx="-11" cy="65" r="1.9" fill="#fef08a" />
+                <circle cx="-26" cy="58" r="1.7" fill="#ffffff" />
+                <circle cx="-35" cy="63" r="1.4" fill="#fde047" />
               </g>
 
               {/* TRENÓ + SACO DE PRESENTES + PAPAI NOEL */}
               <g>
                 {/* Patins dourados do trenó apoiados exatamente no chão (y = 74) */}
-                <path d="M32 74 L105 74 Q117 74 118 62 Q118 56 112 57" stroke="url(#sleighGoldGrad)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-                <line x1="48" y1="65" x2="46" y2="74" stroke="#eab308" strokeWidth="2.4" strokeLinecap="round" />
-                <line x1="90" y1="65" x2="92" y2="74" stroke="#eab308" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M26 74 L103 74 Q115 74 116 62 Q116 56 110 57" stroke="url(#sleighGoldGrad)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                <line x1="44" y1="65" x2="42" y2="74" stroke="#eab308" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="88" y1="65" x2="90" y2="74" stroke="#eab308" strokeWidth="2.4" strokeLinecap="round" />
 
                 {/* Saco de presentes atrás do Papai Noel */}
-                <path d="M39 51 C35 39 42 30 53 32 C60 34 62 45 58 53 Z" fill="#15803d" stroke="#14532d" strokeWidth="1.2" />
-                <path d="M44 33 Q50 37 56 33" stroke="#facc15" strokeWidth="1.4" fill="none" />
-                <rect x="44" y="26" width="8" height="8" rx="1.2" fill="#facc15" transform="rotate(-14 48 30)" />
-                <line x1="48" y1="26" x2="48" y2="34" stroke="#dc2626" strokeWidth="1.3" transform="rotate(-14 48 30)" />
-                <rect x="52" y="29" width="7" height="7" rx="1.1" fill="#38bdf8" transform="rotate(12 55 32)" />
-                <line x1="55.5" y1="29" x2="55.5" y2="36" stroke="#ffffff" strokeWidth="1.2" transform="rotate(12 55 32)" />
+                <path d="M35 51 C31 39 38 30 49 32 C56 34 58 45 54 53 Z" fill="#15803d" stroke="#14532d" strokeWidth="1.2" />
+                <path d="M40 33 Q46 37 52 33" stroke="#facc15" strokeWidth="1.4" fill="none" />
+                <rect x="40" y="26" width="8" height="8" rx="1.2" fill="#facc15" transform="rotate(-14 44 30)" />
+                <line x1="44" y1="26" x2="44" y2="34" stroke="#dc2626" strokeWidth="1.3" transform="rotate(-14 44 30)" />
+                <rect x="48" y="29" width="7" height="7" rx="1.1" fill="#38bdf8" transform="rotate(12 51 32)" />
+                <line x1="51.5" y1="29" x2="51.5" y2="36" stroke="#ffffff" strokeWidth="1.2" transform="rotate(12 51 32)" />
 
-                {/* Papai Noel detalhado sentado no trenó */}
-                {/* Corpo / Casaco vermelho */}
-                <path d="M62 52 C62 41 67 36 75 36 C83 36 86 42 86 52 Z" fill="url(#santaCoatGrad)" />
-                {/* Cinto preto e fivela dourada */}
-                <rect x="64" y="47" width="21" height="2.6" rx="1" fill="#1e293b" />
-                <rect x="74" y="46.4" width="4.4" height="3.8" rx="0.8" fill="none" stroke="#facc15" strokeWidth="1.2" />
-                {/* Gola de pele branca */}
-                <ellipse cx="75" cy="36.5" rx="8.5" ry="2.4" fill="#ffffff" />
+                {/* POSE PARADO NO CHÃO DO PLAYER: OLHANDO PARA A TELA E DANDO TCHAU */}
+                <g className="santa-pose-rest">
+                  {/* Corpo frontal com casaco vermelho, faixa branca de pele e cinto */}
+                  <path d="M60 52 C60 40 65 36 74 36 C83 36 88 40 88 52 Z" fill="url(#santaCoatGrad)" />
+                  <rect x="72" y="37" width="4" height="15" rx="1.4" fill="#f8fafc" />
+                  <rect x="61.5" y="46.8" width="25" height="2.6" rx="1" fill="#1e293b" />
+                  <rect x="71.6" y="46.2" width="4.8" height="3.8" rx="0.8" fill="none" stroke="#facc15" strokeWidth="1.2" />
+                  <ellipse cx="74" cy="36.5" rx="9.2" ry="2.5" fill="#ffffff" />
 
-                {/* Braço traseiro acenando quando parado em cima do player */}
-                <g className="santa-waving-arm">
-                  <path d="M77 39 Q86 31 89 23" stroke="#dc2626" strokeWidth="4.2" strokeLinecap="round" fill="none" />
-                  <circle cx="89.5" cy="22.5" r="2.5" fill="#ffffff" />
+                  {/* Braço esquerdo segurando suavemente as rédeas */}
+                  <path d="M64 41 Q76 44 89 42" stroke="#b91c1c" strokeWidth="3.8" strokeLinecap="round" fill="none" />
+                  <circle cx="89.5" cy="42" r="2.2" fill="#ffffff" />
+
+                  {/* Braço direito levantado acenando tchau para o usuário */}
+                  <g className="santa-waving-arm">
+                    <path d="M82 39 Q89 31 92 22" stroke="#dc2626" strokeWidth="4.1" strokeLinecap="round" fill="none" />
+                    <circle cx="92.4" cy="21.4" r="2.6" fill="#ffffff" />
+                  </g>
+
+                  {/* Cabeça frontal olhando diretamente para o usuário */}
+                  <circle cx="67.2" cy="28.8" r="1.7" fill="#fdba74" />
+                  <circle cx="80.8" cy="28.8" r="1.7" fill="#fdba74" />
+                  <circle cx="74" cy="28.5" r="7.0" fill="#fed7aa" />
+                  {/* Olhos expressivos e sobrancelhas brancas */}
+                  <circle cx="71.5" cy="27.2" r="1.05" fill="#1e293b" />
+                  <circle cx="76.5" cy="27.2" r="1.05" fill="#1e293b" />
+                  <circle cx="71.8" cy="26.9" r="0.35" fill="#ffffff" />
+                  <circle cx="76.8" cy="26.9" r="0.35" fill="#ffffff" />
+                  <path d="M69.8 25.3 Q71.5 24.4 73.1 25.3" stroke="#ffffff" strokeWidth="1.15" strokeLinecap="round" fill="none" />
+                  <path d="M74.9 25.3 Q76.5 24.4 78.2 25.3" stroke="#ffffff" strokeWidth="1.15" strokeLinecap="round" fill="none" />
+                  {/* Bochechas rosadas e nariz alegre */}
+                  <circle cx="69.8" cy="29.6" r="1.45" fill="#fda4af" opacity="0.72" />
+                  <circle cx="78.2" cy="29.6" r="1.45" fill="#fda4af" opacity="0.72" />
+                  <circle cx="74" cy="29.1" r="1.25" fill="#fb7185" />
+                  {/* Barba cheia fofa, sorriso e bigode */}
+                  <path d="M66.8 29.8 C66.8 36.2 70 40.5 74 40.8 C78 40.5 81.2 36.2 81.2 29.8 Q77.6 32.2 74 31.4 Q70.4 32.2 66.8 29.8 Z" fill="#ffffff" />
+                  <path d="M71.5 32.4 Q74 34.4 76.5 32.4" stroke="#be123c" strokeWidth="1.15" strokeLinecap="round" fill="none" />
+                  <path d="M69.2 31.0 Q71.8 29.6 74 30.8 Q76.2 29.6 78.8 31.0" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" fill="none" />
+
+                  {/* Gorro de Papai Noel melhorado */}
+                  <path d="M66.4 24.4 C67.0 14.0 73.5 10.6 79.4 13.4 C83.4 15.3 84.8 19.6 88.4 19.8 C85.8 22.0 83.2 22.8 81.6 24.4 Z" fill="url(#santaHatGrad)" />
+                  <path d="M71.5 15.2 Q76.5 14.2 80.5 18.2" stroke="#fca5a5" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.55" />
+                  <path d="M65.6 24.2 Q74 22.2 82.4 24.2 Q83.0 26.8 74 26.2 Q65.0 26.8 65.6 24.2 Z" fill="#ffffff" />
+                  <circle cx="88.6" cy="19.6" r="2.7" fill="#ffffff" />
+                  <circle cx="89.4" cy="18.9" r="1.4" fill="#f8fafc" />
                 </g>
 
-                {/* Cabeça e rosto voltados para a direita */}
-                <circle cx="75.5" cy="29" r="6.8" fill="#fed7aa" />
-                {/* Bochecha rosada e olho */}
-                <circle cx="78.8" cy="30.2" r="1.4" fill="#fda4af" opacity="0.7" />
-                <circle cx="78.6" cy="27.6" r="1.0" fill="#1e293b" />
-                <path d="M76.5 25.6 Q78.6 24.8 80.4 25.8" stroke="#ffffff" strokeWidth="1.1" strokeLinecap="round" fill="none" />
-                {/* Barba fofa e bigode */}
-                <path d="M69 29.5 Q70 39 76.5 39.5 Q82.5 38.5 82.8 30.8 Q79.5 32.5 76 31.8 Q72 32.5 69 29.5 Z" fill="#ffffff" />
-                <path d="M74.5 30.8 Q78 29.5 82.4 31.4" stroke="#f8fafc" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-                {/* Gorro clássico do Papai Noel */}
-                <path d="M68.5 25 Q75.5 13.5 82.5 25 Z" fill="#dc2626" />
-                <path d="M69 24 Q67 16 61 20.5" stroke="#dc2626" strokeWidth="3.6" fill="none" strokeLinecap="round" />
-                <circle cx="60.5" cy="20.8" r="2.5" fill="#ffffff" />
-                <rect x="68" y="23.5" width="15" height="3" rx="1.5" fill="#ffffff" />
+                {/* POSE ANDANDO / VOANDO: OLHANDO PARA A FRENTE, SEGURANDO RÉDEAS E JOGANDO PRESENTES */}
+                <g className="santa-pose-move">
+                  {/* Braço direito animado pegando presentes no saco e jogando durante o voo */}
+                  <g className="santa-throwing-arm">
+                    <path d="M70 39 Q63 34 58 27" stroke="#dc2626" strokeWidth="3.8" strokeLinecap="round" fill="none" />
+                    <circle cx="57.6" cy="26.6" r="2.3" fill="#ffffff" />
+                    <g className="santa-throwing-gift-box">
+                      <rect x="51.8" y="19.6" width="7.2" height="7.2" rx="1.2" fill="#facc15" stroke="#b45309" strokeWidth="0.6" />
+                      <line x1="55.4" y1="19.6" x2="55.4" y2="26.8" stroke="#dc2626" strokeWidth="1.4" />
+                      <line x1="51.8" y1="23.2" x2="59.0" y2="23.2" stroke="#dc2626" strokeWidth="1.3" />
+                    </g>
+                  </g>
 
-                {/* Braço dianteiro segurando as rédeas */}
-                <path d="M74 41 Q82 43 91 42" stroke="#b91c1c" strokeWidth="4" strokeLinecap="round" fill="none" />
-                <circle cx="91.5" cy="42" r="2.3" fill="#ffffff" />
+                  {/* Corpo levemente inclinado para frente */}
+                  <path d="M61 52 C61 40 66 36 74.5 36 C82.5 36 86.5 41 86.5 52 Z" fill="url(#santaCoatGrad)" />
+                  <rect x="63" y="46.8" width="22" height="2.6" rx="1" fill="#1e293b" />
+                  <rect x="74.2" y="46.2" width="4.4" height="3.8" rx="0.8" fill="none" stroke="#facc15" strokeWidth="1.2" />
+                  <ellipse cx="74.5" cy="36.5" rx="8.6" ry="2.4" fill="#ffffff" />
+
+                  {/* Cabeça e rosto voltados para a frente (olhando as renas) */}
+                  <circle cx="75.5" cy="28.6" r="6.9" fill="#fed7aa" />
+                  <circle cx="78.8" cy="29.8" r="1.45" fill="#fda4af" opacity="0.72" />
+                  <circle cx="78.6" cy="27.2" r="1.05" fill="#1e293b" />
+                  <circle cx="78.9" cy="26.9" r="0.35" fill="#ffffff" />
+                  <path d="M76.6 25.3 Q78.6 24.5 80.5 25.4" stroke="#ffffff" strokeWidth="1.15" strokeLinecap="round" fill="none" />
+                  <circle cx="82.1" cy="29.1" r="1.25" fill="#fb7185" />
+                  {/* Barba e bigode esvoaçantes */}
+                  <path d="M68.8 29.4 C69.2 36.8 73.2 40.4 77.2 40.2 C81.0 39.8 82.8 35.4 82.6 30.8 Q79.4 32.4 76 31.6 Q72 32.4 68.8 29.4 Z" fill="#ffffff" />
+                  <path d="M74.4 30.7 Q78.2 29.4 82.5 31.2" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" fill="none" />
+
+                  {/* Gorro curvado para trás melhorado com barra macia e pompom */}
+                  <path d="M68.2 24.4 C69.5 14.2 75.5 11.4 82.4 24.4 Z" fill="url(#santaHatGrad)" />
+                  <path d="M70.4 17.5 C67.0 13.6 62.0 14.8 58.6 19.0 C61.8 20.6 65.5 20.4 68.8 22.8 Z" fill="url(#santaHatGrad)" />
+                  <path d="M72.0 15.8 Q76.5 15.0 79.4 19.0" stroke="#fca5a5" strokeWidth="1.05" strokeLinecap="round" fill="none" opacity="0.55" />
+                  <path d="M67.4 24.2 Q75.4 22.2 83.2 24.2 Q83.6 26.8 75.4 26.2 Q67.0 26.8 67.4 24.2 Z" fill="#ffffff" />
+                  <circle cx="58.0" cy="19.2" r="2.8" fill="#ffffff" />
+                  <circle cx="57.2" cy="18.6" r="1.4" fill="#f8fafc" />
+
+                  {/* Braço esquerdo segurando firme as rédeas */}
+                  <path d="M73 41 Q82 43.2 91 42" stroke="#b91c1c" strokeWidth="4.0" strokeLinecap="round" fill="none" />
+                  <circle cx="91.5" cy="42" r="2.3" fill="#ffffff" />
+                </g>
 
                 {/* Corpo do trenó com acabamento dourado */}
-                <path d="M35 49 C36 63 46 66 67 66 L98 66 C108 66 112 56 108 46 C99 49 94 52 83 52 L57 52 C48 52 41 48 35 49 Z" fill="url(#sleighBodyGrad)" stroke="url(#sleighGoldGrad)" strokeWidth="2.2" />
-                <path d="M44 58 Q72 62 102 55" stroke="#fde047" strokeWidth="1.4" fill="none" opacity="0.85" />
+                <path d="M31 49 C32 63 42 66 64 66 L96 66 C106 66 110 56 106 46 C97 49 92 52 81 52 L53 52 C44 52 37 48 31 49 Z" fill="url(#sleighBodyGrad)" stroke="url(#sleighGoldGrad)" strokeWidth="2.2" />
+                <path d="M40 58 Q69 62 100 55" stroke="#fde047" strokeWidth="1.4" fill="none" opacity="0.85" />
               </g>
 
-              {/* RÉDEAS DOURADAS LIGANDO A MÃO DO PAPAI NOEL ÀS 4 RENAS */}
-              <path d="M92 42 Q128 49 162 47" stroke="#fde047" strokeWidth="1.15" fill="none" opacity="0.92" />
-              <path d="M92 42 Q144 54 189 48" stroke="#fde047" strokeWidth="1.15" fill="none" opacity="0.92" />
-              <path d="M162 47 Q204 46 243 47" stroke="#fde047" strokeWidth="1.05" fill="none" opacity="0.88" />
-              <path d="M189 48 Q232 49 271 48" stroke="#fde047" strokeWidth="1.05" fill="none" opacity="0.88" />
+              {/* RÉDEAS E TIRANTES DOURADOS LIGANDO O TRENÓ ÀS 2 RENAS ENCORPADAS */}
+              <path d="M91 42 Q126 48 160 47" stroke="#fde047" strokeWidth="1.2" fill="none" opacity="0.92" />
+              <path d="M160 47 Q189 48 218 47" stroke="#fde047" strokeWidth="1.15" fill="none" opacity="0.90" />
+              <path d="M111 58 Q133 56 156 52" stroke="#d97706" strokeWidth="1.3" fill="none" opacity="0.85" />
+              <path d="M160 52 Q187 55 214 52" stroke="#d97706" strokeWidth="1.25" fill="none" opacity="0.85" />
 
-              {/* PAR TRASEIRO DE 2 RENAS APOIADAS NO CHÃO DO PLAYER (y = 74) */}
+              {/* PAR DE 2 CARIBUS ENCORPADOS, ATLÉTICOS E MUSCULOSOS (NÃO GORDOS, CASCOS EM y = 74) */}
               <g className="reindeer-pair-back">
-                {/* Rena 1 */}
-                <g transform="translate(133, 38)">
-                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#5c280a" strokeWidth="2.2" strokeLinecap="round" />
-                  <ellipse cx="16.5" cy="18" rx="10.5" ry="5.6" fill="#7c2d12" />
-                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
-                  <path d="M23 16 L27 9 L30 9" stroke="#7c2d12" strokeWidth="4.3" strokeLinecap="round" fill="none" />
-                  <ellipse cx="29.5" cy="9" rx="4.6" ry="3.1" fill="#9a3412" />
-                  <path d="M26 5.5 L24 0 M26.5 3.5 L28.5 0 M28 5.5 L30.5 1.5" stroke="#d97706" strokeWidth="1.35" strokeLinecap="round" fill="none" />
-                  <path d="M23 13 L25.5 19" stroke="#b91c1c" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="25.8" cy="19.5" r="1.3" fill="#facc15" />
-                  <circle cx="33.8" cy="8.8" r="1.2" fill="#291003" />
-                </g>
+                {/* Caribu 1 (Traseiro) */}
+                <g transform="translate(126, 26)">
+                  {/* Chifre traseiro */}
+                  <path d="M36.5 8.5 C35.5 4.0 33.2 -1.0 35.6 -5.0 C37.0 -7.2 39.8 -7.2 41.0 -5.6 M36.0 4.6 Q39.0 3.0 41.0 3.6 M35.5 0.4 Q38.4 -1.4 39.8 -0.4" stroke="#e5c896" strokeWidth="1.4" strokeLinecap="round" fill="none" />
 
-                {/* Rena 2 */}
-                <g transform="translate(160, 39)">
-                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#6b2f10" strokeWidth="2.2" strokeLinecap="round" />
-                  <ellipse cx="16.5" cy="18" rx="10.8" ry="5.7" fill="#854d0e" />
-                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
-                  <path d="M23 16 L27 9 L30 9" stroke="#854d0e" strokeWidth="4.3" strokeLinecap="round" fill="none" />
-                  <ellipse cx="29.5" cy="9" rx="4.6" ry="3.1" fill="#a16207" />
-                  <path d="M26 5.5 L24 0 M26.5 3.5 L28.5 0 M28 5.5 L30.5 1.5" stroke="#eab308" strokeWidth="1.35" strokeLinecap="round" fill="none" />
-                  <path d="M23 13 L25.5 19" stroke="#15803d" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="25.8" cy="19.5" r="1.3" fill="#facc15" />
-                  <circle cx="33.8" cy="8.8" r="1.2" fill="#291003" />
+                  {/* Pernas do plano de fundo */}
+                  <g className="reindeer-leg reindeer-leg-b">
+                    <path d="M12.2 29.4 C11.4 34.0 10.6 38.0 10.4 41.2 L12.4 46.8 L15.0 46.8 L13.4 40.8 C15.2 37.6 17.2 33.8 17.0 29.4 Z" fill="#5c280a" />
+                    <path d="M12.0 46.4 L15.6 46.4 L16.2 48.0 L11.6 48.0 Z" fill="#1f0d03" />
+                  </g>
+                  <g className="reindeer-leg reindeer-leg-a">
+                    <path d="M29.8 29.8 C30.0 34.4 30.4 38.4 31.0 41.4 L31.6 46.8 L34.2 46.8 L33.6 41.0 C34.2 37.6 35.0 33.6 34.8 29.8 Z" fill="#5c280a" />
+                    <path d="M31.2 46.4 L34.8 46.4 L35.4 48.0 L30.8 48.0 Z" fill="#1f0d03" />
+                  </g>
+
+                  {/* Rabo curto erguido */}
+                  <path d="M8.0 24.0 C4.8 22.4 3.8 19.6 5.0 17.8 C6.4 18.2 8.4 20.6 9.6 23.0 Z" fill="#7c2d12" />
+                  <path d="M5.6 22.2 C4.6 20.6 4.4 19.0 5.0 17.8 C6.0 18.6 6.8 20.2 7.4 22.2 Z" fill="#fef3c7" />
+
+                  {/* Corpo atlético e encorpado (peito forte, cintura firme sem barriga) */}
+                  <path d="M7.6 29.0 C6.4 22.4 9.6 18.6 15.6 19.2 C21.2 19.8 25.0 17.8 30.8 18.0 C36.2 18.2 39.2 22.8 37.6 29.0 C35.8 33.2 31.4 33.4 26.8 31.6 C21.4 29.8 16.4 31.6 11.4 31.2 C9.2 31.0 8.2 30.0 7.6 29.0 Z" fill="#7c2d12" />
+                  <path d="M14.0 30.8 Q21.5 29.6 29.5 31.6" stroke="#fde68a" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.72" />
+
+                  {/* Pescoço forte erguido + juba firme creme de caribu */}
+                  <path d="M27.6 23.4 C29.8 17.2 32.0 12.8 33.8 10.0 L39.8 11.8 C38.0 16.4 36.6 22.2 34.8 30.2 Z" fill="#7c2d12" />
+                  <path d="M35.4 14.4 C38.2 16.2 39.4 19.2 37.6 21.4 C38.8 23.4 37.8 26.4 35.4 28.2 C36.0 30.0 34.2 31.8 31.8 31.4 C30.0 29.0 30.4 24.0 32.4 19.6 C33.4 17.0 34.4 15.2 35.4 14.4 Z" fill="#fef3c7" />
+
+                  {/* Coleira natalina com guizo */}
+                  <path d="M30.2 19.0 L36.4 23.4" stroke="#15803d" strokeWidth="2.8" strokeLinecap="round" />
+                  <circle cx="36.8" cy="24.0" r="1.9" fill="#facc15" stroke="#92400e" strokeWidth="0.5" />
+
+                  {/* Pernas do primeiro plano */}
+                  <g className="reindeer-leg reindeer-leg-a">
+                    <path d="M9.0 29.4 C8.2 34.0 7.4 38.0 7.2 41.2 L9.2 46.8 L11.8 46.8 L10.2 40.8 C12.0 37.6 14.0 33.8 13.8 29.4 Z" fill="#7c2d12" />
+                    <path d="M8.8 46.4 L12.4 46.4 L13.0 48.0 L8.4 48.0 Z" fill="#1f0d03" />
+                  </g>
+                  <g className="reindeer-leg reindeer-leg-b">
+                    <path d="M26.8 29.8 C27.0 34.4 27.4 38.4 28.0 41.4 L28.6 46.8 L31.2 46.8 L30.6 41.0 C31.2 37.6 32.0 33.6 31.8 29.8 Z" fill="#7c2d12" />
+                    <path d="M28.2 46.4 L31.8 46.4 L32.4 48.0 L27.8 48.0 Z" fill="#1f0d03" />
+                  </g>
+
+                  {/* Cabeça nobre de caribu */}
+                  <path d="M33.0 9.8 Q30.2 5.2 33.4 6.4 Q35.0 7.8 34.6 10.2 Z" fill="#5c280a" />
+                  <path d="M32.4 10.2 C33.4 6.8 37.6 6.4 41.2 8.2 C43.8 9.4 46.6 9.6 48.0 11.0 C48.8 11.8 48.6 13.6 47.4 14.4 C45.8 15.2 42.2 15.2 39.4 14.8 C35.8 14.4 33.2 13.4 32.4 10.2 Z" fill="#9a3412" />
+                  <path d="M44.0 11.0 C46.0 11.0 47.6 11.6 47.4 13.0 C47.0 14.0 45.0 14.2 43.4 13.8 Z" fill="#fde68a" opacity="0.65" />
+                  <path d="M34.4 9.4 Q32.4 4.0 36.0 5.8 Q37.4 7.6 36.4 9.8 Z" fill="#9a3412" />
+                  <path d="M34.8 8.6 Q33.8 6.0 35.6 6.8" stroke="#fecdd3" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+                  <circle cx="39.4" cy="9.8" r="1.1" fill="#1e1b4b" />
+                  <circle cx="39.7" cy="9.5" r="0.35" fill="#ffffff" />
+                  <ellipse cx="47.8" cy="11.6" rx="1.45" ry="1.25" fill="#291003" />
+
+                  {/* Chifre dianteiro com pala frontal */}
+                  <path d="M35.8 7.8 C34.2 2.8 31.2 -2.2 34.4 -6.6 C36.2 -9.2 39.8 -9.4 41.2 -7.2 M35.0 3.8 C38.0 1.8 40.6 2.6 42.0 3.8 M34.2 -1.2 C37.2 -3.4 39.8 -3.0 41.0 -1.4 M35.6 -5.8 C34.0 -8.4 35.6 -9.8 37.6 -9.6 M36.8 5.8 C39.4 5.2 41.0 6.2 41.6 7.8" stroke="#f5deb3" strokeWidth="1.55" strokeLinecap="round" fill="none" />
                 </g>
               </g>
 
-              {/* PAR DIANTEIRO DE 2 RENAS LÍDERES APOIADAS NO CHÃO DO PLAYER (y = 74) */}
               <g className="reindeer-pair-front">
-                {/* Rena 3 */}
-                <g transform="translate(214, 38)">
-                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#6b2f10" strokeWidth="2.2" strokeLinecap="round" />
-                  <ellipse cx="16.5" cy="18" rx="10.5" ry="5.6" fill="#92400e" />
-                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
-                  <path d="M23 16 L27 9 L30 9" stroke="#92400e" strokeWidth="4.3" strokeLinecap="round" fill="none" />
-                  <ellipse cx="29.5" cy="9" rx="4.6" ry="3.1" fill="#b45309" />
-                  <path d="M26 5.5 L24 0 M26.5 3.5 L28.5 0 M28 5.5 L30.5 1.5" stroke="#f59e0b" strokeWidth="1.35" strokeLinecap="round" fill="none" />
-                  <path d="M23 13 L25.5 19" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="25.8" cy="19.5" r="1.3" fill="#facc15" />
-                  <circle cx="33.8" cy="8.8" r="1.2" fill="#291003" />
-                </g>
+                {/* Caribu 2 (Líder da frente - nariz vermelho clássico sem piscar) */}
+                <g transform="translate(184, 26)">
+                  <path d="M36.5 8.5 C35.5 4.0 33.2 -1.0 35.6 -5.0 C37.0 -7.2 39.8 -7.2 41.0 -5.6 M36.0 4.6 Q39.0 3.0 41.0 3.6 M35.5 0.4 Q38.4 -1.4 39.8 -0.4" stroke="#ebd3a2" strokeWidth="1.4" strokeLinecap="round" fill="none" />
 
-                {/* Rena 4 (Líder da frente - sem luzes piscando) */}
-                <g transform="translate(242, 39)">
-                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#6b2f10" strokeWidth="2.3" strokeLinecap="round" />
-                  <ellipse cx="17" cy="18" rx="11" ry="5.8" fill="#a16207" />
-                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
-                  <path d="M23.5 16 L27.5 9 L30.5 9" stroke="#a16207" strokeWidth="4.5" strokeLinecap="round" fill="none" />
-                  <ellipse cx="30" cy="9" rx="4.8" ry="3.2" fill="#b45309" />
-                  <path d="M26.5 5.5 L24.5 0 M27 3.5 L29 0 M28.5 5.5 L31 1.5" stroke="#facc15" strokeWidth="1.4" strokeLinecap="round" fill="none" />
-                  <path d="M23.5 13 L26 19" stroke="#dc2626" strokeWidth="2.1" strokeLinecap="round" />
-                  <circle cx="26.3" cy="19.5" r="1.4" fill="#facc15" />
-                  <circle cx="34.5" cy="8.8" r="1.5" fill="#dc2626" />
+                  <g className="reindeer-leg reindeer-leg-b">
+                    <path d="M12.2 29.4 C11.4 34.0 10.6 38.0 10.4 41.2 L12.4 46.8 L15.0 46.8 L13.4 40.8 C15.2 37.6 17.2 33.8 17.0 29.4 Z" fill="#6d3209" />
+                    <path d="M12.0 46.4 L15.6 46.4 L16.2 48.0 L11.6 48.0 Z" fill="#1f0d03" />
+                  </g>
+                  <g className="reindeer-leg reindeer-leg-a">
+                    <path d="M29.8 29.8 C30.0 34.4 30.4 38.4 31.0 41.4 L31.6 46.8 L34.2 46.8 L33.6 41.0 C34.2 37.6 35.0 33.6 34.8 29.8 Z" fill="#6d3209" />
+                    <path d="M31.2 46.4 L34.8 46.4 L35.4 48.0 L30.8 48.0 Z" fill="#1f0d03" />
+                  </g>
+
+                  <path d="M8.0 24.0 C4.8 22.4 3.8 19.6 5.0 17.8 C6.4 18.2 8.4 20.6 9.6 23.0 Z" fill="#92400e" />
+                  <path d="M5.6 22.2 C4.6 20.6 4.4 19.0 5.0 17.8 C6.0 18.6 6.8 20.2 7.4 22.2 Z" fill="#fef3c7" />
+
+                  <path d="M7.6 29.0 C6.4 22.4 9.6 18.6 15.6 19.2 C21.2 19.8 25.0 17.8 30.8 18.0 C36.2 18.2 39.2 22.8 37.6 29.0 C35.8 33.2 31.4 33.4 26.8 31.6 C21.4 29.8 16.4 31.6 11.4 31.2 C9.2 31.0 8.2 30.0 7.6 29.0 Z" fill="#92400e" />
+                  <path d="M14.0 30.8 Q21.5 29.6 29.5 31.6" stroke="#fef08a" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.72" />
+
+                  <path d="M27.6 23.4 C29.8 17.2 32.0 12.8 33.8 10.0 L39.8 11.8 C38.0 16.4 36.6 22.2 34.8 30.2 Z" fill="#92400e" />
+                  <path d="M35.4 14.4 C38.2 16.2 39.4 19.2 37.6 21.4 C38.8 23.4 37.8 26.4 35.4 28.2 C36.0 30.0 34.2 31.8 31.8 31.4 C30.0 29.0 30.4 24.0 32.4 19.6 C33.4 17.0 34.4 15.2 35.4 14.4 Z" fill="#fffbeb" />
+
+                  <path d="M30.2 19.0 L36.4 23.4" stroke="#dc2626" strokeWidth="2.8" strokeLinecap="round" />
+                  <circle cx="36.8" cy="24.0" r="1.9" fill="#facc15" stroke="#92400e" strokeWidth="0.5" />
+
+                  <g className="reindeer-leg reindeer-leg-a">
+                    <path d="M9.0 29.4 C8.2 34.0 7.4 38.0 7.2 41.2 L9.2 46.8 L11.8 46.8 L10.2 40.8 C12.0 37.6 14.0 33.8 13.8 29.4 Z" fill="#92400e" />
+                    <path d="M8.8 46.4 L12.4 46.4 L13.0 48.0 L8.4 48.0 Z" fill="#1f0d03" />
+                  </g>
+                  <g className="reindeer-leg reindeer-leg-b">
+                    <path d="M26.8 29.8 C27.0 34.4 27.4 38.4 28.0 41.4 L28.6 46.8 L31.2 46.8 L30.6 41.0 C31.2 37.6 32.0 33.6 31.8 29.8 Z" fill="#92400e" />
+                    <path d="M28.2 46.4 L31.8 46.4 L32.4 48.0 L27.8 48.0 Z" fill="#1f0d03" />
+                  </g>
+
+                  <path d="M33.0 9.8 Q30.2 5.2 33.4 6.4 Q35.0 7.8 34.6 10.2 Z" fill="#78350f" />
+                  <path d="M32.4 10.2 C33.4 6.8 37.6 6.4 41.2 8.2 C43.8 9.4 46.6 9.6 48.0 11.0 C48.8 11.8 48.6 13.6 47.4 14.4 C45.8 15.2 42.2 15.2 39.4 14.8 C35.8 14.4 33.2 13.4 32.4 10.2 Z" fill="#b45309" />
+                  <path d="M44.0 11.0 C46.0 11.0 47.6 11.6 47.4 13.0 C47.0 14.0 45.0 14.2 43.4 13.8 Z" fill="#fef08a" opacity="0.65" />
+                  <path d="M34.4 9.4 Q32.4 4.0 36.0 5.8 Q37.4 7.6 36.4 9.8 Z" fill="#b45309" />
+                  <path d="M34.8 8.6 Q33.8 6.0 35.6 6.8" stroke="#fecdd3" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+                  <circle cx="39.4" cy="9.8" r="1.1" fill="#1e1b4b" />
+                  <circle cx="39.7" cy="9.5" r="0.35" fill="#ffffff" />
+                  <ellipse cx="48.1" cy="11.6" rx="1.65" ry="1.4" fill="#dc2626" />
+
+                  <path d="M35.8 7.8 C34.2 2.8 31.2 -2.2 34.4 -6.6 C36.2 -9.2 39.8 -9.4 41.2 -7.2 M35.0 3.8 C38.0 1.8 40.6 2.6 42.0 3.8 M34.2 -1.2 C37.2 -3.4 39.8 -3.0 41.0 -1.4 M35.6 -5.8 C34.0 -8.4 35.6 -9.8 37.6 -9.6 M36.8 5.8 C39.4 5.2 41.0 6.2 41.6 7.8" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" fill="none" />
                 </g>
               </g>
             </svg>

@@ -226,9 +226,20 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
               'macho vei': 'Macho Véi',
               'sabadao vip': 'Sabadão VIP',
               'the music off time': 'The Music Off Time',
-              'mpb': 'MPB'
+              'mpb': 'MPB',
+              'toca tudo': 'Toca Tudo Líder',
+              'toca tudo lider': 'Toca Tudo Líder',
+              'brasil lider mix': 'Toca Tudo Líder',
+              'jornalismo': 'Jornalismo'
             };
             if (displayMap[norm]) return displayMap[norm];
+            const sortedEntries = Object.entries(displayMap).sort((a, b) => b[0].length - a[0].length);
+            for (const [k, v] of sortedEntries) {
+              if (norm === k || norm.startsWith(`${k} `)) return v;
+            }
+            if (/\bjornalismo\b|^jornal\s+(?:cafe|reporter|conexao|e\s+noticia|radio\s+news)\b/.test(norm)) {
+              return 'Jornalismo';
+            }
             const mpbHints = ['adriana calcanhot', 'almir sater', 'alceu valenca', 'beto guedes', 'caetano ', 'djavan ', 'emilio santiago', 'gal costa acustico'];
             if (mpbHints.some((h) => norm.includes(h)) && !norm.includes('feliz natal')) return 'MPB';
             const discoHints = ['boogie wonderland', 'earth, wind', 'earth , wind', 'earth wind', 'kool & the gang', 'kool and the gang'];
@@ -3359,8 +3370,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
 
   const cleanProgramName = (raw: string): string => {
     if (isBlockedDomainOrAd(raw)) return '';
-    const namedTrack = resolveMpbTrackMeta(raw) || resolveDirectMusicTrackMeta(raw);
-    if (namedTrack) return namedTrack.program;
+    const namedMpb = resolveMpbTrackMeta(raw);
+    if (namedMpb) return namedMpb.program;
     const base = (raw || '')
       .replace(/\.(mp3|m4a|aac|ogg|wav)\b/gi, '')
       .replace(/_/g, ' ')
@@ -3370,6 +3381,18 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       .replace(/\s*[-–|/:]+\s*$/, '')
       .replace(/\s+/g, ' ')
       .trim();
+    const baseNorm = normText(base).replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const sortedEntries = Object.entries(OFFICIAL_PROGRAM_DISPLAY_MAP).sort((a, b) => b[0].length - a[0].length);
+    for (const [key] of sortedEntries) {
+      if (baseNorm === key || baseNorm.startsWith(`${key} `)) {
+        return formatProgramDisplay(base);
+      }
+    }
+    if (/\bjornalismo\b|^jornal\s+(?:cafe|reporter|conexao|e\s+noticia|radio\s+news)\b/i.test(baseNorm)) {
+      return formatProgramDisplay(base);
+    }
+    const namedTrack = resolveDirectMusicTrackMeta(raw);
+    if (namedTrack) return namedTrack.program;
     return formatProgramDisplay(base);
   };
 
@@ -3650,7 +3673,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     }
 
     const trackCombined = `${aNorm} ${sNorm}`.trim();
-    if (/^(?:vin|vinheta|efeitos)\b/i.test(aNorm) || /\b(?:hora certa|feliz natal|anuncie|anucie|campanha)\b/i.test(trackCombined)) {
+    if (/^(?:vin|vinheta|vht|efeitos)\b/i.test(aNorm) || /\b(?:vht|hora certa|feliz natal|anuncie|anucie|campanha|aqui e muito mais musica)\b/i.test(trackCombined)) {
       return true;
     }
     for (const phrase of SPECIFIC_INTERVAL_PHRASES) {
@@ -3695,7 +3718,8 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       'WHITE NOISE', 'PINK NOISE', 'BROWN NOISE', 'ASMR', 'RAIN SOUNDS',
       'NATURE SOUNDS', 'SONS DA NATUREZA', 'BINAURAL', 'CHAKRA', 'REIKI',
       'MINDFULNESS', 'RELAXING MUSIC', 'STUDY MUSIC', 'AMBIENT MUSIC',
-      'RINGTONE', 'TOQUE DE CELULAR', 'SOUND EFFECT', 'SOUND EFFECTS', 'EFEITO SONORO'
+      'RINGTONE', 'TOQUE DE CELULAR', 'SOUND EFFECT', 'SOUND EFFECTS', 'EFEITO SONORO',
+      'JORNALISMO', 'TOCA TUDO', 'JORNAL CAFE', 'REPORTER BRASIL'
     ];
     for (const token of blacklist) {
       if (combined.includes(token)) return false;
@@ -3714,14 +3738,16 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
       .replace(/\s+/g, ' ')
       .trim();
     if (!cleanRaw || cleanRaw.length < 5) return null;
-    if (isBlockedDomainOrAd(cleanRaw)) return null;
+    if (isBlockedDomainOrAd(cleanRaw) || isJournalismProgramName(cleanRaw)) return null;
     const normAll = normalizeScheduleKey(cleanRaw);
     if (!normAll) return null;
+    const progKeys = Object.keys(OFFICIAL_PROGRAM_DISPLAY_MAP);
+    if (progKeys.some((pk) => normAll === pk || normAll.startsWith(`${pk} `))) return null;
     if (
       /^\d+[a-z]?(?:\s+\d+)*$/i.test(normAll) ||
       /^\d+\s*[\.\-–]\s*/.test(cleanRaw) ||
-      /^(?:vin|vinheta|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) ||
-      /\b(?:bloco\w*|spot|vinheta|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal|natalhost|webtv|crie sua|autodj|amaisouvida|mais ouvida|previs)\b/i.test(normAll)
+      /^(?:vin|vinheta|vht|efeitos|campanha|spot|atencao basica|beleza d[ae] mulher|ame seus pets|alimente se bem|amamentacao|acessibilidade)\b/i.test(normAll) ||
+      /\b(?:bloco\w*|spot|vinheta|vht|aqui e muito mais musica|feliz natal|e natal|em clima de natal|natal e ano novo|anuncie|anucie|hora certa|comercial|empresas comigo|afep|afp|santiago fire|raimundo alcateia|convite inspiracao|cantores 0?\d|tomeatitude|dica da dona de casa|viva melhor|cessibilidade|acessibilidade|ouviu falar|depresso|influenza|direito do consumidor|minuto curioso|saude e qualidade|saude dos olhos|alimentacao saudavel|alimente se bem|amamentacao|aleitamentomaterno|atividade fisica|atitudes seguras|agora e lei|beleza da mulher|beleza de mulher|campanha|mp3 028|burllying|cachorro epilepsia|animais marinhos|adulto agua|boa ideia amanezar|pao diario|paodiario|as aventuras de luizinho|80 por hora|sinal|natalhost|webtv|crie sua|autodj|amaisouvida|mais ouvida|previs)\b/i.test(normAll)
     ) {
       return null;
     }
@@ -3733,6 +3759,7 @@ export function registerRadioMetadata(serverOrMiddlewares: any, opts?: { isServe
     let artistPart = sepMatch[1].trim();
     let songPart = sepMatch[2].trim();
     if (!artistPart || !songPart || /^\d+[a-z]?$/i.test(artistPart)) return null;
+    if (isJournalismProgramName(artistPart) || isJournalismProgramName(songPart)) return null;
     if (!isValidServerSong(artistPart, songPart)) return null;
     if (artistPart === artistPart.toUpperCase()) {
       artistPart = artistPart
@@ -12167,7 +12194,7 @@ export function registerExternalServices(middlewares: any) {
         if (req.url && req.url.startsWith('/api/gospel-singers')) {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Access-Control-Allow-Origin', '*');
-          const cacheKey = 'wiki_ccm_singers_br_v1';
+          const cacheKey = 'wiki_ccm_singers_br_v2';
           const cached = apiResponseCache.get(cacheKey);
           if (cached && Date.now() - cached.ts < 6 * 60 * 60 * 1000) {
             res.end(cached.body);
@@ -12232,8 +12259,14 @@ export function registerExternalServices(middlewares: any) {
                     const p = pages[key];
                     if (p?.pageid) {
                       const rawExtract = String(p.extract || '').replace(/\s+/g, ' ').trim();
+                      let formattedExtract = rawExtract;
+                      if (rawExtract.length > 1400) {
+                        const sliced = rawExtract.slice(0, 1400);
+                        const lastPeriod = sliced.lastIndexOf('.');
+                        formattedExtract = lastPeriod > 400 ? sliced.slice(0, lastPeriod + 1) : sliced.trimEnd() + '...';
+                      }
                       pageMetaMap.set(Number(p.pageid), {
-                        extract: rawExtract.slice(0, 420) + (rawExtract.length > 420 ? '...' : ''),
+                        extract: formattedExtract,
                         thumb: String(p?.thumbnail?.source || ''),
                         fullurl: String(p?.fullurl || '')
                       });
