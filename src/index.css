@@ -1195,9 +1195,9 @@ body.site-iniciado .site-abertura-overlay {
   left:0;
   right:0;
   z-index:10000;
-  background:rgba(255,255,255,0.95);
-  backdrop-filter:blur(20px) saturate(180%);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  background:rgba(255,255,255,0.97);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);
   box-shadow:0 8px 30px rgba(0,0,0,0.06);
 }
@@ -1363,8 +1363,8 @@ body.site-iniciado .site-abertura-overlay {
     flex-direction: column;
     align-items: center;
     filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5));
-    width: min(92vw, 340px);
-    max-width: 340px;
+    width: min(96vw, 410px);
+    max-width: 410px;
     min-width: 0;
     box-sizing: border-box;
 }
@@ -1373,7 +1373,7 @@ body.site-iniciado .site-abertura-overlay {
     display: flex !important;
     opacity: 1 !important;
     visibility: visible !important;
-    transform: translateX(-50%) translateY(0) scale(0.70) !important;
+    transform: translateX(-50%) translateY(0) scale(0.68) !important;
     pointer-events: auto !important;
 }
 body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
@@ -1437,7 +1437,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     transition: background 0.4s ease, box-shadow 0.4s ease;
     overflow: visible;
     position: relative;
-    padding: 0 10px;
+    padding: 0 8px;
 }
 .tv-scoreboard.womens-match {
     background: linear-gradient(180deg, #ff2d95, #7a0050) !important;
@@ -1484,18 +1484,18 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     align-items: center;
     height: 100%;
     min-width: 0;
-    overflow: hidden;
-    gap: 8px;
+    overflow: visible;
+    gap: 5px;
 }
 .tv-side-home {
     justify-content: space-between;
-    padding-right: 10px;
-    padding-left: 4px;
+    padding-right: 4px;
+    padding-left: 2px;
 }
 .tv-side-away {
     justify-content: space-between;
-    padding-left: 10px;
-    padding-right: 4px;
+    padding-left: 4px;
+    padding-right: 2px;
 }
 
 .tv-team { 
@@ -1504,15 +1504,17 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     align-items: center; 
     justify-content: center; 
     padding: 0 2px; 
+    flex: 0 0 auto;
     flex-shrink: 0;
-    z-index: 5;
+    z-index: 6;
     position: relative;
     margin: 0;
     max-height: 100%;
+    overflow: visible;
 }
 .tv-logo-box {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1522,24 +1524,25 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     border-radius: 4px;
 }
 .tv-team img {
-    width: 30px;
-    height: 30px;
-    max-width: 30px;
-    max-height: 30px;
+    width: 28px;
+    height: 28px;
+    max-width: 28px;
+    max-height: 28px;
     object-fit: contain;
     border-radius: 0 !important;
     filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65));
+    flex-shrink: 0;
 }
 .tv-fallback-shield {
-    width: 34px;
-    height: 34px;
-    max-width: 34px;
-    max-height: 34px;
+    width: 28px;
+    height: 28px;
+    max-width: 28px;
+    max-height: 28px;
     border-radius: 50%;
     background: linear-gradient(135deg, #ffffff, #94a3b8);
     color: #00102e;
     font-family: 'Sora', sans-serif;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
     display: flex;
     align-items: center;
@@ -1699,21 +1702,25 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 
 .tv-team-row { 
     display: flex; 
-    align-items: center; 
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
     font-family: 'Sora', sans-serif; 
     font-weight: 900; 
-    font-size: 14.5px; 
-    padding: 0 6px; 
+    font-size: 14px; 
+    padding: 0 4px; 
     text-shadow: 0 2px 4px rgba(0,0,0,0.6); 
     z-index: 2; 
-    letter-spacing: 1px;
-    margin: 0 2px;
+    letter-spacing: 0.8px;
+    margin: 0 1px;
 }
 .tv-color-bar { 
     width: 3.5px; 
     height: 22px; 
     border-radius: 99px;
-    margin: 0 5px;
+    margin: 0 3px;
     box-shadow: inset 0 0 4px rgba(0,0,0,0.4); 
     z-index: 2; 
     flex-shrink: 0;
@@ -1725,15 +1732,15 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     display: flex; 
     align-items: center; 
     justify-content: center; 
-    padding: 0 10px; 
-    min-width: 60px;
-    gap: 6px;
+    padding: 0 8px; 
+    min-width: 54px;
+    gap: 5px;
     font-family: 'Sora', sans-serif; 
     font-size: 17px; 
     font-weight: 900; 
     height: 28px;
     border-radius: 7px;
-    margin: 0 10px;
+    margin: 0 6px;
     box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 2px 5px rgba(0,0,0,0.2); 
     z-index: 3; 
     flex-shrink: 0;
@@ -2455,11 +2462,10 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 
 .hero{position:relative;min-height:calc(100vh - 200px);display:flex;flex-direction:column;align-items:center;padding:40px 0 60px;overflow:hidden}
 .hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
-.hero-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.1;animation:float 12s ease-in-out infinite}
+.hero-orb{position:absolute;border-radius:50%;opacity:0.08;pointer-events:none}
 .hero-orb-1{width:500px;height:500px;background:radial-gradient(circle,var(--green),transparent 70%);top:-100px;left:-100px}
-.hero-orb-2{width:600px;height:600px;background:radial-gradient(circle,var(--yellow),transparent 70%);top:0;right:-200px;animation-delay:-4s}
-.hero-orb-3{width:550px;height:550px;background:radial-gradient(circle,var(--blue),transparent 70%);bottom:-200px;left:30%;animation-delay:-8s}
-@keyframes float{0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(40px,-30px) scale(1.08)} 66%{transform:translate(-30px,40px) scale(0.95)}}
+.hero-orb-2{width:600px;height:600px;background:radial-gradient(circle,var(--yellow),transparent 70%);top:0;right:-200px}
+.hero-orb-3{width:550px;height:550px;background:radial-gradient(circle,var(--blue),transparent 70%);bottom:-200px;left:30%}
 .hero-inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:40px;align-items:center;text-align:center;width:100%} 
 @keyframes slideUp{from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)}}
 
@@ -2853,6 +2859,9 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   display: flex;
   align-items: center;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: #06152d;
   border: 1.5px solid rgba(0, 156, 59, 0.5);
   border-radius: 12px;
@@ -2877,7 +2886,9 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   white-space: nowrap;
 }
 .top3-liked-ticker-viewport {
-  flex-grow: 1;
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 0;
   overflow: hidden;
   position: relative;
   height: 100%;
@@ -3516,11 +3527,11 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     min-width: 0;
     width: 100%;
     max-width: 100%;
-    height: 36px;
-    padding: 0 8px !important;
+    height: 40px;
+    padding: 0 6px !important;
     border-radius: 10px;
     box-sizing: border-box;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
   .tv-championship {
     font-size: 8.5px !important;
@@ -3531,44 +3542,50 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     gap: 4px !important;
     min-width: 0 !important;
     flex: 1 1 0px !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
   .tv-side-home {
-    padding: 0 3px 0 4px !important;
-    justify-content: flex-end !important;
+    padding: 0 2px !important;
+    justify-content: space-between !important;
   }
   .tv-side-away {
-    padding: 0 4px 0 3px !important;
-    justify-content: flex-start !important;
+    padding: 0 2px !important;
+    justify-content: space-between !important;
   }
   .tv-team {
     margin: 0 !important;
     padding: 0 1px !important;
+    flex: 0 0 auto !important;
     flex-shrink: 0 !important;
   }
   .tv-logo-box {
-    width: 20px !important;
-    height: 20px !important;
+    width: 24px !important;
+    height: 24px !important;
     flex-shrink: 0 !important;
   }
   .tv-team img {
-    width: 20px !important;
-    height: 20px !important;
+    width: 22px !important;
+    height: 22px !important;
+    max-width: 22px !important;
+    max-height: 22px !important;
     object-fit: contain !important;
   }
   .tv-team-row {
-    font-size: 10px !important;
-    max-width: 56px !important;
+    font-size: 11px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    justify-content: center !important;
     padding: 0 2px !important;
   }
   .tv-score-center {
     padding: 0 6px !important;
     min-width: 48px !important;
-    font-size: 16px !important;
-    margin: 0 2px !important;
+    font-size: 15px !important;
+    margin: 0 3px !important;
   }
   .tv-score-center #tvTime {
     font-size: 9px !important;
@@ -3674,9 +3691,9 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   left: 0;
   right: 0;
   z-index: 9999;
-  background: linear-gradient(180deg, rgba(8, 15, 30, 0.96) 0%, rgba(4, 9, 20, 0.99) 100%);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: linear-gradient(180deg, rgba(8, 15, 30, 0.97) 0%, rgba(4, 9, 20, 0.99) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border-top: none !important;
   border: none !important;
   padding: 6px 0;
@@ -3797,10 +3814,13 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 .db-bars-track .db-bar {
   display: block;
   width: 2.5px;
-  height: 2px;
+  height: 11px;
   border-radius: 1.5px;
   background: #00e676;
-  transition: height 0.08s ease-out, background-color 0.08s ease-out, box-shadow 0.08s ease-out;
+  transform-origin: bottom center;
+  transform: scaleY(0.18);
+  will-change: transform;
+  transition: transform 0.14s ease-out, opacity 0.14s ease-out;
 }
 .db-bars-track .db-bar:nth-child(6),
 .db-bars-track .db-bar:nth-child(7) {
@@ -4353,6 +4373,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   }
   .db-bars-track .db-bar {
     width: 2px !important;
+    height: 9px !important;
   }
   .db-value-text {
     font-size: 8.5px !important;
@@ -4572,9 +4593,65 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 
   /* Guia mi.tv e Top 3 no Celular */
   .mitv-grid-4 { grid-template-columns: 1fr !important; gap: 12px !important; width: 100% !important; }
-  .top3-side-by-side-grid { grid-template-columns: 1fr !important; gap: 14px !important; width: 100% !important; }
-  .top3-liked-ticker-bar { height: 38px !important; }
-  .top3-liked-ticker-tag { font-size: 10px !important; padding: 0 10px !important; }
+  #home-top3-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .top3-side-by-side-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .top3-player-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .top3-meta-info,
+  .top3-votes-box,
+  .top3-card-actions {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .top3-track-name,
+  .top3-artist-name,
+  .top3-album-badge,
+  .top3-album-badge span,
+  .top3-album-name {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    max-width: 100% !important;
+  }
+  .top3-album-badge {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    width: fit-content !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .top3-liked-ticker-bar {
+    height: 38px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .top3-liked-ticker-tag { font-size: 9.5px !important; padding: 0 8px !important; gap: 5px !important; }
+  .top3-liked-ticker-viewport { min-width: 0 !important; width: 0 !important; flex: 1 1 0% !important; overflow: hidden !important; }
   .news-grid { grid-template-columns: 1fr !important; gap: 14px !important; width: 100% !important; }
   .podcast-news-grid { display: flex !important; flex-direction: column !important; gap: 12px !important; width: 100% !important; }
   .podcast-news-large, .podcast-news-small { width: 100% !important; height: 180px !important; }
@@ -4605,10 +4682,10 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .tv-scoreboard-container {
       bottom: 58px !important;
       left: 50% !important;
-      width: min(92vw, 290px) !important;
-      max-width: 290px !important;
+      width: min(96vw, 370px) !important;
+      max-width: 370px !important;
       transform-origin: bottom center !important;
-      transform: translateX(-50%) translateY(14px) scale(0.64) !important;
+      transform: translateX(-50%) translateY(14px) scale(0.66) !important;
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
@@ -4619,25 +4696,30 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
       bottom: 58px !important;
       left: 50% !important;
       transform-origin: bottom center !important;
-      transform: translateX(-50%) translateY(0) scale(0.64) !important;
+      transform: translateX(-50%) translateY(0) scale(0.66) !important;
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
   }
   .tv-scoreboard {
       height: 42px !important;
-      padding: 0 8px !important;
+      padding: 0 6px !important;
+      overflow: visible !important;
   }
   .tv-side {
       gap: 4px !important;
+      overflow: visible !important;
+      min-width: 0 !important;
   }
   .tv-side-home {
-      padding-right: 4px !important;
+      padding-right: 2px !important;
       padding-left: 2px !important;
+      justify-content: space-between !important;
   }
   .tv-side-away {
-      padding-left: 4px !important;
+      padding-left: 2px !important;
       padding-right: 2px !important;
+      justify-content: space-between !important;
   }
   .tv-logo-box {
       width: 24px !important;
@@ -4657,21 +4739,23 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
       font-size: 8.5px !important;
   }
   .tv-scoreboard-container .tv-team-row {
-      min-width: 36px !important;
-      max-width: 48px !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
       padding: 0 2px !important;
+      justify-content: center !important;
   }
   .tv-scoreboard-container .tv-team-abbr {
       font-size: 12px !important;
-      max-width: 46px !important;
+      max-width: 100% !important;
   }
   .tv-score-center {
-      min-width: 54px !important;
+      min-width: 50px !important;
       height: 26px !important;
-      padding: 0 8px !important;
-      margin: 0 6px !important;
+      padding: 0 7px !important;
+      margin: 0 3px !important;
       font-size: 16px !important;
-      gap: 5px !important;
+      gap: 4px !important;
   }
 }
 
@@ -5000,13 +5084,16 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
 /* TOP 3 PLAYER LADO A LADO ABAIXO DO PLACAR */
 .top3-side-by-side-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 @media (max-width: 860px) {
   .top3-side-by-side-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 }
@@ -5017,6 +5104,11 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   padding: 12px 14px 16px 14px;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   position: relative;
@@ -6466,33 +6558,39 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
       E NOMES DOS TIMES AJUSTADOS DENTRO DO QUADRADO
    ========================================================================== */
 .tv-scoreboard-container .tv-team-row {
-  min-width: 44px;
-  max-width: 58px;
-  padding: 0 4px !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  padding: 0 3px !important;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .tv-scoreboard-container .tv-team-abbr {
-  font-size: 14px !important;
+  font-size: 13.5px !important;
   font-weight: 900 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
-  text-overflow: clip !important;
-  max-width: 54px;
-  letter-spacing: 0.8px !important;
+  text-overflow: ellipsis !important;
+  max-width: 100%;
+  letter-spacing: 0.6px !important;
   text-align: center;
 }
 
 @media (max-width: 768px) {
+  .navbar, .player-bar, .listener-connect-toast, .music-feedback-toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   .tv-scoreboard-container {
     display: none;
     bottom: 58px !important;
     top: auto !important;
     left: 50% !important;
-    width: min(92vw, 290px) !important;
-    max-width: 290px !important;
-    transform: translateX(-50%) translateY(14px) scale(0.64) !important;
+    width: min(96vw, 370px) !important;
+    max-width: 370px !important;
+    transform: translateX(-50%) translateY(14px) scale(0.66) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -6504,19 +6602,20 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
     bottom: 58px !important;
     top: auto !important;
     left: 50% !important;
-    transform: translateX(-50%) translateY(0) scale(0.64) !important;
+    transform: translateX(-50%) translateY(0) scale(0.66) !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
   }
   .tv-scoreboard-container .tv-team-row {
-    min-width: 36px !important;
-    max-width: 48px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
     padding: 0 2px !important;
   }
   .tv-scoreboard-container .tv-team-abbr {
-    font-size: 12px !important;
-    max-width: 46px !important;
+    font-size: 11.5px !important;
+    max-width: 100% !important;
   }
 
   /* Regra do Usuário: no modo celular remover a barra de volume do player deixa sem */
@@ -7397,115 +7496,119 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   transform: translateY(-2px);
 }
 
-/* NOTIFICAÇÃO DE NOVO OUVINTE CONECTADO ACIMA DO PLAYER NO LADO DIREITO */
+/* NOTIFICAÇÃO COMPACTA DE NOVO OUVINTE CONECTADO ACIMA DO PLAYER (DIREITA) */
 .listener-connect-toast {
   position: fixed;
-  right: 16px;
-  bottom: 72px;
-  z-index: 9998;
-  width: min(336px, calc(100vw - 24px));
-  background: linear-gradient(135deg, #071226 0%, #0d2147 100%);
-  color: #ffffff;
-  border: 1.5px solid rgba(0, 255, 136, 0.42);
-  border-radius: 16px;
-  padding: 12px 14px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 215, 0, 0.14) inset;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  opacity: 0;
-  transform: translateY(14px) scale(0.97);
-  pointer-events: none;
-  visibility: hidden;
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
-  box-sizing: border-box;
-}
-
-.listener-connect-toast {
-  position: fixed;
-  right: 12px;
+  right: 14px;
   bottom: 66px;
   z-index: 100020;
-  width: min(236px, calc(100vw - 24px));
-  background: linear-gradient(145deg, rgba(7, 17, 42, 0.96) 0%, rgba(1, 31, 75, 0.97) 100%);
-  border: 1px solid rgba(0, 255, 136, 0.45);
+  width: min(204px, calc(100vw - 24px));
+  background: linear-gradient(155deg, rgba(7, 19, 44, 0.97) 0%, rgba(10, 31, 68, 0.98) 100%);
+  border: 1px solid rgba(255, 223, 0, 0.34);
+  border-top: 2px solid #00e676;
   border-radius: 10px;
   padding: 7px 9px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
   color: #ffffff;
-  font-family: 'Sora', 'Inter', sans-serif;
+  font-family: 'Sora', sans-serif;
   opacity: 0;
-  transform: translateY(10px) scale(0.96);
+  transform: translate3d(0, 10px, 0) scale(0.96);
   pointer-events: none;
   visibility: hidden;
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.22s ease;
   box-sizing: border-box;
 }
 
 .listener-connect-toast.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
   visibility: visible;
 }
 
 .listener-toast-header {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
-  margin-bottom: 3px;
+  margin-bottom: 5px;
+  padding: 0 18px;
+  text-align: center;
 }
 
 .listener-toast-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 9.5px;
-  font-weight: 900;
-  color: #00ff88;
-  text-transform: uppercase;
-  letter-spacing: 0.35px;
-}
-
-.listener-toast-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #00ff88;
-  box-shadow: 0 0 6px #00ff88;
-  flex-shrink: 0;
+  justify-content: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #86efac;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
 }
 
 .listener-toast-close {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   background: transparent;
   border: none;
   color: rgba(255, 255, 255, 0.65);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   cursor: pointer;
   padding: 1px 3px;
+  border-radius: 4px;
 }
 
 .listener-toast-close:hover {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.listener-toast-body {
-  font-size: 10px;
-  line-height: 1.3;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 6px;
+.listener-toast-track {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
 }
 
-.listener-toast-body strong {
-  display: block;
-  color: #ffd700;
-  font-size: 10.8px;
+.listener-toast-kicker {
+  font-size: 8px;
+  font-weight: 700;
+  color: #93c5fd;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.listener-toast-singer {
+  font-size: 10.5px;
   font-weight: 800;
-  margin-top: 1px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: #ffdf00;
+  line-height: 1.2;
+  word-break: break-word;
+  text-align: center;
+}
+
+.listener-toast-song {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  word-break: break-word;
+  text-align: center;
 }
 
 .listener-toast-cta {
@@ -7515,15 +7618,14 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   gap: 5px;
   width: 100%;
   padding: 4px 8px;
-  border-radius: 7px;
+  border-radius: 6px;
   background: linear-gradient(90deg, #009c3b 0%, #00b84a 100%);
   color: #ffffff;
-  font-size: 9.8px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.35px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
   text-decoration: none;
-  box-shadow: 0 3px 8px rgba(0, 156, 59, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 156, 59, 0.35);
   box-sizing: border-box;
 }
 
@@ -7535,7 +7637,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .listener-connect-toast {
     right: 8px;
     bottom: 58px;
-    width: min(214px, calc(100vw - 16px));
+    width: min(194px, calc(100vw - 16px));
     padding: 6px 8px;
   }
 }
@@ -7572,109 +7674,381 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   text-shadow: 0 0 12px rgba(255, 255, 255, 0.9) !important;
 }
 
-/* PAPAI NOEL CAMINHANDO NO TOPO DO PLAYER TOCANDO O SININHO */
-.santa-player-walker {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  width: 100%;
-  height: 36px;
-  overflow: visible;
+/* PAPAI NOEL COM TRENÓ E 4 RENAS NO CHÃO DO PLAYER + VOO PELO SITE + PRESENTES CAINDO */
+.santa-gifts-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  z-index: 10005;
+  z-index: 10024;
 }
 
-.santa-walker-sprite {
-  position: absolute;
-  bottom: -2px;
+body:not(.site-iniciado) .santa-gifts-layer {
+  display: none !important;
+}
+
+.santa-falling-gift {
+  position: fixed;
+  top: 0;
   left: 0;
-  width: 44px;
-  height: 36px;
-  display: inline-flex;
-  align-items: flex-end;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+}
+
+.flying-santa-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10025;
+}
+
+body:not(.site-iniciado) .flying-santa-overlay {
+  display: none !important;
+}
+
+body.site-iniciado .flying-santa-overlay {
+  display: block !important;
+}
+
+.flying-santa-mover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 74px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.flying-santa-flip-unit {
+  position: relative;
+  width: 300px;
+  height: 74px;
   pointer-events: none;
   will-change: transform;
-  animation: santaPatrolAcrossPlayer 24s linear infinite;
 }
 
-.santa-walker-sprite .santa-svg {
+.flying-santa-svg {
   display: block;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-  animation: santaWalkBounce 0.45s ease-in-out infinite alternate;
+  width: 300px;
+  height: 74px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 
-.santa-bell-swing {
-  transform-origin: 51px 21px;
-  animation: santaBellRing 0.45s ease-in-out infinite alternate;
-}
-
-.santa-leg-front {
-  transform-origin: 36px 36px;
-  animation: santaLegStepA 0.45s ease-in-out infinite alternate;
-}
-
-.santa-leg-back {
-  transform-origin: 26px 36px;
-  animation: santaLegStepB 0.45s ease-in-out infinite alternate;
-}
-
-.santa-bell-chime {
+.flying-santa-bubble {
   position: absolute;
-  top: 2px;
-  right: -4px;
-  color: #ffdf00;
-  font-size: 11px;
+  top: 3px;
+  left: 27%;
+  background: linear-gradient(135deg, #b91c1c, #dc2626);
+  color: #ffffff;
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
   font-weight: 900;
-  text-shadow: 0 0 6px rgba(255, 223, 0, 0.95);
-  animation: santaChimeFloat 0.9s ease-in-out infinite;
+  letter-spacing: 0.3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #ffdf00;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  z-index: 2;
+  transition: opacity 0.2s ease;
 }
 
-@keyframes santaPatrolAcrossPlayer {
-  0% {
-    left: -48px;
-    transform: scaleX(1);
-  }
-  47% {
-    left: calc(100% + 4px);
-    transform: scaleX(1);
-  }
-  50% {
-    left: calc(100% + 4px);
-    transform: scaleX(-1);
-  }
-  97% {
-    left: -48px;
-    transform: scaleX(-1);
-  }
-  100% {
-    left: -48px;
-    transform: scaleX(1);
-  }
+.flying-santa-bubble::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  background: #dc2626;
+  border-left: 1.5px solid #ffdf00;
+  border-bottom: 1.5px solid #ffdf00;
+  transform: rotate(45deg);
 }
 
-@keyframes santaWalkBounce {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-2.5px); }
+.flying-santa-mover.is-facing-left .flying-santa-bubble {
+  left: auto;
+  right: 27%;
 }
 
-@keyframes santaBellRing {
+.flying-santa-mover.is-facing-left .flying-santa-bubble::after {
+  left: auto;
+  right: -4px;
+  border-left: none;
+  border-bottom: none;
+  border-right: 1.5px solid #ffdf00;
+  border-top: 1.5px solid #ffdf00;
+}
+
+.santa-waving-arm {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: santaWaveHand 0.9s ease-in-out infinite alternate;
+}
+
+.flying-santa-mover.is-flying .santa-waving-arm {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes santaWaveHand {
   0% { transform: rotate(-16deg); }
   100% { transform: rotate(18deg); }
 }
 
-@keyframes santaLegStepA {
-  0% { transform: rotate(-14deg); }
-  100% { transform: rotate(14deg); }
+.xmas-sparkle-trail {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.35s ease;
 }
 
-@keyframes santaLegStepB {
-  0% { transform: rotate(14deg); }
-  100% { transform: rotate(-14deg); }
+.flying-santa-mover.is-flying .xmas-sparkle-trail {
+  opacity: 0.85;
+  will-change: opacity, transform;
+  animation: xmasSparkleDrift 0.9s ease-in-out infinite alternate;
 }
 
-@keyframes santaChimeFloat {
-  0%, 100% { opacity: 0.25; transform: translateY(2px) scale(0.85); }
-  50% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+.reindeer-pair-front,
+.reindeer-pair-back {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.flying-santa-mover.is-flying.is-airborne .reindeer-pair-front {
+  animation: reindeerGallopA 0.55s ease-in-out infinite alternate;
+}
+
+.flying-santa-mover.is-flying.is-airborne .reindeer-pair-back {
+  animation: reindeerGallopB 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes xmasSparkleDrift {
+  0% { opacity: 0.45; transform: translate3d(3px, 0, 0) scale(0.92); }
+  100% { opacity: 0.95; transform: translate3d(-8px, -2px, 0) scale(1.08); }
+}
+
+@keyframes reindeerGallopA {
+  0% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  100% { transform: translate3d(0, -2.5px, 0) rotate(1.8deg); }
+}
+
+@keyframes reindeerGallopB {
+  0% { transform: translate3d(0, -2px, 0) rotate(1.5deg); }
+  100% { transform: translate3d(0, 0.5px, 0) rotate(-1.5deg); }
+}
+
+@media (max-width: 768px) {
+  .flying-santa-mover,
+  .flying-santa-flip-unit,
+  .flying-santa-svg {
+    width: 228px;
+    height: 56px;
+  }
+  .flying-santa-bubble {
+    font-size: 8.5px;
+    padding: 2px 7px;
+    top: 1px;
+  }
+  .santa-falling-gift {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* PLACAR NBA & NFL NA TELA INÍCIO QUANDO NÃO HOUVER FUTEBOL */
+.home-nba-nfl-board {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1.5px solid rgba(0, 39, 118, 0.14);
+  border-radius: 20px;
+  padding: 16px 14px;
+  box-shadow: 0 8px 26px rgba(0, 39, 118, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.home-nba-nfl-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  border-bottom: 1px solid rgba(0, 39, 118, 0.09);
+  padding-bottom: 10px;
+}
+
+.home-nba-nfl-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 39, 118, 0.08);
+  color: var(--blue-deep);
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 3px 12px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.home-nba-nfl-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.home-nba-nfl-leagues {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-nba-nfl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-nba-nfl-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--blue-deep);
+}
+
+.home-nba-nfl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-nba-nfl-card {
+  background: #f8fafc;
+  border: 1px solid rgba(0, 39, 118, 0.12);
+  border-radius: 14px;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.home-nba-nfl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.home-nba-nfl-status {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.home-nba-nfl-status.is-live {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.home-nba-nfl-status.is-final {
+  background: #059669;
+  color: #ffffff;
+}
+
+.home-nba-nfl-status.is-pre {
+  background: rgba(0, 39, 118, 0.1);
+  color: var(--blue-deep);
+}
+
+.home-nba-nfl-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-nba-nfl-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 4px;
+}
+
+.home-nba-nfl-team img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.home-nba-nfl-team span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--blue-deep);
+  line-height: 1.2;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.home-nba-nfl-score {
+  flex: 0 0 auto;
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--blue-deep);
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.home-nba-nfl-next-soccer {
+  border-top: 1px solid rgba(0, 39, 118, 0.09);
+  padding-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .home-nba-nfl-board {
+    padding: 12px 10px;
+  }
+  .home-nba-nfl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 

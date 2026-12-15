@@ -1465,158 +1465,7 @@ export function initRadioRuntime() {
     { nome: 'Cristiano Brandão', cidade: 'Juiz de Fora - MG', para: 'os amigos de Minas' },
     { nome: 'Fabiana Morais', cidade: 'Uberlândia - MG', para: 'sua filha Yasmin' },
     { nome: 'Andreia Queiroz', cidade: 'Uberaba - MG', para: 'o marido Paulo' },
-    { nome: 'Otavio Barros', cidade: 'Londrina - PR', para: 'a turma do cafezinho' },
-    { nome: 'Flavia Guedes', cidade: 'Maringá - PR', para: 'sua melhor amiga Camila' },
-    { nome: 'Leandro Pires', cidade: 'Ponta Grossa - PR', para: 'todos os caminhoneiros da rota' },
-    { nome: 'Michele Paiva', cidade: 'Caxias do Sul - RS', para: 'a família e amigos da serra' },
-    { nome: 'Fabricio Dornelles', cidade: 'Pelotas - RS', para: 'o pai seu Valdir' },
-    { nome: 'Luana Dorneles', cidade: 'Santa Maria - RS', para: 'os colegas de faculdade' },
-    { nome: 'Rogerio Maia', cidade: 'Joinville - SC', para: 'a esposa Claudia' },
-    { nome: 'Kelly Cristina', cidade: 'Blumenau - SC', para: 'a galera da empresa' },
-    { nome: 'Samuel Matos', cidade: 'Itajaí - SC', para: 'o irmão Lucas' },
-    { nome: 'Cintia Neves', cidade: 'Chapecó - SC', para: 'sua tia Ivone' },
-    { nome: 'Wagner Tavares', cidade: 'Anápolis - GO', para: 'os amigos do futebol' },
-    { nome: 'Erica Camargo', cidade: 'Rio Verde - GO', para: 'o namorado Mateus' },
-    { nome: 'Mauricio Couto', cidade: 'Feira de Santana - BA', para: 'os familiares em Feira' },
-    { nome: 'Gisele Fonseca', cidade: 'Vitória da Conquista - BA', para: 'sua mãe dona Rita' },
-    { nome: 'Silvia Godoy', cidade: 'Ilhéus - BA', para: 'a galera da praia' },
-    { nome: 'Emerson Abreu', cidade: 'Juazeiro - BA', para: 'os ouvintes ribeirinhos' },
-    { nome: 'Natalia Viana', cidade: 'Caruaru - PE', para: 'o noivo Tiago' },
-    { nome: 'Everton Sobral', cidade: 'Petrolina - PE', para: 'a família do Vale do São Francisco' },
-    { nome: 'Elaine Maciel', cidade: 'Olinda - PE', para: 'os amigos do carnaval' },
-    { nome: 'Paulo Sergio', cidade: 'Campina Grande - PB', para: 'os conterrâneos do Maior São João' },
-    { nome: 'Raquel Batista', cidade: 'Mossoró - RN', para: 'sua mãe Marinalva' },
-    { nome: 'Hudson Silveira', cidade: 'Sobral - CE', para: 'os amigos de Sobral' },
-    { nome: 'Adriana Meireles', cidade: 'Juazeiro do Norte - CE', para: 'a mãe e o pai' },
-    { nome: 'Anderson Lira', cidade: 'Parnaíba - PI', para: 'os amigos do litoral' },
-    { nome: 'Simone Rocha', cidade: 'Imperatriz - MA', para: 'o esposo Jorge' },
-    { nome: 'Claudio Miranda', cidade: 'Caxias - MA', para: 'todos de Caxias ligados na rádio' },
-    { nome: 'Mirella Albuquerque', cidade: 'Arapiraca - AL', para: 'sua irmã Denise' },
-    { nome: 'Valter Sampaio', cidade: 'Itabaiana - SE', para: 'a família no interior' },
-    { nome: 'Katia Regina', cidade: 'Lagarto - SE', para: 'o marido Claudemir' },
-    { nome: 'Ronaldo Esteves', cidade: 'Santarém - PA', para: 'os amigos do Tapajós' },
-    { nome: 'Viviane Peçanha', cidade: 'Marabá - PA', para: 'os colegas de enfermagem' },
-    { nome: 'Jonas Cordeiro', cidade: 'Castanhal - PA', para: 'a esposa Simone' },
-    { nome: 'Sandra Mara', cidade: 'Parintins - AM', para: 'a galera do Boi Bumbá' },
-    { nome: 'Gilberto Naves', cidade: 'Itacoatiara - AM', para: 'todos os parentes ribeirinhos' },
-    { nome: 'Regiane Arruda', cidade: 'Ji-Paraná - RO', para: 'o namorado Clayton' },
-    { nome: 'Marilza Prado', cidade: 'Ariquemes - RO', para: 'os filhos Lucas e Gabriel' },
-    { nome: 'Celso Portela', cidade: 'Santana - AP', para: 'a turma da pesca esportiva' },
-    { nome: 'Valquiria Gusmão', cidade: 'Araguaína - TO', para: 'a mãe dona Francisca' },
-    { nome: 'Helio Campelo', cidade: 'Gurupi - TO', para: 'os parceiros de estrada' },
-    { nome: 'Solange Pinheiro', cidade: 'Rondonópolis - MT', para: 'o esposo Marcos' },
-    { nome: 'Ademir Dantas', cidade: 'Sinop - MT', para: 'todos do Nortão de Mato Grosso' },
-    { nome: 'Glaucia Benites', cidade: 'Dourados - MS', para: 'os amigos de Dourados' },
-    { nome: 'Waldir Antunes', cidade: 'Três Lagoas - MS', para: 'a família do MS' },
-    { nome: 'Bruna Castilho', cidade: 'Taguatinga - DF', para: 'a galera de Taguá' },
-    { nome: 'Jose Carlos', cidade: 'Ceilândia - DF', para: 'os ouvintes fieis da Líder FM' },
-    { nome: 'Mirian Albuquerque', cidade: 'Montes Claros - MG', para: 'o esposo Robson' },
-    { nome: 'Edivaldo Ferraz', cidade: 'Governador Valadares - MG', para: 'a família no Vale do Rio Doce' },
-    { nome: 'Cintia Alcantara', cidade: 'Ipatinga - MG', para: 'os colegas de plantão' },
-    { nome: 'Nelson Fagundes', cidade: 'Volta Redonda - RJ', para: 'a galera do Sul Fluminense' },
-    { nome: 'Tania Mara', cidade: 'Campos dos Goytacazes - RJ', para: 'o neto Arthur' },
-    { nome: 'Moacir Cerqueira', cidade: 'Macaé - RJ', para: 'todos os trabalhadores de Macaé' },
-    { nome: 'Silvana Toledo', cidade: 'São José do Rio Preto - SP', para: 'as filhas Amanda e Bianca' },
-    { nome: 'Roberto Albuquerque', cidade: 'Itu - SP', para: 'os parceiros de corrida' },
-    { nome: 'Valdirene Matos', cidade: 'Indaiatuba - SP', para: 'o esposo Valmir' },
-    { nome: 'Claudinei Farias', cidade: 'Limeira - SP', para: 'a família reunida no almoço' },
-    { nome: 'Marcio Meirelles', cidade: 'Barueri - SP', para: 'a equipe de tecnologia' },
-    { nome: 'Eliana Fonseca', cidade: 'Cotia - SP', para: 'sua mãe dona Cida' },
-    { nome: 'Josiane Carvalho', cidade: 'Suzano - SP', para: 'o marido Marcelo' },
-    { nome: 'Edson Batista', cidade: 'Mogi das Cruzes - SP', para: 'os amigos do sítio' },
-    { nome: 'Helena Paes', cidade: 'Praia Grande - SP', para: 'todos os banhistas e amigos' },
-    { nome: 'Cássio Moreira', cidade: 'Itanhaém - SP', para: 'a esposa Luciana' },
-    { nome: 'Renata Beltrão', cidade: 'Búzios - RJ', para: 'os amigos da Região dos Lagos' },
-    { nome: 'Jandir Salles', cidade: 'Nova Friburgo - RJ', para: 'os serranos da serra carioca' },
-    { nome: 'Luciana Queiroz', cidade: 'Teresópolis - RJ', para: 'sua avó Conceição' },
-    { nome: 'Wagner Antunes', cidade: 'São Gonçalo - RJ', para: 'os colegas do transporte' },
-    { nome: 'Almir Guimarães', cidade: 'Duque de Caxias - RJ', para: 'a esposa Sandra' },
-    { nome: 'Janaina Fontes', cidade: 'Nova Iguaçu - RJ', para: 'as amigas de infância' },
-    { nome: 'Sérgio Damasceno', cidade: 'Contagem - MG', para: 'a rapaziada da metalúrgica' },
-    { nome: 'Priscila Dornas', cidade: 'Betim - MG', para: 'o esposo Cleber' },
-    { nome: 'Flávio Magno', cidade: 'Sete Lagoas - MG', para: 'os amigos da pescaria' },
-    { nome: 'Vera Lúcia', cidade: 'Poços de Caldas - MG', para: 'todos os turistas e conterrâneos' },
-    { nome: 'Tiago Bernardes', cidade: 'Divinópolis - MG', para: 'sua mãe Geralda' },
-    { nome: 'Clara Meirelles', cidade: 'Pouso Alegre - MG', para: 'o namorado Fábio' },
-    { nome: 'Rodrigo Linhares', cidade: 'Varginha - MG', para: 'os companheiros de cafezal' },
-    { nome: 'Lorena Castro', cidade: 'Canoas - RS', para: 'os tios de Porto Alegre' },
-    { nome: 'Rogério Vargas', cidade: 'Novo Hamburgo - RS', para: 'o pessoal da fábrica' },
-    { nome: 'Marlene Becker', cidade: 'São Leopoldo - RS', para: 'o neto Bernardo' },
-    { nome: 'Cristiano Schmitt', cidade: 'Passo Fundo - RS', para: 'os amigos do chimarrão' },
-    { nome: 'Denise Rangel', cidade: 'Uruguaiana - RS', para: 'a família da fronteira' },
-    { nome: 'Marcos Vinhal', cidade: 'Cascavel - PR', para: 'os amigos do agronegócio' },
-    { nome: 'Rosana Kuster', cidade: 'Guarapuava - PR', para: 'o esposo Adalberto' },
-    { nome: 'Paulo Henrique', cidade: 'Foz do Iguaçu - PR', para: 'todos da Tríplice Fronteira' },
-    { nome: 'Bárbara Silveira', cidade: 'Toledo - PR', para: 'as amigas de enfermagem' },
-    { nome: 'Douglas Antenor', cidade: 'Criciúma - SC', para: 'os torcedores do Tigre' },
-    { nome: 'Marina Hoffmann', cidade: 'Lages - SC', para: 'a família serrana' },
-    { nome: 'Geraldo Bentes', cidade: 'Tubarão - SC', para: 'o filho Guilherme' },
-    { nome: 'Joana Prado', cidade: 'Brusque - SC', para: 'o esposo Marcos' },
-    { nome: 'Aline Vasconcelos', cidade: 'Araraquara - SP', para: 'toda a família reunida' },
-    { nome: 'Breno Teixeira', cidade: 'São Carlos - SP', para: 'a galera da engenharia' },
-    { nome: 'Clarice Bezerra', cidade: 'Carapicuíba - SP', para: 'o esposo Robson' },
-    { nome: 'Davi Nogueira', cidade: 'Mauá - SP', para: 'todos os colegas de trabalho' },
-    { nome: 'Estela Marcondes', cidade: 'Diadema - SP', para: 'sua mãe dona Terezinha' },
-    { nome: 'Fábio Lacerda', cidade: 'Suzano - SP', para: 'a turma do churrasco' },
-    { nome: 'Giovana Barreto', cidade: 'Taboão da Serra - SP', para: 'o namorado Pedro' },
-    { nome: 'Heitor Salgado', cidade: 'Americana - SP', para: 'a esposa Fernanda' },
-    { nome: 'Isabela Peixoto', cidade: 'Rio Claro - SP', para: 'as amigas do curso' },
-    { nome: 'Júlio César', cidade: 'Jacareí - SP', para: 'os companheiros da estrada' },
-    { nome: 'Karina Teles', cidade: 'Atibaia - SP', para: 'toda a vizinhança animada' },
-    { nome: 'Luan Albuquerque', cidade: 'Botucatu - SP', para: 'os ouvintes da Brasil Líder' },
-    { nome: 'Maitê Cardoso', cidade: 'Araçatuba - SP', para: 'o marido Lucas' },
-    { nome: 'Nataniel Costa', cidade: 'Catanduva - SP', para: 'o time da várzea' },
-    { nome: 'Olívia Ferraz', cidade: 'Ourinhos - SP', para: 'sua irmã Beatriz' },
-    { nome: 'Pietro Cavalcante', cidade: 'Tatuí - SP', para: 'a galera da música' },
-    { nome: 'Quitéria Gomes', cidade: 'Caruaru - PE', para: 'os netinhos queridos' },
-    { nome: 'Raul Magalhães', cidade: 'Garanhuns - PE', para: 'os amigos da serra' },
-    { nome: 'Sofia Rezende', cidade: 'Jaboatão - PE', para: 'seu grande amor Danilo' },
-    { nome: 'Tarcísio Duarte', cidade: 'Camaçari - BA', para: 'o pessoal da indústria' },
-    { nome: 'Úrsula Moraes', cidade: 'Lauro de Freitas - BA', para: 'a família do litoral' },
-    { nome: 'Valmir Santana', cidade: 'Barreiras - BA', para: 'os produtores do oeste baiano' },
-    { nome: 'Wesley Guimarães', cidade: 'Teófilo Otoni - MG', para: 'os amigos de infância' },
-    { nome: 'Yasmin Queiroz', cidade: 'Patos de Minas - MG', para: 'sua tia Mariana' },
-    { nome: 'Zélia Andrade', cidade: 'Araxá - MG', para: 'o esposo Antônio' },
-    { nome: 'Arthur Siqueira', cidade: 'Barbacena - MG', para: 'a galera do café' },
-    { nome: 'Bianca Novaes', cidade: 'Muriaé - MG', para: 'os pais com carinho' },
-    { nome: 'Caíque Bastos', cidade: 'Cabo Frio - RJ', para: 'a turma do surfe' },
-    { nome: 'Dalila Azevedo', cidade: 'Macaé - RJ', para: 'o marido Leandro' },
-    { nome: 'Érico Fontana', cidade: 'Resende - RJ', para: 'todos os caminhoneiros' },
-    { nome: 'Flávia Resende', cidade: 'Angra dos Reis - RJ', para: 'as amigas da ilha' },
-    { nome: 'Gustavo Henrique', cidade: 'Vila Velha - ES', para: 'a noiva Carolina' },
-    { nome: 'Heloísa Braga', cidade: 'Serra - ES', para: 'toda sua equipe de vendas' },
-    { nome: 'Ícaro Tavares', cidade: 'Cachoeiro de Itapemirim - ES', para: 'o pai seu João' },
-    { nome: 'Joana Darc', cidade: 'Linhares - ES', para: 'os parentes em Minas' },
-    { nome: 'Kauã Ribeiro', cidade: 'Apucarana - PR', para: 'a galera da faculdade' },
-    { nome: 'Lavínia Rocha', cidade: 'Pato Branco - PR', para: 'sua avó dona Lourdes' },
-    { nome: 'Murilo Zanetti', cidade: 'Umuarama - PR', para: 'a namorada Camila' },
-    { nome: 'Nádia Martins', cidade: 'Toledo - PR', para: 'os colegas do hospital' },
-    { nome: 'Otacílio Borges', cidade: 'Bento Gonçalves - RS', para: 'a família da serra gaúcha' },
-    { nome: 'Paloma Hoffmann', cidade: 'Lajeado - RS', para: 'os amigos do chimarrão' },
-    { nome: 'Rômulo Vargas', cidade: 'Bagé - RS', para: 'o povo da campanha' },
-    { nome: 'Samara Dorneles', cidade: 'Erechim - RS', para: 'seu irmão Mateus' },
-    { nome: 'Telmo Schmitt', cidade: 'Jaraguá do Sul - SC', para: 'a esposa Juliana' },
-    { nome: 'Verônica Klein', cidade: 'Balneário Camboriú - SC', para: 'todos da orla' },
-    { nome: 'Wallace Pacheco', cidade: 'Palhoça - SC', para: 'os amigos do trabalho' },
-    { nome: 'Yara Silveira', cidade: 'Rio do Sul - SC', para: 'toda a família do vale' },
-    { nome: 'Adriano Brito', cidade: 'Aparecida de Goiânia - GO', para: 'a esposa Patrícia' },
-    { nome: 'Célia Cristina', cidade: 'Itumbiara - GO', para: 'os amigos do modão' },
-    { nome: 'Dênis Furtado', cidade: 'Jataí - GO', para: 'o pessoal da fazenda' },
-    { nome: 'Eliane Marques', cidade: 'Várzea Grande - MT', para: 'os filhos com amor' },
-    { nome: 'Fagner Campos', cidade: 'Tangará da Serra - MT', para: 'os ouvintes da madrugada' },
-    { nome: 'Giselle Arruda', cidade: 'Corumbá - MS', para: 'o namorado Felipe' },
-    { nome: 'Hugo Benites', cidade: 'Ponta Porã - MS', para: 'a galera da fronteira' },
-    { nome: 'Iara Vasques', cidade: 'Samambaia - DF', para: 'os amigos do escritório' },
-    { nome: 'Jonas Pinho', cidade: 'Gama - DF', para: 'sua mãe dona Maria' },
-    { nome: 'Keila Mendonça', cidade: 'Caucaia - CE', para: 'o esposo Tiago' },
-    { nome: 'Laércio Farias', cidade: 'Crato - CE', para: 'a galera do Cariri' },
-    { nome: 'Mônica Pessoa', cidade: 'Parnamirim - RN', para: 'as amigas da praia' },
-    { nome: 'Nilson Araújo', cidade: 'Patos - PB', para: 'os conterrâneos sertanejos' },
-    { nome: 'Patrícia Souto', cidade: 'Picos - PI', para: 'a família inteira' },
-    { nome: 'Ronaldo Chaves', cidade: 'Timon - MA', para: 'os amigos da feira' },
-    { nome: 'Sheila Monteiro', cidade: 'Ananindeua - PA', para: 'o marido Carlos' },
-    { nome: 'Túlio Barroso', cidade: 'Altamira - PA', para: 'todos no Xingu' },
-    { nome: 'Vânia Cordeiro', cidade: 'Manacapuru - AM', para: 'os amigos de Manaus' }
+    { nome: 'Otavio Barros', cidade: 'Londrina - PR', para: 'a turma do cafezinho' }
   ];
 
   let voxhdStreamInfo = {
@@ -1725,157 +1574,7 @@ export function initRadioRuntime() {
     'Aqui na minha casa em {CIDADE} só dá Brasil Líder FM! Dedico {MUSICA} de {CANTOR} para {PARA}!',
     'Um pedido super especial saindo agora: {MUSICA} com {CANTOR}, direto de {CIDADE} para {PARA}!',
     'Amo essa faixa do fundo do coração! Toca {MUSICA} de {CANTOR} pra emocionar {PARA}!',
-    'Sintonizado no trabalho em {CIDADE} e curtindo {MUSICA} de {CANTOR} pensando em {PARA}!',
-    'Parabéns pelo trabalho lindo na rádio! Quero oferecer {MUSICA} de {CANTOR} para {PARA}!',
-    'De {CIDADE} pro Brasil inteiro! Solta {MUSICA} com {CANTOR} e manda um salve para {PARA}!',
-    'Esse som traz tantas lembranças boas! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Chegando com o melhor astral em {CIDADE}! Toca {MUSICA} de {CANTOR} pra animar {PARA}!',
-    'Sempre ligada nessa programação top! Dedico {MUSICA} de {CANTOR} com afeto para {PARA}!',
-    'Manda um alô pro pessoal aqui de {CIDADE}! Estamos curtindo {MUSICA} de {CANTOR} com {PARA}!',
-    'Meu pedido chegou na hora certa! Obrigado por tocar {MUSICA} de {CANTOR} para {PARA}!',
-    'Diretamente de {CIDADE} curtindo a melhor sintonia! Ofereço {MUSICA} de {CANTOR} para {PARA}!',
-    'Essa é pra cantar bem alto! Solta {MUSICA} de {CANTOR} que eu dedico para {PARA}!',
-    'Todo dia é dia de boa música aqui em {CIDADE}! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Ouvindo com um cafezinho na mão em {CIDADE}! Manda {MUSICA} de {CANTOR} para {PARA}!',
-    'Que saudade boa essa música traz! Dedico {MUSICA} com {CANTOR} especialmente para {PARA}!',
-    'Aqui em {CIDADE} o rádio tá ligado direto em vocês! Toca {MUSICA} de {CANTOR} para {PARA}!',
-    'Um abraço carinhoso a toda produção! Quero pedir {MUSICA} de {CANTOR} para {PARA}!',
-    'Sensacional ouvir {MUSICA} de {CANTOR} ao vivo aqui em {CIDADE} junto com {PARA}!',
-    'Hoje eu tô inspirado e pedi {MUSICA} de {CANTOR} pra homenagear {PARA}!',
-    'De coração aberto ouvindo de {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
-    'A melhor trilha sonora do meu dia! Ofereço {MUSICA} de {CANTOR} com carinho para {PARA}!',
-    'Salve galera querida de {CIDADE}! Aumenta o som com {MUSICA} de {CANTOR} para {PARA}!',
-    'Tô na escuta total aqui! Pedi {MUSICA} com {CANTOR} e mando mil abraços para {PARA}!',
-    'Brasil Líder FM fazendo história em {CIDADE}! Dedico {MUSICA} de {CANTOR} para {PARA}!',
-    'Música boa cura a alma! Quero ouvir {MUSICA} de {CANTOR} pensando em {PARA}!',
-    'Alô turma animada de {CIDADE}! Hoje vai rolar {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Meu coração bate mais forte com {MUSICA} de {CANTOR}! Um beijo de {CIDADE} para {PARA}!',
-    'Sintonizado firme e forte! Toca {MUSICA} de {CANTOR} pra alegrar a tarde de {PARA}!',
-    'Aqui em {CIDADE} ninguém muda de estação! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Compartilhando essa energia positiva com {PARA}: solta {MUSICA} com {CANTOR}!',
-    'Valeu demais por essa programação! De {CIDADE} ofereço {MUSICA} de {CANTOR} para {PARA}!',
-    'Essa música tem um sabor especial! Toca {MUSICA} de {CANTOR} aí pra mim e para {PARA}!',
-    'Ligadinho no estúdio desde cedo em {CIDADE}! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Um super alô para todos de {CIDADE}! Dedico essa joia {MUSICA} de {CANTOR} para {PARA}!',
-    'Só sucessos de verdade nessa rádio! Solta {MUSICA} de {CANTOR} pra curtir com {PARA}!',
-    'Que alegria ouvir meu pedido no ar em {CIDADE}! Vai pra {PARA}: {MUSICA} de {CANTOR}!',
-    'Aqui na estrada ouvindo vocês! Manda {MUSICA} com {CANTOR} e um abraço para {PARA}!',
-    'Minha rádio do coração não decepciona! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Curtindo cada segundo da programação em {CIDADE}! Ofereço {MUSICA} de {CANTOR} para {PARA}!',
-    'Aumenta esse rádio aí pessoal! Tô pedindo {MUSICA} de {CANTOR} com carinho para {PARA}!',
-    'Direto de {CIDADE} mandando boas vibrações! Essa é para {PARA}: {MUSICA} de {CANTOR}!',
-    'Amo demais esse repertório! Solta {MUSICA} de {CANTOR} pra deixar {PARA} feliz!',
-    'Tô aqui acompanhando tudo em {CIDADE}! Dedico {MUSICA} de {CANTOR} a {PARA}!',
-    'Um brinde à boa música na Brasil Líder! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Vocês arrasam na escolha das faixas! De {CIDADE} mando {MUSICA} com {CANTOR} para {PARA}!',
-    'Sintonizada no celular e cantando junto! Essa vai especial para {PARA}: {MUSICA} de {CANTOR}!',
-    'Que momento lindo ouvindo {MUSICA} de {CANTOR} aqui em {CIDADE} com {PARA}!',
-    'Alô pessoal da técnica e locução! Toca {MUSICA} de {CANTOR} pra animar {PARA}!',
-    'Aqui de {CIDADE} com saudade e música boa! Dedico {MUSICA} de {CANTOR} para {PARA}!',
-    'Nada supera ouvir {MUSICA} na voz de {CANTOR}! Um abração pra todos e para {PARA}!',
-    'Tô ligado todo santo dia aqui em {CIDADE}! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Essa pedida vai com muito sentimento: {MUSICA} de {CANTOR}, ofereço para {PARA}!',
-    'O som tá cristalino aqui em {CIDADE}! Manda {MUSICA} de {CANTOR} direto para {PARA}!',
-    'Que venha mais música boa! Pedi {MUSICA} de {CANTOR} pra celebrar a vida com {PARA}!',
-    'Alô minha querida {CIDADE}! Hoje dedico {MUSICA} de {CANTOR} com todo amor para {PARA}!',
-    'Impossível não sorrir ouvindo {MUSICA} com {CANTOR}! Um alô de coração para {PARA}!',
-    'Tô no expediente em {CIDADE} ligado na 87,9! Toca {MUSICA} de {CANTOR} para {PARA}!',
-    'Esse clássico {MUSICA} de {CANTOR} não pode faltar! Dedico especialmente para {PARA}!',
-    'Um salve especial de {CIDADE}! Aqui todo mundo tá pedindo {MUSICA} de {CANTOR} para {PARA}!',
-    'Admirador número um dessa programação! Solta {MUSICA} de {CANTOR} pro coração de {PARA}!',
-    'De {CIDADE} com muita fé e alegria! Ofereço {MUSICA} com {CANTOR} para {PARA}!',
-    'A rádio que fala a nossa língua! Pedi {MUSICA} de {CANTOR} e mando um cheiro para {PARA}!',
-    'Cada vez melhor essa rádio! Toca {MUSICA} de {CANTOR} em homenagem a {PARA}!',
-    'Ouvindo e curtindo muito em {CIDADE}! Essa vai dedicada com carinho para {PARA}: {MUSICA} de {CANTOR}!',
-    'Que paz traz ouvir {MUSICA} de {CANTOR}! Mando esse presente sonoro para {PARA}!',
-    'Aqui em {CIDADE} o som já começou animado! Solta {MUSICA} de {CANTOR} para {PARA}!',
-    'Ligado na melhor companhia do Brasil! Pedi {MUSICA} de {CANTOR} pra fazer o dia de {PARA}!',
-    'Manda um abraço aqui pra gente de {CIDADE}! Curte aí {MUSICA} com {CANTOR} para {PARA}!',
-    'Hoje eu tô só na nostalgia boa! Dedico {MUSICA} de {CANTOR} para {PARA}!',
-    'Da minha casa em {CIDADE} pra vocês! Toca {MUSICA} de {CANTOR} pra emocionar {PARA}!',
-    'Não largo essa emissora por nada! Pedi {MUSICA} de {CANTOR} com muito carinho para {PARA}!',
-    'Sintonizadaço direto de {CIDADE}! Solta o som com {MUSICA} de {CANTOR} para {PARA}!',
-    'Uma canção que diz tudo! Ofereço {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Um chamego musical de {CIDADE}! Quero ouvir {MUSICA} de {CANTOR} pensando em {PARA}!',
-    'Tá show demais a programação de hoje! Toca {MUSICA} com {CANTOR} para {PARA}!',
-    'Abraçando toda a equipe de {CIDADE}! Minha escolha de hoje é {MUSICA} de {CANTOR} para {PARA}!',
-    'Ouvir {MUSICA} de {CANTOR} aqui na Brasil Líder recarrega minhas energias! Vai para {PARA}!',
-    'Alô galera de {CIDADE}, aumenta o som! Pedi {MUSICA} de {CANTOR} pra curtir com {PARA}!',
-    'Sempre presente aqui no site! Solta {MUSICA} de {CANTOR} com um super abraço para {PARA}!',
-    'De {CIDADE} mandando a melhor vibe! Dedico {MUSICA} de {CANTOR} de coração para {PARA}!',
-    'Esse hit {MUSICA} de {CANTOR} é pura emoção! Mando especialmente para {PARA}!',
-    'Acompanhando ao vivo aqui de {CIDADE}! Toca {MUSICA} de {CANTOR} e um salve para {PARA}!',
-    'Que repertório de primeira qualidade! Ofereço {MUSICA} de {CANTOR} com amor para {PARA}!',
-    'Oi pessoal amado da rádio! Em {CIDADE} estamos pedindo {MUSICA} de {CANTOR} para {PARA}!',
-    'Música linda merece ser dedicada! Vai para {PARA}: {MUSICA} na voz de {CANTOR}!',
-    'Ligado na 87,9 desde manhãzinha em {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
-    'Muita gratidão por tocarem o meu pedido! Dedico {MUSICA} de {CANTOR} a {PARA}!',
-    'Um oi super animado de {CIDADE}! Quero curtir {MUSICA} de {CANTOR} ao lado de {PARA}!',
-    'Essa canção aquece o coração! Pedi {MUSICA} com {CANTOR} especialmente para {PARA}!',
-    'No comando do rádio aqui em {CIDADE}! Manda {MUSICA} de {CANTOR} pro pessoal e para {PARA}!',
-    'Adoro a sintonia de vocês! Ofereço {MUSICA} de {CANTOR} com todo carinho para {PARA}!',
-    'Um abraço apertado direto de {CIDADE}! Toca {MUSICA} de {CANTOR} pra animar {PARA}!',
-    'Minha trilha favorita tocando agora! Dedico {MUSICA} de {CANTOR} para {PARA}!',
-    'Salve Brasil Líder FM! Em {CIDADE} a gente curte {MUSICA} de {CANTOR} pensando em {PARA}!',
-    'Fico muito feliz ouvindo essa! Solta {MUSICA} com {CANTOR} em homenagem a {PARA}!',
-    'Da janela aqui de {CIDADE} curtindo o som! Pedi {MUSICA} de {CANTOR} para {PARA}!',
-    'Que rádio abençoada e alegre! Dedico {MUSICA} de {CANTOR} com gratidão para {PARA}!',
-    'Ouvinte de carteirinha falando de {CIDADE}! Toca {MUSICA} de {CANTOR} para {PARA}!',
-    'Energia lá no alto com essa música! Ofereço {MUSICA} de {CANTOR} diretamente para {PARA}!',
-    'Um beijão pra todo mundo de {CIDADE}! Bora ouvir {MUSICA} de {CANTOR} junto com {PARA}!',
-    'Essa música nunca envelhece! Pedi {MUSICA} de {CANTOR} com muito carinho para {PARA}!',
-    'Tô no celular ligado no site aqui em {CIDADE}! Manda {MUSICA} de {CANTOR} para {PARA}!',
-    'Cada acorde de {MUSICA} com {CANTOR} é especial! Dedico com ternura para {PARA}!',
-    'Bom astral garantido em {CIDADE}! Solta {MUSICA} de {CANTOR} pra alegrar o dia de {PARA}!',
-    'Amo ouvir minhas preferidas na Brasil Líder! Hoje peço {MUSICA} de {CANTOR} para {PARA}!',
-    'Sintonizado 100% de {CIDADE}! Essa vai de presente musical para {PARA}: {MUSICA} de {CANTOR}!',
-    'Agradecendo demais pelo espaço! Toca {MUSICA} de {CANTOR} aí pra mim e para {PARA}!',
-    'Um forte aperto de mão de {CIDADE}! Dedico {MUSICA} de {CANTOR} a {PARA}!',
-    'Quando começa {MUSICA} de {CANTOR} eu canto junto! Mando um alô especial para {PARA}!',
-    'De {CIDADE} com todo entusiasmo! Pedi {MUSICA} com {CANTOR} pra celebrar com {PARA}!',
-    'A programação tá impecável hoje! Ofereço {MUSICA} de {CANTOR} de coração para {PARA}!',
-    'Tô sintonizado na loja aqui em {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
-    'Essa música tem tudo a ver com a gente! Dedico {MUSICA} de {CANTOR} para {PARA}!',
-    'Chegando com alegria aqui de {CIDADE}! Toca {MUSICA} de {CANTOR} em homenagem a {PARA}!',
-    'Obrigada por animarem tanto meu dia! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Aqui em {CIDADE} a família inteira tá ouvindo! Manda {MUSICA} com {CANTOR} para {PARA}!',
-    'Som top demais na Brasil Líder! Ofereço {MUSICA} de {CANTOR} com muita estima para {PARA}!',
-    'Um abraço caloroso de {CIDADE}! Hoje quero curtir {MUSICA} de {CANTOR} junto com {PARA}!',
-    'Que letra linda tem {MUSICA} de {CANTOR}! Dedico especialmente para {PARA}!',
-    'Conectado ao vivo direto de {CIDADE}! Solta {MUSICA} de {CANTOR} pra encantar {PARA}!',
-    'Essa nunca sai da minha playlist! Pedi {MUSICA} de {CANTOR} com carinho para {PARA}!',
-    'Aqui em {CIDADE} o som rola solto! Toca {MUSICA} com {CANTOR} pra homenagear {PARA}!',
-    'Não passo um dia sem ouvir vocês! Ofereço {MUSICA} de {CANTOR} diretamente para {PARA}!',
-    'Manda aquele alô caprichado pra {CIDADE}! Pedi {MUSICA} de {CANTOR} pra curtir com {PARA}!',
-    'A emoção toma conta quando toca {MUSICA} de {CANTOR}! Dedico com amor para {PARA}!',
-    'Tô na cozinha preparando o café em {CIDADE} ouvindo vocês! Vai pra {PARA}: {MUSICA} de {CANTOR}!',
-    'Vocês são nota 1000! Solta {MUSICA} de {CANTOR} e manda um abraço gigante para {PARA}!',
-    'Direto do meu coração em {CIDADE}! Quero oferecer {MUSICA} de {CANTOR} para {PARA}!',
-    'A música certa pra esse momento! Toca {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Sintonizada aqui em {CIDADE} torcendo e cantando! Pedi {MUSICA} com {CANTOR} para {PARA}!',
-    'Esse som me traz paz e alegria! Dedico {MUSICA} de {CANTOR} com muito amor para {PARA}!',
-    'Alô vizinhança de {CIDADE}! Aumenta o volume com {MUSICA} de {CANTOR} para {PARA}!',
-    'Meu pedido favorito tá no ar! Obrigado por tocarem {MUSICA} de {CANTOR} para {PARA}!',
-    'Curtindo na varanda aqui em {CIDADE}! Ofereço {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Impossível ficar parado com {MUSICA} de {CANTOR}! Um abraço daqueles para {PARA}!',
-    'Acompanhando no rádio do carro em {CIDADE}! Toca {MUSICA} de {CANTOR} para {PARA}!',
-    'Essa canção é inesquecível! Pedi {MUSICA} de {CANTOR} pra dedicar com afeto a {PARA}!',
-    'Saúde e alegria pra todo mundo em {CIDADE}! Solta {MUSICA} de {CANTOR} para {PARA}!',
-    'Aqui ninguém perde a Brasil Líder FM! Ofereço {MUSICA} com {CANTOR} para {PARA}!',
-    'De {CIDADE} mandando aquele abraço amigo! Hoje vai {MUSICA} de {CANTOR} para {PARA}!',
-    'Tô adorando a sequência musical! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Sintonizado firme aqui de {CIDADE}! Manda {MUSICA} de {CANTOR} direto pro coração de {PARA}!',
-    'Que energia contagiante dessa música! Dedico {MUSICA} de {CANTOR} com alegria para {PARA}!',
-    'Ouvindo com toda a turma em {CIDADE}! Toca {MUSICA} de {CANTOR} pra celebrar com {PARA}!',
-    'Um carinho especial saindo no rádio agora: {MUSICA} com {CANTOR} para {PARA}!',
-    'Ligado 24 horas aqui de {CIDADE}! Pedi {MUSICA} de {CANTOR} pra mandar um alô para {PARA}!',
-    'A melhor programação do Brasil tá aqui! Ofereço {MUSICA} de {CANTOR} para {PARA}!',
-    'Saudades boas ao ouvir {MUSICA} de {CANTOR}! De {CIDADE} envio um abraço para {PARA}!',
-    'Tô no fone de ouvido em {CIDADE} curtindo muito! Solta {MUSICA} de {CANTOR} para {PARA}!',
-    'Esse sucesso {MUSICA} de {CANTOR} tem nossa história! Dedico com todo amor para {PARA}!',
-    'Alô Brasil Líder de {CIDADE} pro mundo! Pedi {MUSICA} de {CANTOR} especialmente para {PARA}!',
-    'Que Deus abençoe todos os ouvintes! Toca {MUSICA} de {CANTOR} pra iluminar o dia de {PARA}!',
-    'Fechando com chave de ouro aqui de {CIDADE}! Ofereço {MUSICA} com {CANTOR} para {PARA}!'
+    'Sintonizado no trabalho em {CIDADE} e curtindo {MUSICA} de {CANTOR} pensando em {PARA}!'
   ];
 
   function buildLocutorPhraseForSong(cantor: string, musica: string, pessoa: { nome: string; cidade: string; para: string }, listenerIndex: number): string {
@@ -2751,22 +2450,8 @@ export function initRadioRuntime() {
     return frase;
   }
 
-  // Atualiza continuamente o anel circular de progresso ao redor do botão Play/Pause (#playerPlayProgressCircle)
+  // Anel circular de progresso ao redor do botão Play/Pause (#playerPlayProgressCircle) atualizado no listener timeupdate / timer único abaixo
   const PLAY_RING_CIRCUMFERENCE = 2 * Math.PI * 21; // r=21 => ~131.95
-  setInterval(() => {
-    const circleEl = document.getElementById('playerPlayProgressCircle') as SVGCircleElement | null;
-    if (!circleEl) return;
-    const active = getActiveAudio();
-    if (active && active.duration && isFinite(active.duration) && active.duration > 0 && !active.paused) {
-      const ratio = Math.min(1, Math.max(0, active.currentTime / active.duration));
-      const offset = PLAY_RING_CIRCUMFERENCE * (1 - ratio);
-      circleEl.style.strokeDasharray = `${PLAY_RING_CIRCUMFERENCE.toFixed(2)}`;
-      circleEl.style.strokeDashoffset = `${offset.toFixed(2)}`;
-    } else if (!isPlaying) {
-      circleEl.style.strokeDasharray = `${PLAY_RING_CIRCUMFERENCE.toFixed(2)}`;
-      circleEl.style.strokeDashoffset = `${PLAY_RING_CIRCUMFERENCE.toFixed(2)}`;
-    }
-  }, 100);
 
   let activeLedAnimationCleanup: (() => void) | null = null;
 
@@ -3121,6 +2806,9 @@ export function initRadioRuntime() {
         lastPlayedSongKey = formatted;
       }
       renderPedidoMusicalTicker();
+      refreshListenerToastIfVisible();
+    } else {
+      refreshListenerToastIfVisible();
     }
 
     metadataTocandoAgora = formatted;
@@ -3836,14 +3524,22 @@ export function initRadioRuntime() {
 
   // Player principal em modo streaming ao vivo contínuo 24h (sem interrupção horária de podcast)
 
-  // Medidor de Decibéis (dB) embaixo de STREAMING 24H reagindo em tempo real conforme as batidas da música
+  // Medidor de Decibéis (dB) embaixo de STREAMING 24H usando transform: scaleY (zero layout reflow)
   let dbBeatPhase = 0;
+  let cachedDbBars: HTMLElement[] | null = null;
+  let cachedDbValEl: HTMLElement | null = null;
+  let lastDbTextRendered = '';
+  let wasDbMeterIdle = false;
   setInterval(() => {
-    const barsWrap = $('playerDbBars');
-    const dbValEl = $('playerDbValue');
-    if (!barsWrap || !dbValEl) return;
-    const bars = Array.from(barsWrap.querySelectorAll('.db-bar')) as HTMLElement[];
-    if (bars.length === 0) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (!cachedDbBars || cachedDbBars.length === 0) {
+      const barsWrap = $('playerDbBars');
+      if (barsWrap) cachedDbBars = Array.from(barsWrap.querySelectorAll('.db-bar')) as HTMLElement[];
+    }
+    if (!cachedDbValEl) cachedDbValEl = $('playerDbValue');
+    const bars = cachedDbBars;
+    const dbValEl = cachedDbValEl;
+    if (!bars || bars.length === 0 || !dbValEl) return;
 
     const activeDeck = getActiveAudio();
     const podAudio = $('podcastAudio') as HTMLAudioElement;
@@ -3851,37 +3547,46 @@ export function initRadioRuntime() {
     const isRadioActive = Boolean(isPlaying && !userManuallyPaused && activeDeck && !activeDeck.paused && !activeDeck.ended);
 
     if (!isRadioActive && !isPodActive) {
-      bars.forEach(b => {
-        b.style.height = '2px';
-        b.style.opacity = '0.35';
-      });
-      dbValEl.textContent = '-∞ dB';
+      if (!wasDbMeterIdle) {
+        wasDbMeterIdle = true;
+        bars.forEach(b => {
+          b.style.transform = 'scaleY(0.18)';
+          b.style.opacity = '0.35';
+        });
+      }
+      if (lastDbTextRendered !== '-∞ dB') {
+        lastDbTextRendered = '-∞ dB';
+        dbValEl.textContent = '-∞ dB';
+      }
       return;
     }
+    wasDbMeterIdle = false;
 
     const srcAudio = isPodActive ? podAudio : activeDeck;
     const curT = (srcAudio?.currentTime || 0) + (Date.now() % 1000) / 1000;
     const volFactor = Math.max(0.25, Math.min(1, srcAudio?.volume ?? getUserVolume()));
-    dbBeatPhase += 0.42;
+    dbBeatPhase += 0.55;
 
-    // Envelope rítmico sincronizado ao tempo da faixa (kick + snare + sub-bass)
     const kickPulse = Math.pow(Math.max(0, Math.sin(curT * Math.PI * 4.2)), 4);
     const snarePulse = Math.pow(Math.max(0, Math.cos(curT * Math.PI * 2.1 + 0.8)), 6);
     const bassWave = 0.5 + 0.5 * Math.sin(curT * 7.5 + dbBeatPhase);
     const beatEnergy = Math.min(1, (0.32 + kickPulse * 0.44 + snarePulse * 0.16 + bassWave * 0.14) * volFactor);
 
-    bars.forEach((b, idx) => {
+    for (let idx = 0; idx < bars.length; idx++) {
+      const b = bars[idx];
       const bandFreq = Math.sin(dbBeatPhase * (1.1 + idx * 0.23) + idx * 0.9) * 0.5 + 0.5;
       const barLevel = Math.max(0.18, Math.min(1, beatEnergy * (0.65 + bandFreq * 0.42) - idx * 0.04));
-      const px = Math.max(2, Math.round(barLevel * 11));
-      b.style.height = `${px}px`;
+      b.style.transform = `scaleY(${barLevel.toFixed(2)})`;
       b.style.opacity = barLevel > 0.3 ? '1' : '0.65';
-    });
+    }
 
-    // Converte energia da batida para escala de decibéis broadcast (-14.0 dB a -0.3 dB)
     const dbNum = -14.0 + beatEnergy * 13.7;
-    dbValEl.textContent = `${dbNum.toFixed(1)} dB`;
-  }, 85);
+    const dbStr = `${dbNum.toFixed(1)} dB`;
+    if (lastDbTextRendered !== dbStr) {
+      lastDbTextRendered = dbStr;
+      dbValEl.textContent = dbStr;
+    }
+  }, 150);
 
   // Watchdog contínuo exclusivo do streaming ao vivo da rádio (nunca troca para playlist nem podcast)
   let watchdogLastSrc = '';
@@ -3986,25 +3691,35 @@ export function initRadioRuntime() {
     }
   }
 
+  let cachedProgressRingEl: SVGCircleElement | null = null;
+  let lastProgressRingOffset = '';
   function updatePlayerProgressRing() {
-    const circle = $('playerPlayProgressCircle') as SVGCircleElement | null;
+    if (!cachedProgressRingEl) {
+      cachedProgressRingEl = $('playerPlayProgressCircle') as SVGCircleElement | null;
+    }
+    const circle = cachedProgressRingEl;
     if (!circle) return;
     const active = getActiveAudio();
     if (active && !active.paused && active.duration && isFinite(active.duration) && active.duration > 0) {
       const progress = Math.min(1, Math.max(0, active.currentTime / active.duration));
-      const circumference = 131.95;
-      const offset = circumference * (1 - progress);
-      circle.style.strokeDashoffset = `${offset.toFixed(2)}`;
-    } else if (!isPlaying) {
+      const offset = `${(PLAY_RING_CIRCUMFERENCE * (1 - progress)).toFixed(2)}`;
+      if (offset !== lastProgressRingOffset) {
+        lastProgressRingOffset = offset;
+        circle.style.strokeDasharray = `${PLAY_RING_CIRCUMFERENCE.toFixed(2)}`;
+        circle.style.strokeDashoffset = offset;
+      }
+    } else if (!isPlaying && lastProgressRingOffset !== '131.95') {
+      lastProgressRingOffset = '131.95';
       circle.style.strokeDashoffset = '131.95';
     }
   }
 
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     if (isPlaying && !userManuallyPaused) {
       updatePlayerProgressRing();
     }
-  }, 120);
+  }, 400);
 
   function attachRadioListeners(radioAudio: HTMLAudioElement) {
     if (!radioAudio || (radioAudio as any).__listenersAttached) return;
@@ -4254,16 +3969,20 @@ export function initRadioRuntime() {
   }
 
   if (scheduleSyncWatchdogTimer) clearInterval(scheduleSyncWatchdogTimer);
-  scheduleSyncWatchdogTimer = setInterval(runScheduleTimestampAlignmentWatchdog, 500);
+  scheduleSyncWatchdogTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    runScheduleTimestampAlignmentWatchdog();
+  }, 1000);
 
   function scheduleNextAudioRecognitionPoll(delayMs?: number) {
     if (audioRecognitionPollTimer) {
       clearTimeout(audioRecognitionPollTimer);
       audioRecognitionPollTimer = null;
     }
+    const isTabHidden = typeof document !== 'undefined' && document.hidden;
     const nextDelay = typeof delayMs === 'number'
       ? delayMs
-      : (radioInInterval ? 2000 : (dailyPlayedSongsStore.songs.length === 0 ? 4000 : 6000));
+      : (isTabHidden ? 12000 : (radioInInterval ? 3000 : (dailyPlayedSongsStore.songs.length === 0 ? 5000 : 8000)));
     audioRecognitionPollTimer = setTimeout(() => {
       pollAudioRecognitionNowPlaying();
     }, nextDelay);
@@ -4544,8 +4263,11 @@ export function initRadioRuntime() {
 
   async function tryClientStreamRecognition() {
     const nowMs = Date.now();
-    const cooldownMs = hasRecognizedSong ? 16000 : 8500;
+    const cooldownMs = 90000;
     if (
+      (typeof document !== 'undefined' && document.hidden) ||
+      !isPlaying ||
+      userManuallyPaused ||
       isClientStreamRecognizeInFlight ||
       nowMs - lastClientStreamRecognizeAt < cooldownMs ||
       radioInInterval ||
@@ -4830,10 +4552,6 @@ export function initRadioRuntime() {
         }
       }
 
-      if (!data?.isMusic && !isBreakDetected && !isJournalismOnAirNow()) {
-        void tryClientStreamRecognition();
-      }
-
       if (hasRecognizedSong) {
         recognitionMissStreak++;
         if (voxhdKnowsBreak || recognitionMissStreak >= 4) {
@@ -4849,7 +4567,7 @@ export function initRadioRuntime() {
         }
       }
     } catch {
-      void tryClientStreamRecognition();
+      if (!isJournalismOnAirNow()) void tryClientStreamRecognition();
     } finally {
       isAudioRecognitionInFlight = false;
       scheduleNextAudioRecognitionPoll();
@@ -6916,7 +6634,7 @@ export function initRadioRuntime() {
           '/api/promos/123milhas'
         ];
         let cursor = 0;
-        const workerCount = 6;
+        const workerCount = 3;
         const workers = Array.from({ length: workerCount }, async () => {
           while (cursor < feedUrls.length) {
             const url = feedUrls[cursor++];
@@ -7015,6 +6733,7 @@ export function initRadioRuntime() {
         if (gamesArr.length > 0) {
           espnNbaGamesList = gamesArr;
           renderEspnNbaCalendar(gamesArr);
+          syncNbaNflHomeFallbackIfNoSoccer();
           return;
         }
       }
@@ -7067,6 +6786,7 @@ export function initRadioRuntime() {
         if (mapped.length > 0) {
           espnNbaGamesList = mapped;
           renderEspnNbaCalendar(mapped);
+          syncNbaNflHomeFallbackIfNoSoccer();
         }
       }
     } catch {}
@@ -7129,6 +6849,7 @@ export function initRadioRuntime() {
         if (gamesArr.length > 0) {
           espnNflGamesList = gamesArr;
           renderEspnNflCalendar(gamesArr);
+          syncNbaNflHomeFallbackIfNoSoccer();
           return;
         }
       }
@@ -7172,9 +6893,105 @@ export function initRadioRuntime() {
         if (mapped.length > 0) {
           espnNflGamesList = mapped;
           renderEspnNflCalendar(mapped);
+          syncNbaNflHomeFallbackIfNoSoccer();
         }
       }
     } catch {}
+  }
+
+  let lastProximoFutebolParaHome: any = null;
+
+  function buildNbaNflHomeBoardHtml(proximoFutebol?: any): string {
+    const sortLeagueGames = <T extends { isLive?: boolean; isFinal?: boolean; isFinished?: boolean; state?: string }>(list: T[]) => {
+      return [...(Array.isArray(list) ? list : [])]
+        .sort((a, b) => {
+          const rank = (g: T) => (g.isLive || g.state === 'in' ? 0 : (g.isFinal || g.isFinished || g.state === 'post' ? 1 : 2));
+          return rank(a) - rank(b);
+        })
+        .slice(0, 4);
+    };
+
+    const nbaGames = sortLeagueGames(espnNbaGamesList);
+    const nflGames = sortLeagueGames(espnNflGamesList);
+    if (nbaGames.length === 0 && nflGames.length === 0) return '';
+
+    const renderGroup = (leagueLabel: string, iconHtml: string, games: any[]) => {
+      if (!games || games.length === 0) return '';
+      const cards = games.map((g) => {
+        const aLogo = g.awayLogo ? String(g.awayLogo) : getFallbackShieldSvg(g.awayName);
+        const hLogo = g.homeLogo ? String(g.homeLogo) : getFallbackShieldSvg(g.homeName);
+        const isLive = Boolean(g.isLive || g.state === 'in');
+        const isFin = Boolean(g.isFinal || g.isFinished || g.state === 'post');
+        const hasScore = g.state !== 'pre' && g.awayScore !== null && g.awayScore !== undefined && g.homeScore !== null && g.homeScore !== undefined;
+        const statusCls = isLive ? 'is-live' : (isFin ? 'is-final' : 'is-pre');
+        const dayTxt = escapeTickerText(g.dayLabel || 'Hoje');
+        const timeTxt = escapeTickerText(g.timeLabel || leagueLabel);
+        const statusTxt = isLive || isFin
+          ? escapeTickerText(g.statusText || (isLive ? 'Ao Vivo' : 'Encerrado'))
+          : `Às ${timeTxt}`;
+        const scoreHtml = hasScore
+          ? `${escapeTickerText(String(g.awayScore))} - ${escapeTickerText(String(g.homeScore))}`
+          : 'x';
+
+        return `
+          <div class="home-nba-nfl-card">
+            <div class="home-nba-nfl-card-top">
+              <span style="color:var(--text-3);">${escapeTickerText(leagueLabel)} • ${dayTxt}</span>
+              <span class="home-nba-nfl-status ${statusCls}">${statusTxt}</span>
+            </div>
+            <div class="home-nba-nfl-matchup">
+              <div class="home-nba-nfl-team">
+                <img referrerPolicy="no-referrer" src="${aLogo}" alt="${escapeTickerText(g.awayName)}" onerror="this.style.display='none'" />
+                <span>${escapeTickerText(g.awayName)}</span>
+              </div>
+              <div class="home-nba-nfl-score">${scoreHtml}</div>
+              <div class="home-nba-nfl-team">
+                <img referrerPolicy="no-referrer" src="${hLogo}" alt="${escapeTickerText(g.homeName)}" onerror="this.style.display='none'" />
+                <span>${escapeTickerText(g.homeName)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="home-nba-nfl-group">
+          <div class="home-nba-nfl-group-title">${iconHtml} ${escapeTickerText(leagueLabel)}</div>
+          <div class="home-nba-nfl-grid">${cards}</div>
+        </div>
+      `;
+    };
+
+    const nextSoccerHtml = proximoFutebol && proximoFutebol.homeName && proximoFutebol.awayName
+      ? `<div class="home-nba-nfl-next-soccer">⚽ Próximo futebol: <strong>${escapeDailyHtml(proximoFutebol.homeName)} vs ${escapeDailyHtml(proximoFutebol.awayName)}</strong> às <strong>${escapeDailyHtml(proximoFutebol.time || 'Em breve')}</strong></div>`
+      : '';
+
+    return `
+      <div class="home-nba-nfl-board">
+        <div class="home-nba-nfl-head">
+          <span class="home-nba-nfl-kicker">🏀🏈 Placar NBA &amp; NFL</span>
+          <span class="home-nba-nfl-sub">Sem futebol no momento — acompanhe os jogos da NBA e NFL</span>
+        </div>
+        <div class="home-nba-nfl-leagues">
+          ${renderGroup('NBA', '🏀', nbaGames)}
+          ${renderGroup('NFL', '🏈', nflGames)}
+        </div>
+        ${nextSoccerHtml}
+      </div>
+    `;
+  }
+
+  function syncNbaNflHomeFallbackIfNoSoccer() {
+    const mainCardInicio = $('mainMatchCard');
+    if (!mainCardInicio) return;
+    if (mainCardInicio.getAttribute('data-home-mode') === 'soccer') return;
+    if (placarAndamento.length > 0) return;
+    const nbaNflHtml = buildNbaNflHomeBoardHtml(lastProximoFutebolParaHome);
+    if (nbaNflHtml) {
+      mainCardInicio.setAttribute('data-home-mode', 'nba-nfl');
+      mainCardInicio.removeAttribute('data-main-tv-sig');
+      mainCardInicio.innerHTML = nbaNflHtml;
+    }
   }
 
   function renderEspnMmaCalendar(bouts: typeof espnMmaBoutsList) {
@@ -10775,6 +10592,262 @@ export function initRadioRuntime() {
   }
   window.iniciarSiteComAbertura = iniciarSiteComAbertura;
 
+  let listenerToastHideTimer: any = null;
+  let listenerToastRepeatTimer: any = null;
+  let listenerToastFirstTimer: any = null;
+
+  let santaChoreographyStarted = false;
+  let santaWaitTimer: any = null;
+  let santaSyncTimer: any = null;
+  let santaBubbleTimer: any = null;
+  let santaActiveAnims: Animation[] = [];
+  let santaIsResting = true;
+
+  function initFlyingSantaChoreography() {
+    if (santaChoreographyStarted) return;
+    if (typeof window === 'undefined') return;
+
+    const overlay = $('flyingSantaOverlay');
+    const giftsLayer = $('santaGiftsLayer');
+    const mover = overlay?.querySelector('.flying-santa-mover') as HTMLElement | null;
+    const flipUnit = overlay?.querySelector('.flying-santa-flip-unit') as HTMLElement | null;
+    const bubble = overlay?.querySelector('.flying-santa-bubble') as HTMLElement | null;
+    if (!overlay || !mover || !flipUnit || !bubble) return;
+
+    santaChoreographyStarted = true;
+    try { document.body.classList.add('site-iniciado'); } catch {}
+    overlay.style.display = 'block';
+    overlay.style.visibility = 'visible';
+    overlay.style.opacity = '1';
+
+    let bubbleIsHoHoHo = false;
+    bubble.textContent = 'Feliz Natal!';
+    if (santaBubbleTimer) clearInterval(santaBubbleTimer);
+    santaBubbleTimer = setInterval(() => {
+      if (document.hidden) return;
+      bubbleIsHoHoHo = !bubbleIsHoHoHo;
+      bubble.textContent = bubbleIsHoHoHo ? 'Ho, Ho, Ho!' : 'Feliz Natal!';
+    }, 3600);
+
+    const cancelActiveAnims = () => {
+      if (santaSyncTimer) {
+        clearInterval(santaSyncTimer);
+        santaSyncTimer = null;
+      }
+      santaActiveAnims.forEach((a) => {
+        try { a.cancel(); } catch {}
+      });
+      santaActiveAnims = [];
+    };
+
+    const getStageMetrics = () => {
+      const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1024);
+      const vh = Math.max(360, window.innerHeight || document.documentElement.clientHeight || 720);
+      const moverW = mover.offsetWidth || (vw <= 768 ? 228 : 300);
+      const moverH = mover.offsetHeight || (vw <= 768 ? 56 : 74);
+
+      const playerBar = $('radioPlayerBar');
+      const playerRect = playerBar?.getBoundingClientRect();
+      const playerTop = playerRect && playerRect.top > 0 ? playerRect.top : vh - 54;
+      // Patins do trenó e cascos das 4 renas estão em y = 74/84 (~88.1% de moverH), pousando exatamente no chão do player
+      const restY = Math.round(playerTop - moverH * 0.881);
+      const restX = vw <= 768 ? 6 : 16;
+
+      const volDownBtn = $('volDownBtn');
+      const volRect = volDownBtn?.getBoundingClientRect();
+      const volTargetX = volRect && volRect.width > 0
+        ? Math.max(restX + 32, Math.min(vw - moverW - 8, Math.round(volRect.left - moverW * 0.92)))
+        : Math.round(vw * 0.62);
+
+      const navbar = document.querySelector('.navbar') as HTMLElement | null;
+      const navBottom = navbar?.getBoundingClientRect().bottom || 110;
+      const skyTop = Math.max(64, Math.min(restY - moverH - 36, Math.round(navBottom + 16)));
+      const skySpan = Math.max(48, restY - moverH - skyTop);
+      const skyHigh = Math.round(skyTop + skySpan * 0.10);
+      const skyMid = Math.round(skyTop + skySpan * 0.44);
+      const skyLow = Math.round(skyTop + skySpan * 0.74);
+
+      return {
+        vw,
+        vh,
+        playerTop,
+        moverW,
+        moverH,
+        restX,
+        restY,
+        volTargetX,
+        skyHigh,
+        skyMid,
+        skyLow,
+        offRightX: vw + 56,
+        offLeftX: -moverW - 56
+      };
+    };
+
+    const spawnFallingGift = (sleighRect: DOMRect, facingLeft: boolean, targetFloorY: number) => {
+      if (!giftsLayer) return;
+      if (giftsLayer.childElementCount >= 18) return;
+
+      const palettes = [
+        { box: '#dc2626', ribbon: '#facc15', lid: '#b91c1c' },
+        { box: '#16a34a', ribbon: '#fde047', lid: '#15803d' },
+        { box: '#2563eb', ribbon: '#f8fafc', lid: '#1d4ed8' },
+        { box: '#9333ea', ribbon: '#facc15', lid: '#7e22ce' }
+      ];
+      const pal = palettes[Math.floor(Math.random() * palettes.length)];
+      const gift = document.createElement('div');
+      gift.className = 'santa-falling-gift';
+
+      const startX = Math.round(sleighRect.left + sleighRect.width * (facingLeft ? 0.78 : 0.22) + (Math.random() * 14 - 7));
+      const startY = Math.round(sleighRect.top + sleighRect.height * 0.52);
+      const dropY = Math.max(startY + 90, Math.round(targetFloorY - 14));
+      const driftX = Math.round(Math.random() * 44 - 22);
+      const rotDeg = Math.round(Math.random() * 50 - 25);
+
+      gift.innerHTML = `
+        <svg viewBox="0 0 28 28" width="100%" height="100%">
+          <rect x="4" y="9" width="20" height="16" rx="2.5" fill="${pal.box}" />
+          <rect x="3" y="7" width="22" height="5" rx="1.5" fill="${pal.lid}" />
+          <rect x="12.2" y="7" width="3.6" height="18" fill="${pal.ribbon}" />
+          <rect x="4" y="15" width="20" height="3.2" fill="${pal.ribbon}" />
+          <path d="M14 7 C10 2 6 4 8 7 C10 8 13 7 14 7 Z" fill="${pal.ribbon}" />
+          <path d="M14 7 C18 2 22 4 20 7 C18 8 15 7 14 7 Z" fill="${pal.ribbon}" />
+        </svg>
+      `;
+
+      giftsLayer.appendChild(gift);
+      const anim = gift.animate(
+        [
+          { offset: 0.00, transform: `translate3d(${startX}px, ${startY}px, 0) scale(0.55) rotate(0deg)`, opacity: 0.95 },
+          { offset: 0.14, transform: `translate3d(${startX + Math.round(driftX * 0.2)}px, ${startY + Math.round((dropY - startY) * 0.16)}px, 0) scale(1) rotate(${Math.round(rotDeg * 0.3)}deg)`, opacity: 1 },
+          { offset: 0.85, transform: `translate3d(${startX + Math.round(driftX * 0.85)}px, ${startY + Math.round((dropY - startY) * 0.88)}px, 0) scale(0.95) rotate(${Math.round(rotDeg * 0.85)}deg)`, opacity: 0.92 },
+          { offset: 1.00, transform: `translate3d(${startX + driftX}px, ${dropY}px, 0) scale(0.78) rotate(${rotDeg}deg)`, opacity: 0 }
+        ],
+        { duration: 3600 + Math.floor(Math.random() * 900), easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' }
+      );
+      anim.onfinish = () => {
+        try { gift.remove(); } catch {}
+      };
+    };
+
+    const applyRestPose = () => {
+      const m = getStageMetrics();
+      santaIsResting = true;
+      mover.classList.remove('is-flying', 'is-airborne', 'is-facing-left');
+      mover.style.transform = `translate3d(${m.restX}px, ${m.restY}px, 0)`;
+      mover.style.opacity = '1';
+      flipUnit.style.transform = 'scaleX(1)';
+    };
+
+    const scheduleNextFlight = () => {
+      applyRestPose();
+      if (santaWaitTimer) clearTimeout(santaWaitTimer);
+      santaWaitTimer = setTimeout(() => {
+        santaWaitTimer = null;
+        if (document.hidden) {
+          const onVis = () => {
+            if (!document.hidden) {
+              document.removeEventListener('visibilitychange', onVis);
+              runSantaFlightPass();
+            }
+          };
+          document.addEventListener('visibilitychange', onVis);
+          return;
+        }
+        runSantaFlightPass();
+      }, 30000);
+    };
+
+    const runSantaFlightPass = () => {
+      cancelActiveAnims();
+      const m = getStageMetrics();
+      santaIsResting = false;
+      mover.classList.add('is-flying');
+      mover.classList.remove('is-airborne', 'is-facing-left');
+
+      const duration = 32000;
+      const moverAnim = mover.animate(
+        [
+          // Fase 1 (0.00 -> 0.12): Corre no chão do player em direção ao volume "-"
+          { offset: 0.00, transform: `translate3d(${m.restX}px, ${m.restY}px, 0)`, opacity: 1 },
+          { offset: 0.12, transform: `translate3d(${m.volTargetX}px, ${m.restY}px, 0)`, opacity: 1 },
+          // Fase 2 (0.12 -> 0.33): Decola suavemente e vai sumindo pelo player/lado direito
+          { offset: 0.20, transform: `translate3d(${Math.round(m.volTargetX + (m.vw - m.volTargetX) * 0.45)}px, ${m.skyLow}px, 0)`, opacity: 1 },
+          { offset: 0.27, transform: `translate3d(${Math.round(m.vw - m.moverW * 0.22)}px, ${m.skyMid}px, 0)`, opacity: 0.92 },
+          { offset: 0.32, transform: `translate3d(${m.offRightX}px, ${m.skyHigh}px, 0)`, opacity: 0 },
+          // Fase 3 (0.32 -> 0.36): Inverte fora da tela à direita (sem andar de ré!)
+          { offset: 0.36, transform: `translate3d(${m.offRightX}px, ${m.skyHigh}px, 0)`, opacity: 0 },
+          // Fase 4 (0.36 -> 0.68): Voa suavemente da direita para a esquerda pelo alto da tela
+          { offset: 0.40, transform: `translate3d(${Math.round(m.vw - m.moverW * 0.45)}px, ${m.skyHigh}px, 0)`, opacity: 1 },
+          { offset: 0.52, transform: `translate3d(${Math.round(m.vw * 0.44)}px, ${m.skyMid}px, 0)`, opacity: 1 },
+          { offset: 0.63, transform: `translate3d(${Math.round(-m.moverW * 0.22)}px, ${m.skyLow}px, 0)`, opacity: 0.95 },
+          { offset: 0.68, transform: `translate3d(${m.offLeftX}px, ${m.skyLow}px, 0)`, opacity: 0 },
+          // Fase 5 (0.68 -> 0.72): Inverte fora da tela à esquerda para pousar sempre de frente
+          { offset: 0.72, transform: `translate3d(${m.offLeftX}px, ${m.skyLow}px, 0)`, opacity: 0 },
+          // Fase 6 (0.72 -> 1.00): Entra pela esquerda descendo suave até pousar direto em cima do player
+          { offset: 0.78, transform: `translate3d(${Math.round(-m.moverW * 0.48)}px, ${Math.max(m.skyLow, m.restY - 58)}px, 0)`, opacity: 1 },
+          { offset: 0.90, transform: `translate3d(${Math.round(m.restX - 18)}px, ${Math.max(m.skyLow, m.restY - 14)}px, 0)`, opacity: 1 },
+          { offset: 0.96, transform: `translate3d(${m.restX}px, ${m.restY}px, 0)`, opacity: 1 },
+          { offset: 1.00, transform: `translate3d(${m.restX}px, ${m.restY}px, 0)`, opacity: 1 }
+        ],
+        { duration, easing: 'linear', fill: 'forwards' }
+      );
+
+      const flipAnim = flipUnit.animate(
+        [
+          { offset: 0.00, transform: 'scaleX(1)' },
+          { offset: 0.33, transform: 'scaleX(1)' },
+          { offset: 0.35, transform: 'scaleX(-1)' },
+          { offset: 0.69, transform: 'scaleX(-1)' },
+          { offset: 0.71, transform: 'scaleX(1)' },
+          { offset: 1.00, transform: 'scaleX(1)' }
+        ],
+        { duration, easing: 'linear', fill: 'forwards' }
+      );
+
+      santaActiveAnims = [moverAnim, flipAnim];
+
+      let lastGiftSpawnAt = 0;
+      santaSyncTimer = setInterval(() => {
+        const curMs = typeof moverAnim.currentTime === 'number' ? moverAnim.currentTime : 0;
+        const p = Math.max(0, Math.min(1, curMs / duration));
+        const facingLeft = p >= 0.34 && p <= 0.70;
+        const airborne = p >= 0.12 && p <= 0.94;
+        mover.classList.toggle('is-facing-left', facingLeft);
+        mover.classList.toggle('is-airborne', airborne);
+
+        const nowMs = Date.now();
+        if (airborne && nowMs - lastGiftSpawnAt >= 680) {
+          const rect = mover.getBoundingClientRect();
+          const op = parseFloat(window.getComputedStyle(mover).opacity || '1');
+          if (op > 0.35 && rect.right > 24 && rect.left < m.vw - 24 && rect.top < m.restY - 8) {
+            lastGiftSpawnAt = nowMs;
+            spawnFallingGift(rect, facingLeft, m.playerTop);
+          }
+        }
+      }, 120);
+
+      moverAnim.onfinish = () => {
+        cancelActiveAnims();
+        scheduleNextFlight();
+      };
+    };
+
+    window.addEventListener('resize', () => {
+      if (santaIsResting) {
+        applyRestPose();
+      }
+    });
+
+    scheduleNextFlight();
+    requestAnimationFrame(() => {
+      if (santaIsResting) applyRestPose();
+    });
+    setTimeout(() => {
+      if (santaIsResting) applyRestPose();
+    }, 250);
+  }
+
   let siteContentInitialized = false;
   function iniciarSite() {
     if (siteContentInitialized) return;
@@ -10795,6 +10868,9 @@ export function initRadioRuntime() {
       buscarPlacarGeral();
       dispararShowcaseBolinha3DEPlacarTvSeNecessario();
     }, 1200);
+
+    scheduleListenerToastOnSiteEntry();
+    initFlyingSantaChoreography();
   }
   window.iniciarSite = iniciarSite;
 
@@ -10828,39 +10904,53 @@ export function initRadioRuntime() {
       }
     } catch {}
   }
-  setInterval(updateListeners, 30000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void updateListeners();
+  }, 60000);
   void updateListeners();
 
-  // Notificação compacta à direita acima do player: aparece logo ao acessar o site e depois a cada 8 minutos, saindo em 7 segundos
-  let listenerToastHideTimer: any = null;
-  let listenerToastRepeatTimer: any = null;
-  let listenerToastFirstTimer: any = null;
-
-  function showListenerConnectedToast() {
-    const toastEl = $('listenerConnectToast');
-    if (!toastEl) return;
-
+  // Notificação compacta à direita acima do player: mostra cantor e música claramente e sai em 7 segundos
+  function renderListenerToastContents(toastEl: HTMLElement) {
     const { cantor, musica } = getMusicaECantorAtualReal();
-    const hasTrack = isMusicaRealValida(cantor, musica);
-    const trackText = hasTrack ? `${cantor} — ${musica}` : 'Programação Ao Vivo • Brasil Líder FM 87,9';
+    const hasTrack = !radioInInterval && !isJournalismOnAirNow() && isMusicaRealValida(cantor, musica);
+
+    let kickerText = 'Tocando agora';
+    let singerText = cantor;
+    let songText = musica;
+
+    if (radioInInterval) {
+      kickerText = 'Na programação';
+      singerText = 'Brasil Líder FM 87,9';
+      songText = 'Intervalo Comercial';
+    } else if (isJournalismOnAirNow()) {
+      kickerText = 'Jornalismo ao vivo';
+      singerText = 'Brasil Líder FM 87,9';
+      songText = currentProgramName || 'Jornalismo';
+    } else if (!hasTrack) {
+      kickerText = 'Programação ao vivo';
+      singerText = 'Brasil Líder FM 87,9';
+      songText = currentProgramName || 'Toca Tudo Líder';
+    }
+
     const waText = encodeURIComponent('Olá! Estou ouvindo a Rádio Brasil Líder FM 87,9 e quero pedir uma música!');
 
     toastEl.innerHTML = `
       <div class="listener-toast-header">
         <span class="listener-toast-badge">
-          <span class="listener-toast-dot"></span>
-          Mais um ouvinte conectado!
+          <i class="fa-solid fa-headphones-simple"></i> Novo ouvinte
         </span>
         <button type="button" class="listener-toast-close" aria-label="Fechar aviso" id="closeListenerToastBtn">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="listener-toast-body">
-        Você está ouvindo:
-        <strong title="${escapeDailyHtml(trackText)}">${escapeDailyHtml(trackText)}</strong>
+      <div class="listener-toast-track" title="${escapeDailyHtml(`${singerText} — ${songText}`)}">
+        <span class="listener-toast-kicker">${escapeDailyHtml(kickerText)}</span>
+        <span class="listener-toast-singer">${escapeDailyHtml(singerText)}</span>
+        <span class="listener-toast-song">${escapeDailyHtml(songText)}</span>
       </div>
       <a class="listener-toast-cta" href="https://wa.me/5511964773750?text=${waText}" target="_blank" rel="noopener noreferrer">
-        <i class="fa-brands fa-whatsapp"></i> Peça sua música!
+        <i class="fa-brands fa-whatsapp"></i> Pedir música
       </a>
     `;
 
@@ -10874,8 +10964,22 @@ export function initRadioRuntime() {
         toastEl.classList.remove('is-visible');
       };
     }
+  }
 
+  function refreshListenerToastIfVisible() {
+    const toastEl = $('listenerConnectToast');
+    if (!toastEl || !toastEl.classList.contains('is-visible')) return;
+    renderListenerToastContents(toastEl);
+  }
+
+  function showListenerConnectedToast() {
+    if (!siteJaIniciado) return;
+    const toastEl = $('listenerConnectToast');
+    if (!toastEl) return;
+
+    renderListenerToastContents(toastEl);
     toastEl.classList.add('is-visible');
+
     if (listenerToastHideTimer) clearTimeout(listenerToastHideTimer);
     listenerToastHideTimer = setTimeout(() => {
       listenerToastHideTimer = null;
@@ -10883,18 +10987,21 @@ export function initRadioRuntime() {
     }, 7000);
   }
 
-  (window as any).showListenerConnectedToast = showListenerConnectedToast;
-
-  if (!listenerToastFirstTimer) {
+  function scheduleListenerToastOnSiteEntry() {
+    if (listenerToastFirstTimer) clearTimeout(listenerToastFirstTimer);
     listenerToastFirstTimer = setTimeout(() => {
+      listenerToastFirstTimer = null;
       showListenerConnectedToast();
       if (!listenerToastRepeatTimer) {
         listenerToastRepeatTimer = setInterval(() => {
+          if (typeof document !== 'undefined' && document.hidden) return;
           showListenerConnectedToast();
         }, 480000);
       }
-    }, 1200);
+    }, 2400);
   }
+
+  (window as any).showListenerConnectedToast = showListenerConnectedToast;
 
   // Regra 2: "enquete pode excluir governador ,centralizado presidente."
   function updateElections() {
@@ -10919,7 +11026,10 @@ export function initRadioRuntime() {
     if ($('votosFlavio')) $('votosFlavio')!.innerText = flavioVotos.toLocaleString('pt-BR') + ' votos';
     if ($('votosLula')) $('votosLula')!.innerText = lulaVotos1.toLocaleString('pt-BR') + ' votos';
   }
-  setInterval(updateElections, 5000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    updateElections();
+  }, 30000);
   updateElections();
 
   window.userVoteElections = (candidate: string) => {
@@ -11465,7 +11575,7 @@ export function initRadioRuntime() {
       { nome: "Vanessa Cavalcante", pedido: "Chorei na Vaquejada - Eric Land", oferecimento: `para todos os ouvintes de Teresina e Parnaíba!`, estado: "Piauí" }
     ];
 
-    const todosPedidos = [...saved, ...bancoDePedidosBase];
+    const todosPedidos = [...saved, ...bancoDePedidosBase].slice(0, 50);
     const MAX_PEDIDOS_POR_LOTE = 10;
     const totalLotes = Math.ceil(todosPedidos.length / MAX_PEDIDOS_POR_LOTE);
     const loteIndex = pedidoShowcaseIndex % totalLotes;
@@ -11883,7 +11993,7 @@ export function initRadioRuntime() {
           <div class="top3-meta-info">
             <h4 class="top3-track-name" title="${s.name}">${s.name}</h4>
             <p class="top3-artist-name">${s.artist}</p>
-            <div class="top3-album-badge" style="display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:3px 10px; background:rgba(0,156,59,0.08); border:1px solid rgba(0,156,59,0.18); border-radius:6px; font-size:11.5px; font-weight:700; color:var(--blue-deep);">
+            <div class="top3-album-badge" style="margin-top:6px; padding:3px 10px; background:rgba(0,156,59,0.08); border:1px solid rgba(0,156,59,0.18); border-radius:6px; font-size:11.5px; font-weight:700; color:var(--blue-deep); max-width:100%; box-sizing:border-box;">
               <i class="fa-solid fa-compact-disc" style="color:var(--green); font-size:13px;"></i>
               <span><strong style="color:var(--green); font-weight:800;">Álbum:</strong> ${albumNome}</span>
             </div>
@@ -14109,18 +14219,27 @@ export function initRadioRuntime() {
       const fallbackSvg = getFallbackShieldSvg(teamName);
       const resolved = resolveTeamLogo(teamName, logoCandidate) || fallbackSvg;
       if (imgEl) {
-        // Nunca exibe alt de texto bruto ao lado da sigla se o escudo demorar ou falhar
+        const prevTimer = Number(imgEl.dataset.shieldTimeoutId || 0);
+        if (prevTimer) clearTimeout(prevTimer);
         imgEl.alt = '';
-        imgEl.onload = () => {
-          imgEl.style.display = 'block';
-          if (fbEl) fbEl.style.display = 'none';
-        };
-        imgEl.onerror = () => {
+        const applySvgFallback = () => {
           imgEl.onerror = null;
+          imgEl.onload = null;
           imgEl.src = fallbackSvg;
           imgEl.style.display = 'block';
           if (fbEl) fbEl.style.display = 'none';
         };
+        imgEl.onload = () => {
+          const tId = Number(imgEl.dataset.shieldTimeoutId || 0);
+          if (tId) clearTimeout(tId);
+          if (imgEl.naturalWidth > 0) {
+            imgEl.style.display = 'block';
+            if (fbEl) fbEl.style.display = 'none';
+          } else {
+            applySvgFallback();
+          }
+        };
+        imgEl.onerror = applySvgFallback;
         if (resolved.startsWith('data:')) {
           imgEl.style.display = 'block';
           if (fbEl) fbEl.style.display = 'none';
@@ -14128,12 +14247,26 @@ export function initRadioRuntime() {
         } else {
           if (fbEl) fbEl.style.display = 'flex';
           imgEl.style.display = 'none';
-          imgEl.src = resolved;
-          if (imgEl.complete && imgEl.naturalWidth > 0) {
+          if (imgEl.getAttribute('src') === resolved && imgEl.complete && imgEl.naturalWidth > 0) {
             imgEl.style.display = 'block';
             if (fbEl) fbEl.style.display = 'none';
+          } else {
+            imgEl.src = resolved;
+            if (imgEl.complete && imgEl.naturalWidth > 0) {
+              imgEl.style.display = 'block';
+              if (fbEl) fbEl.style.display = 'none';
+            } else {
+              const tId = window.setTimeout(() => {
+                if (!imgEl.complete || imgEl.naturalWidth === 0) {
+                  applySvgFallback();
+                }
+              }, 2500);
+              imgEl.dataset.shieldTimeoutId = String(tId);
+            }
           }
         }
+      } else if (fbEl) {
+        fbEl.style.display = 'flex';
       }
     };
 
@@ -15879,7 +16012,17 @@ export function initRadioRuntime() {
           if ((hScore > 0 || aScore > 0 || match.status?.type?.state === 'in') && !recentlyChecked && rawGid && /^\d+$/.test(String(rawGid))) {
             fetchFotmobMatchDetails(rawGid, match.id);
           }
+          card.setAttribute('data-home-mode', 'soccer');
           card.innerHTML = gerarHtmlDoJogo(match, true);
+        } else {
+          const nbaNflHtml = buildNbaNflHomeBoardHtml(lastProximoFutebolParaHome);
+          if (nbaNflHtml) {
+            card.setAttribute('data-home-mode', 'nba-nfl');
+            card.removeAttribute('data-main-tv-sig');
+            card.innerHTML = nbaNflHtml;
+          } else {
+            card.setAttribute('data-home-mode', 'empty-soccer');
+          }
         }
       }
     }
@@ -16193,10 +16336,30 @@ export function initRadioRuntime() {
       </div>
     `;
 
+    if (!items || items === cachedTvGuideList) {
+      lastProximoFutebolParaHome = proximoJogoDoDia || null;
+    }
+
     if (!activeItems || activeItems.length === 0) {
       if (container) container.innerHTML = emptyHtml;
       if (mainCardInicio && (!items || items === cachedTvGuideList)) {
-        mainCardInicio.innerHTML = emptyHtml;
+        const fallbackLiveSoccer = placarAndamento.length > 0 ? atualizarJogoPrincipal() : null;
+        if (fallbackLiveSoccer) {
+          mainCardInicio.setAttribute('data-home-mode', 'soccer');
+          mainCardInicio.removeAttribute('data-main-tv-sig');
+          mainCardInicio.innerHTML = gerarHtmlDoJogo(fallbackLiveSoccer, true);
+        } else {
+          const nbaNflHtml = buildNbaNflHomeBoardHtml(proximoJogoDoDia);
+          if (nbaNflHtml) {
+            mainCardInicio.setAttribute('data-home-mode', 'nba-nfl');
+            mainCardInicio.removeAttribute('data-main-tv-sig');
+            mainCardInicio.innerHTML = nbaNflHtml;
+          } else {
+            mainCardInicio.setAttribute('data-home-mode', 'empty-soccer');
+            mainCardInicio.removeAttribute('data-main-tv-sig');
+            mainCardInicio.innerHTML = emptyHtml;
+          }
+        }
       }
       return;
     }
@@ -16595,14 +16758,16 @@ export function initRadioRuntime() {
       return `
         <div class="tv-guide-card" data-match-id="${item.id}" style="background:#ffffff; border:1.5px solid rgba(0,39,118,0.1); border-radius:20px; padding:22px 18px; box-shadow:0 6px 22px rgba(0,0,0,0.06); display:flex; flex-direction:column; gap:16px; position:relative; overflow:hidden; min-height:260px; width:100%; transition:transform 0.2s, box-shadow 0.2s;">
           
-          <!-- TOPO CENTRALIZADO: nome do campeonato primeiro e hora que vai começar embaixo -->
+          <!-- TOPO CENTRALIZADO: nome do campeonato primeiro e hora apenas antes dos últimos 15 minutos -->
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-bottom:1px solid rgba(0,39,118,0.08); padding-bottom:10px; gap:4px; width:100%;">
             <span class="league-title-highlight">
               ${item.league}
             </span>
-            <span style="font-size:12px; font-weight:900; background:${isFaltando5 ? 'rgba(239,68,68,0.15)' : (isFaltando15 ? 'rgba(245,158,11,0.15)' : 'rgba(0,156,59,0.1)')}; color:${isFaltando5 ? '#dc2626' : (isFaltando15 ? '#b45309' : 'var(--green)')}; padding:3px 14px; border-radius:99px; letter-spacing:0.5px; display:inline-block; margin-top:2px;">
-              ÀS ${item.time}${tempoRestanteTexto ? ` • ${tempoRestanteTexto}` : ''}
-            </span>
+            ${!tempoRestanteTexto ? `
+              <span style="font-size:12px; font-weight:900; background:rgba(0,156,59,0.1); color:var(--green); padding:3px 14px; border-radius:99px; letter-spacing:0.5px; display:inline-block; margin-top:2px;">
+                ÀS ${item.time}
+              </span>
+            ` : ''}
           </div>
 
           <!-- CENTRO: Escudos e nomes adaptados responsivamente, placar no centro -->
@@ -16774,7 +16939,7 @@ export function initRadioRuntime() {
 
     if (container) {
       const nextGridHtml = cardsHtmlList.join('');
-      const gridSig = deduplicatedItems.map((it) => `${it.id}:${it.homeScore ?? ''}:${it.awayScore ?? ''}:${it.liveClock || ''}:${it.status || ''}:${(window.matchDetailsCache?.[it.id]?.details?.length || 0)}`).join('|');
+      const gridSig = `${spNowMins}|` + deduplicatedItems.map((it) => `${it.id}:${it.homeScore ?? ''}:${it.awayScore ?? ''}:${it.liveClock || ''}:${it.status || ''}:${(window.matchDetailsCache?.[it.id]?.details?.length || 0)}`).join('|');
       if (container.getAttribute('data-tv-sig') !== gridSig) {
         container.setAttribute('data-tv-sig', gridSig);
         container.innerHTML = nextGridHtml;
@@ -16825,7 +16990,8 @@ export function initRadioRuntime() {
         }
       }
       if (mainCardInicio && activeMatchItem) {
-        const mainSig = `${activeMatchItem.id}:${activeMatchItem.homeScore ?? ''}:${activeMatchItem.awayScore ?? ''}:${activeMatchItem.liveClock || ''}:${activeMatchItem.status || ''}:${(window.matchDetailsCache?.[activeMatchItem.id]?.details?.length || 0)}`;
+        const mainSig = `${spNowMins}:${activeMatchItem.id}:${activeMatchItem.homeScore ?? ''}:${activeMatchItem.awayScore ?? ''}:${activeMatchItem.liveClock || ''}:${activeMatchItem.status || ''}:${(window.matchDetailsCache?.[activeMatchItem.id]?.details?.length || 0)}`;
+        mainCardInicio.setAttribute('data-home-mode', 'soccer');
         if (mainCardInicio.getAttribute('data-main-tv-sig') !== mainSig) {
           mainCardInicio.setAttribute('data-main-tv-sig', mainSig);
           mainCardInicio.innerHTML = activeCardHtml;
@@ -18163,8 +18329,9 @@ export function initRadioRuntime() {
       '<span class="sel-nav-verde">87,9</span>';
   }
 
-  // Clocks update every second
+  // Clocks update every second (pausa quando aba oculta)
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     document.querySelectorAll('.match-clock-live').forEach(timer => {
       const matchId = timer.getAttribute('data-match-id') || '';
       const periodText = timer.getAttribute('data-period') || '';
@@ -18254,11 +18421,14 @@ export function initRadioRuntime() {
         }
       } else if (elapsedMs < totalDurationMs + 20000) {
         // Regra do Usuário: "AI PÕE JÁ VAI COMEÇAR O SEGUNDO TEMPO"
-        timer.innerHTML = `
+        if (timer.getAttribute('data-ht-state') !== 'starting') {
+          timer.setAttribute('data-ht-state', 'starting');
+          timer.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
             <span class="jogo-status" style="background:#009c3b; color:#fff; font-weight:900; padding:6px 14px; border-radius:6px; font-size:11px; letter-spacing:0.8px; text-transform:uppercase; box-shadow:0 2px 8px rgba(0,156,59,0.35); display:inline-block; animation:pulseIntervalo 1.5s infinite;">JÁ VAI COMEÇAR O SEGUNDO TEMPO</span>
           </div>
         `;
+        }
       } else {
         // Regra do Usuário: "AI TIRA E POE O CRONOMETRO DO 2°T"
         const secondHalfSecs = 45 * 60 + Math.floor((elapsedMs - totalDurationMs - 20000) / 1000);
@@ -19034,8 +19204,12 @@ export function initRadioRuntime() {
 
   // Startup UI síncrona imediata + requisições de rede escalonadas após load para carregamento instantâneo em links compartilhados
   renderDestaqueRedeCanaisHome();
-  setInterval(renderDestaqueRedeCanaisHome, 1000);
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    renderDestaqueRedeCanaisHome();
+  }, 30000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     void carregarCatalogoLiveRedeCanaisHome();
   }, 10 * 60 * 1000);
   renderInitialNewsGrids();
@@ -19462,9 +19636,13 @@ export function initRadioRuntime() {
     box.innerHTML = `<iframe src="${escapeTickerText(v.embedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="${escapeTickerText(v.title)}"></iframe>`;
   };
 
-  async function carregarOTempoNewsVideos() {
+  let lastOTempoVideosFetchAt = 0;
+  async function carregarOTempoNewsVideos(force = false) {
+    const now = Date.now();
+    if (!force && lastOTempoVideosFetchAt > 0 && now - lastOTempoVideosFetchAt < 90000) return;
+    lastOTempoVideosFetchAt = now;
     try {
-      const r = await fetch(`/api/otempo/videos?_=${Date.now()}`, { cache: 'no-store' });
+      const r = await fetch(`/api/otempo/videos?_=${now}`, { cache: 'no-store' });
       if (r.ok) {
         const list = await r.json();
         if (Array.isArray(list) && list.length > 0) {
@@ -19525,6 +19703,8 @@ export function initRadioRuntime() {
   scheduleAfterPageLoad(450, () => {
     buscarPlacarGeral();
     pollAudioRecognitionNowPlaying();
+    void carregarEspnNbaResultados();
+    void carregarEspnNflResultados();
   });
   scheduleAfterPageLoad(1000, () => {
     void syncDailyPlayedSongsFromServer();
@@ -19539,11 +19719,9 @@ export function initRadioRuntime() {
 
   setInterval(checkDailySongsRollover, 30000);
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     void syncDailyPlayedSongsFromServer();
-  }, 15000);
-  setInterval(() => {
-    void carregarOTempoNewsVideos();
-  }, 20 * 1000);
+  }, 30000);
   window.addEventListener('focus', () => {
     void carregarOTempoNewsVideos();
   });
@@ -19555,9 +19733,21 @@ export function initRadioRuntime() {
     }
   });
 
-  setInterval(buscarPlacarGeral, 25000);
-
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    buscarPlacarGeral();
+  }, 30000);
+
+  let lastTvGuideMinuteKey = getSaoPauloNowMinutes();
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const curSpMin = getSaoPauloNowMinutes();
+    if (curSpMin !== lastTvGuideMinuteKey) {
+      lastTvGuideMinuteKey = curSpMin;
+      if (cachedTvGuideList && cachedTvGuideList.length > 0) {
+        renderTvGuideCards(cachedTvGuideList);
+      }
+    }
     const countdownEls = document.querySelectorAll('.match-countdown-live');
     if (countdownEls.length === 0) return;
     countdownEls.forEach(el => {
@@ -19645,18 +19835,37 @@ export function initRadioRuntime() {
   }, 60 * 1000);
 
   setInterval(carregarOfertasAtacadao, 15 * 60 * 1000);
-  setInterval(carregarServicosExternos, 90000);
   setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void carregarServicosExternos();
+  }, 180000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     void carregarTodasAsNovasNoticias();
     void loadHomeNews();
-  }, 3 * 60 * 1000);
-  setInterval(carregarEspnNbaResultados, 45 * 1000);
-  setInterval(carregarEspnNflResultados, 60 * 1000);
-  setInterval(carregarEspnMmaFightcenter, 60 * 1000);
-  setInterval(carregarOTempoNewsVideos, 5 * 60 * 1000);
+  }, 8 * 60 * 1000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void carregarEspnNbaResultados();
+  }, 90 * 1000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void carregarEspnNflResultados();
+  }, 120 * 1000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void carregarEspnMmaFightcenter();
+  }, 120 * 1000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void carregarOTempoNewsVideos();
+  }, 5 * 60 * 1000);
   setInterval(carregarPresenteDiarioTransMundial, 60 * 60 * 1000);
   setInterval(carregarNoticiasAmoMeuPet, 15 * 60 * 1000);
-  setInterval(verificarFutebolNaTvAlertaLetreiro, 30 * 1000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    verificarFutebolNaTvAlertaLetreiro();
+  }, 60 * 1000);
 
   function fecharPopupApoiador() {
     const modal = $('apoiadorPopupModal');

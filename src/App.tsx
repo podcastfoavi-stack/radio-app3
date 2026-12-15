@@ -128,6 +128,168 @@ export default function App() {
       </div>
 
       <div id="loader" style={{ display: 'none' }} />
+
+      {/* PRESENTES CAINDO DO TRENÓ PELA TELA */}
+      <div id="santaGiftsLayer" className="santa-gifts-layer" aria-hidden="true" />
+
+      {/* PAPAI NOEL COM TRENÓ E 4 RENAS NO CHÃO DO PLAYER + VOO PELO SITE */}
+      <div id="flyingSantaOverlay" className="flying-santa-overlay" aria-hidden="true">
+        <div className="flying-santa-mover">
+          <div id="flyingSantaBubble" className="flying-santa-bubble">Feliz Natal!</div>
+          <div className="flying-santa-flip-unit">
+            <svg viewBox="0 0 340 84" className="flying-santa-svg">
+              <defs>
+                <linearGradient id="sleighBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#ef4444" />
+                  <stop offset="52%" stopColor="#dc2626" />
+                  <stop offset="100%" stopColor="#991b1b" />
+                </linearGradient>
+                <linearGradient id="sleighGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#fde047" />
+                  <stop offset="50%" stopColor="#facc15" />
+                  <stop offset="100%" stopColor="#ca8a04" />
+                </linearGradient>
+                <linearGradient id="santaCoatGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#ef4444" />
+                  <stop offset="100%" stopColor="#b91c1c" />
+                </linearGradient>
+                <linearGradient id="lightTrailGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(255,223,0,0)" />
+                  <stop offset="50%" stopColor="rgba(253,224,71,0.42)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0.72)" />
+                </linearGradient>
+              </defs>
+
+              {/* SUAVE RASTRO DOURADO DO TRENÓ (VISÍVEL APENAS DURANTE O VOO) */}
+              <g className="xmas-sparkle-trail">
+                <path d="M-18 65 Q10 60 36 63" stroke="url(#lightTrailGrad)" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+                <path d="M-8 55 Q16 51 38 54" stroke="url(#lightTrailGrad)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+                <circle cx="20" cy="56" r="1.8" fill="#fde047" />
+                <circle cx="7" cy="62" r="1.5" fill="#ffffff" />
+                <circle cx="-4" cy="58" r="1.3" fill="#fde047" />
+              </g>
+
+              {/* TRENÓ + SACO DE PRESENTES + PAPAI NOEL */}
+              <g>
+                {/* Patins dourados do trenó apoiados exatamente no chão (y = 74) */}
+                <path d="M32 74 L105 74 Q117 74 118 62 Q118 56 112 57" stroke="url(#sleighGoldGrad)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                <line x1="48" y1="65" x2="46" y2="74" stroke="#eab308" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="90" y1="65" x2="92" y2="74" stroke="#eab308" strokeWidth="2.4" strokeLinecap="round" />
+
+                {/* Saco de presentes atrás do Papai Noel */}
+                <path d="M39 51 C35 39 42 30 53 32 C60 34 62 45 58 53 Z" fill="#15803d" stroke="#14532d" strokeWidth="1.2" />
+                <path d="M44 33 Q50 37 56 33" stroke="#facc15" strokeWidth="1.4" fill="none" />
+                <rect x="44" y="26" width="8" height="8" rx="1.2" fill="#facc15" transform="rotate(-14 48 30)" />
+                <line x1="48" y1="26" x2="48" y2="34" stroke="#dc2626" strokeWidth="1.3" transform="rotate(-14 48 30)" />
+                <rect x="52" y="29" width="7" height="7" rx="1.1" fill="#38bdf8" transform="rotate(12 55 32)" />
+                <line x1="55.5" y1="29" x2="55.5" y2="36" stroke="#ffffff" strokeWidth="1.2" transform="rotate(12 55 32)" />
+
+                {/* Papai Noel detalhado sentado no trenó */}
+                {/* Corpo / Casaco vermelho */}
+                <path d="M62 52 C62 41 67 36 75 36 C83 36 86 42 86 52 Z" fill="url(#santaCoatGrad)" />
+                {/* Cinto preto e fivela dourada */}
+                <rect x="64" y="47" width="21" height="2.6" rx="1" fill="#1e293b" />
+                <rect x="74" y="46.4" width="4.4" height="3.8" rx="0.8" fill="none" stroke="#facc15" strokeWidth="1.2" />
+                {/* Gola de pele branca */}
+                <ellipse cx="75" cy="36.5" rx="8.5" ry="2.4" fill="#ffffff" />
+
+                {/* Braço traseiro acenando quando parado em cima do player */}
+                <g className="santa-waving-arm">
+                  <path d="M77 39 Q86 31 89 23" stroke="#dc2626" strokeWidth="4.2" strokeLinecap="round" fill="none" />
+                  <circle cx="89.5" cy="22.5" r="2.5" fill="#ffffff" />
+                </g>
+
+                {/* Cabeça e rosto voltados para a direita */}
+                <circle cx="75.5" cy="29" r="6.8" fill="#fed7aa" />
+                {/* Bochecha rosada e olho */}
+                <circle cx="78.8" cy="30.2" r="1.4" fill="#fda4af" opacity="0.7" />
+                <circle cx="78.6" cy="27.6" r="1.0" fill="#1e293b" />
+                <path d="M76.5 25.6 Q78.6 24.8 80.4 25.8" stroke="#ffffff" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+                {/* Barba fofa e bigode */}
+                <path d="M69 29.5 Q70 39 76.5 39.5 Q82.5 38.5 82.8 30.8 Q79.5 32.5 76 31.8 Q72 32.5 69 29.5 Z" fill="#ffffff" />
+                <path d="M74.5 30.8 Q78 29.5 82.4 31.4" stroke="#f8fafc" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+                {/* Gorro clássico do Papai Noel */}
+                <path d="M68.5 25 Q75.5 13.5 82.5 25 Z" fill="#dc2626" />
+                <path d="M69 24 Q67 16 61 20.5" stroke="#dc2626" strokeWidth="3.6" fill="none" strokeLinecap="round" />
+                <circle cx="60.5" cy="20.8" r="2.5" fill="#ffffff" />
+                <rect x="68" y="23.5" width="15" height="3" rx="1.5" fill="#ffffff" />
+
+                {/* Braço dianteiro segurando as rédeas */}
+                <path d="M74 41 Q82 43 91 42" stroke="#b91c1c" strokeWidth="4" strokeLinecap="round" fill="none" />
+                <circle cx="91.5" cy="42" r="2.3" fill="#ffffff" />
+
+                {/* Corpo do trenó com acabamento dourado */}
+                <path d="M35 49 C36 63 46 66 67 66 L98 66 C108 66 112 56 108 46 C99 49 94 52 83 52 L57 52 C48 52 41 48 35 49 Z" fill="url(#sleighBodyGrad)" stroke="url(#sleighGoldGrad)" strokeWidth="2.2" />
+                <path d="M44 58 Q72 62 102 55" stroke="#fde047" strokeWidth="1.4" fill="none" opacity="0.85" />
+              </g>
+
+              {/* RÉDEAS DOURADAS LIGANDO A MÃO DO PAPAI NOEL ÀS 4 RENAS */}
+              <path d="M92 42 Q128 49 162 47" stroke="#fde047" strokeWidth="1.15" fill="none" opacity="0.92" />
+              <path d="M92 42 Q144 54 189 48" stroke="#fde047" strokeWidth="1.15" fill="none" opacity="0.92" />
+              <path d="M162 47 Q204 46 243 47" stroke="#fde047" strokeWidth="1.05" fill="none" opacity="0.88" />
+              <path d="M189 48 Q232 49 271 48" stroke="#fde047" strokeWidth="1.05" fill="none" opacity="0.88" />
+
+              {/* PAR TRASEIRO DE 2 RENAS APOIADAS NO CHÃO DO PLAYER (y = 74) */}
+              <g className="reindeer-pair-back">
+                {/* Rena 1 */}
+                <g transform="translate(133, 38)">
+                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#5c280a" strokeWidth="2.2" strokeLinecap="round" />
+                  <ellipse cx="16.5" cy="18" rx="10.5" ry="5.6" fill="#7c2d12" />
+                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
+                  <path d="M23 16 L27 9 L30 9" stroke="#7c2d12" strokeWidth="4.3" strokeLinecap="round" fill="none" />
+                  <ellipse cx="29.5" cy="9" rx="4.6" ry="3.1" fill="#9a3412" />
+                  <path d="M26 5.5 L24 0 M26.5 3.5 L28.5 0 M28 5.5 L30.5 1.5" stroke="#d97706" strokeWidth="1.35" strokeLinecap="round" fill="none" />
+                  <path d="M23 13 L25.5 19" stroke="#b91c1c" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="25.8" cy="19.5" r="1.3" fill="#facc15" />
+                  <circle cx="33.8" cy="8.8" r="1.2" fill="#291003" />
+                </g>
+
+                {/* Rena 2 */}
+                <g transform="translate(160, 39)">
+                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#6b2f10" strokeWidth="2.2" strokeLinecap="round" />
+                  <ellipse cx="16.5" cy="18" rx="10.8" ry="5.7" fill="#854d0e" />
+                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
+                  <path d="M23 16 L27 9 L30 9" stroke="#854d0e" strokeWidth="4.3" strokeLinecap="round" fill="none" />
+                  <ellipse cx="29.5" cy="9" rx="4.6" ry="3.1" fill="#a16207" />
+                  <path d="M26 5.5 L24 0 M26.5 3.5 L28.5 0 M28 5.5 L30.5 1.5" stroke="#eab308" strokeWidth="1.35" strokeLinecap="round" fill="none" />
+                  <path d="M23 13 L25.5 19" stroke="#15803d" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="25.8" cy="19.5" r="1.3" fill="#facc15" />
+                  <circle cx="33.8" cy="8.8" r="1.2" fill="#291003" />
+                </g>
+              </g>
+
+              {/* PAR DIANTEIRO DE 2 RENAS LÍDERES APOIADAS NO CHÃO DO PLAYER (y = 74) */}
+              <g className="reindeer-pair-front">
+                {/* Rena 3 */}
+                <g transform="translate(214, 38)">
+                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#6b2f10" strokeWidth="2.2" strokeLinecap="round" />
+                  <ellipse cx="16.5" cy="18" rx="10.5" ry="5.6" fill="#92400e" />
+                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
+                  <path d="M23 16 L27 9 L30 9" stroke="#92400e" strokeWidth="4.3" strokeLinecap="round" fill="none" />
+                  <ellipse cx="29.5" cy="9" rx="4.6" ry="3.1" fill="#b45309" />
+                  <path d="M26 5.5 L24 0 M26.5 3.5 L28.5 0 M28 5.5 L30.5 1.5" stroke="#f59e0b" strokeWidth="1.35" strokeLinecap="round" fill="none" />
+                  <path d="M23 13 L25.5 19" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="25.8" cy="19.5" r="1.3" fill="#facc15" />
+                  <circle cx="33.8" cy="8.8" r="1.2" fill="#291003" />
+                </g>
+
+                {/* Rena 4 (Líder da frente - sem luzes piscando) */}
+                <g transform="translate(242, 39)">
+                  <path d="M8 21 L5 35 M12 22 L11 35 M22 21 L23 35 M25 20 L29 35" stroke="#6b2f10" strokeWidth="2.3" strokeLinecap="round" />
+                  <ellipse cx="17" cy="18" rx="11" ry="5.8" fill="#a16207" />
+                  <path d="M5 16 L2 13" stroke="#fef3c7" strokeWidth="2.3" strokeLinecap="round" />
+                  <path d="M23.5 16 L27.5 9 L30.5 9" stroke="#a16207" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+                  <ellipse cx="30" cy="9" rx="4.8" ry="3.2" fill="#b45309" />
+                  <path d="M26.5 5.5 L24.5 0 M27 3.5 L29 0 M28.5 5.5 L31 1.5" stroke="#facc15" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+                  <path d="M23.5 13 L26 19" stroke="#dc2626" strokeWidth="2.1" strokeLinecap="round" />
+                  <circle cx="26.3" cy="19.5" r="1.4" fill="#facc15" />
+                  <circle cx="34.5" cy="8.8" r="1.5" fill="#dc2626" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
       <div id="goal3DBall" className="goal-3d-ball" aria-hidden="true">
         <img
           src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Soccer%20Ball.png"
@@ -653,7 +815,7 @@ export default function App() {
             </div>
 
             {/* TOP 3 PLAYER - LADO A LADO ABAIXO DO PLACAR */}
-            <div id="home-top3-section" style={{ width: '100%', maxWidth: '1100px', margin: '18px auto 0 auto' }}>
+            <div id="home-top3-section" style={{ width: '100%', maxWidth: '1100px', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', margin: '18px auto 0 auto' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', marginBottom: '20px', background: 'transparent', border: 'none', padding: 0 }}>
                 <h3 style={{ fontSize: 'clamp(22px, 4vw, 28px)', fontWeight: 900, color: 'var(--blue-deep)', margin: '0 0 8px 0', letterSpacing: '-0.4px', textTransform: 'uppercase' }}>
                   Top 3
@@ -1320,45 +1482,6 @@ export default function App() {
 
       {/* STICKY BOTTOM PLAYER BAR - COMPACT MODERN BROADCAST STREAMING PLAYER */}
       <div className="player-bar" id="radioPlayerBar">
-        {/* PAPAI NOEL CAMINHANDO EM CIMA DO PLAYER TOCANDO O SININHO */}
-        <div id="santaPlayerWalker" className="santa-player-walker" aria-hidden="true">
-          <div className="santa-walker-sprite">
-            <svg viewBox="0 0 64 52" width="44" height="36" className="santa-svg">
-              {/* Pernas caminhando */}
-              <g className="santa-leg-back">
-                <rect x="23" y="36" width="6" height="10" rx="2" fill="#b91c1c" />
-                <ellipse cx="26" cy="47" rx="5" ry="3" fill="#111827" />
-              </g>
-              <g className="santa-leg-front">
-                <rect x="33" y="36" width="6" height="10" rx="2" fill="#dc2626" />
-                <ellipse cx="37" cy="47" rx="5" ry="3" fill="#111827" />
-              </g>
-              {/* Corpo & Cinto */}
-              <ellipse cx="30" cy="30" rx="13" ry="11" fill="#dc2626" />
-              <rect x="17" y="29" width="26" height="4" rx="1.5" fill="#111827" />
-              <rect x="27" y="28" width="6" height="6" rx="1" fill="#facc15" />
-              {/* Cabeça & Barba */}
-              <circle cx="31" cy="17" r="7.5" fill="#fed7aa" />
-              <path d="M23 18 Q31 30 39 18 Q36 27 31 28 Q26 27 23 18 Z" fill="#ffffff" />
-              <circle cx="33.5" cy="15.5" r="1.1" fill="#1e293b" />
-              {/* Gorro do Papai Noel */}
-              <path d="M23 14 Q31 2 40 14 Z" fill="#dc2626" />
-              <path d="M23 14 Q29 4 21 9" stroke="#dc2626" strokeWidth="4" fill="none" strokeLinecap="round" />
-              <circle cx="20" cy="9.5" r="2.8" fill="#ffffff" />
-              <rect x="22.5" y="12.5" width="17" height="3.2" rx="1.6" fill="#ffffff" />
-              {/* Braço com Sininho */}
-              <g className="santa-bell-arm">
-                <line x1="36" y1="25" x2="49" y2="21" stroke="#dc2626" strokeWidth="4.2" strokeLinecap="round" />
-                <circle cx="49" cy="21" r="2.3" fill="#ffffff" />
-                <g className="santa-bell-swing">
-                  <path d="M47 21 L55 21 L57 29 L45 29 Z" fill="#facc15" stroke="#ca8a04" strokeWidth="1" />
-                  <circle cx="51" cy="30" r="1.7" fill="#fef08a" />
-                </g>
-              </g>
-            </svg>
-            <span className="santa-bell-chime" aria-hidden="true">♪</span>
-          </div>
-        </div>
         <div className="app player-inner">
           {/* Left: Play/Pause with Circular Progress Ring */}
           <div className="player-left-cluster">
