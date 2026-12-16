@@ -28,7 +28,7 @@ async function refreshFotmobSignConfigIfNeeded(force: boolean = false) {
     const jsResp = await fetch(appChunkMatch[0], { signal: AbortSignal.timeout(4500) });
     if (!jsResp.ok) return;
     const js = await jsResp.text();
-    const xmasMatch = js.match(/foo:"(production:[^"]+)",buildTime:"([^"]+)"\}[^]*?JSON\.stringify\(n\)\}([a-f0-9]{32,128})/i);
+    const xmasMatch = js.match(/foo:"(production:[^"]+)",buildTime:"([^"]+)"\}[^]*?JSON\.stringify\(n\)\}\`?([a-f0-9]{32,128})/i);
     if (xmasMatch) {
       fotmobSignConfig = {
         foo: xmasMatch[1],
@@ -61,9 +61,40 @@ function normalizeFotmobTeamKey(name: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/\b(fc|ec|sc|cf|ac|fk|sk|bk|club|clube|deportivo|atletico)\b/g, '')
+    .replace(/\b(fc|ec|sc|cf|ac|fk|sk|bk|club|clube|deportivo|atletico|sub-?\d+|u-?\d+)\b/g, '')
     .replace(/[^a-z0-9]/g, '')
     .trim();
+}
+
+function fotmobTeamEditDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[n];
+}
+
+function areFotmobTeamsMatch(rawA: string, rawB: string): boolean {
+  const a = normalizeFotmobTeamKey(rawA);
+  const b = normalizeFotmobTeamKey(rawB);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))) return true;
+  if (Math.min(a.length, b.length) >= 6 && a.slice(0, 3) === b.slice(0, 3)) {
+    const dist = fotmobTeamEditDistance(a, b);
+    if (dist <= 2) return true;
+  }
+  return false;
 }
 
 async function fetchShoutcastCasthostPage(pagePath: string, timeoutMs: number = 3500): Promise<string> {
@@ -2174,13 +2205,25 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
 
           let fotmobPayload: any = null;
           let fotmobHasScorers = false;
+
+          const countScorerOrCardEvents = (parsed: any): boolean => {
+            const evList = parsed?.content?.matchFacts?.events?.events;
+            const hGoals = parsed?.header?.events?.homeTeamGoals;
+            const aGoals = parsed?.header?.events?.awayTeamGoals;
+            return (
+              (Array.isArray(evList) && evList.some((ev: any) => ev && (ev.type === 'Goal' || ev.type === 'OwnGoal' || ev.type === 'Card' || ev.isDisallowed || ev.disallowed))) ||
+              (hGoals && Object.keys(hGoals).length > 0) ||
+              (aGoals && Object.keys(aGoals).length > 0)
+            );
+          };
+
           if (matchId) {
             try {
               await refreshFotmobSignConfigIfNeeded(false);
               const targetPath = `/api/data/matchDetails?matchId=${encodeURIComponent(matchId)}`;
               const targetUrl = `https://www.fotmob.com${targetPath}`;
               const controller = new AbortController();
-              const timeoutId = setTimeout(() => controller.abort(), 4000);
+              const timeoutId = setTimeout(() => controller.abort(), 3500);
               const resp = await fetch(targetUrl, {
                 signal: controller.signal,
                 headers: {
@@ -2196,12 +2239,7 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
               }
               if (resp.ok) {
                 const parsed = await resp.json();
-                const evList = parsed?.content?.matchFacts?.events?.events;
-                const hGoals = parsed?.header?.events?.homeTeamGoals;
-                const aGoals = parsed?.header?.events?.awayTeamGoals;
-                const hasAnyEvents = (Array.isArray(evList) && evList.length > 0) ||
-                  (hGoals && Object.keys(hGoals).length > 0) ||
-                  (aGoals && Object.keys(aGoals).length > 0);
+                const hasAnyEvents = countScorerOrCardEvents(parsed);
                 if (parsed && (parsed.header || hasAnyEvents)) {
                   fotmobPayload = parsed;
                   fotmobHasScorers = hasAnyEvents;
@@ -2215,86 +2253,134 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
                 }
               }
             } catch {}
+
+            // Fallback HTML oficial do FotMob (__NEXT_DATA__) quando /api/data/matchDetails retornar 401/403
+            if (!fotmobHasScorers) {
+              try {
+                const htmlResp = await fetch(`https://www.fotmob.com/pt-BR/match/${encodeURIComponent(matchId)}`, {
+                  signal: AbortSignal.timeout(4500),
+                  headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Referer': 'https://www.fotmob.com/pt-BR'
+                  }
+                });
+                if (htmlResp.ok) {
+                  const html = await htmlResp.text();
+                  const ndMatch = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+                  if (ndMatch) {
+                    const ndJson: any = JSON.parse(ndMatch[1]);
+                    const pp = ndJson?.props?.pageProps;
+                    if (pp && (pp.header || pp.content)) {
+                      const hasAnyEvents = countScorerOrCardEvents(pp);
+                      fotmobPayload = {
+                        general: pp.general,
+                        header: pp.header,
+                        content: pp.content
+                      };
+                      fotmobHasScorers = hasAnyEvents;
+                      if (hasAnyEvents) {
+                        const text = JSON.stringify(fotmobPayload);
+                        apiResponseCache.set(cacheKey, { body: text, ts: Date.now() });
+                        res.statusCode = 200;
+                        res.end(text);
+                        return;
+                      }
+                    }
+                  }
+                }
+              } catch {}
+            }
           }
 
-          // Fallback para 365scores /web/game/ quando FotMob não possuir eventos ou falhar
-          if (matchId && /^\d+$/.test(matchId)) {
-            try {
-              const gResp = await fetch(`https://webws.365scores.com/web/game/?appTypeId=5&langId=31&timezoneName=America/Sao_Paulo&userCountryId=21&gameId=${encodeURIComponent(matchId)}`, {
-                signal: AbortSignal.timeout(4500),
-                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+          const fetch365GameEvents = async (gId365: string) => {
+            const gResp = await fetch(`https://webws.365scores.com/web/game/?appTypeId=5&langId=31&timezoneName=America/Sao_Paulo&userCountryId=21&gameId=${encodeURIComponent(gId365)}`, {
+              signal: AbortSignal.timeout(4500),
+              headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            });
+            if (!gResp.ok) return null;
+            const gJson: any = await gResp.json();
+            const game = gJson?.game;
+            if (!game) return null;
+            const hId = game.homeCompetitor?.id;
+            const membersMap = new Map<number, string>();
+            for (const m of (game.members || [])) {
+              if (m?.id && (m?.name || m?.shortName)) {
+                membersMap.set(Number(m.id), String(m.name || m.shortName).trim());
+              }
+            }
+            const mappedEvents: any[] = [];
+            for (const ev of (game.events || [])) {
+              const eTypeId = Number(ev?.eventType?.id || 0);
+              const eTypeName = String(ev?.eventType?.name || '').toLowerCase();
+              const subTypeName = String(ev?.eventType?.subTypeName || '').toLowerCase();
+              const isDisallowed = eTypeName.includes('anulad') || eTypeName.includes('disallow') || subTypeName.includes('anulad');
+              const isGoal = !isDisallowed && (eTypeName.includes('gol') || eTypeName.includes('goal') || eTypeId === 1);
+              const isRed = eTypeName.includes('vermelho') || eTypeName.includes('red') || eTypeName.includes('expuls') || subTypeName.includes('segundo amarelo') || eTypeId === 3 || eTypeId === 4;
+              const isYellow = !isRed && (eTypeName.includes('amarelo') || eTypeName.includes('yellow') || eTypeId === 2);
+              if (!isGoal && !isYellow && !isRed && !isDisallowed) continue;
+              const pName = membersMap.get(Number(ev.playerId)) || String(ev.playerName || ev.player?.name || '').trim();
+              if (!pName && !isDisallowed) continue;
+              const isHome = Number(ev.competitorId) === Number(hId);
+              mappedEvents.push({
+                type: isDisallowed ? 'Var' : (isGoal ? 'Goal' : 'Card'),
+                card: isRed ? 'Red' : (isYellow ? 'Yellow' : undefined),
+                isDisallowed: isDisallowed || undefined,
+                isHome,
+                time: Number(ev.gameTime) || 0,
+                timeStr: ev.gameTimeDisplay || String(ev.gameTime || ''),
+                ownGoal: Boolean(ev.isOwnGoal || eTypeName.includes('contra') || subTypeName.includes('contra')),
+                nameStr: pName || 'VAR',
+                player: { name: pName || 'VAR' }
               });
-              if (gResp.ok) {
-                const gJson: any = await gResp.json();
-                const game = gJson?.game;
-                if (game) {
-                  const hId = game.homeCompetitor?.id;
-                  const membersMap = new Map<number, string>();
-                  for (const m of (game.members || [])) {
-                    if (m?.id && (m?.name || m?.shortName)) {
-                      membersMap.set(Number(m.id), String(m.name || m.shortName).trim());
-                    }
-                  }
-                  const mappedEvents: any[] = [];
-                  for (const ev of (game.events || [])) {
-                    const eTypeName = String(ev?.eventType?.name || '').toLowerCase();
-                    const isGoal = eTypeName.includes('gol') || eTypeName.includes('goal') || ev?.eventType?.id === 1;
-                    const isYellow = eTypeName.includes('amarelo') || eTypeName.includes('yellow') || ev?.eventType?.id === 2;
-                    const isRed = eTypeName.includes('vermelho') || eTypeName.includes('red') || ev?.eventType?.id === 3;
-                    if (!isGoal && !isYellow && !isRed) continue;
-                    const pName = membersMap.get(Number(ev.playerId)) || String(ev.playerName || '').trim();
-                    if (!pName) continue;
-                    const isHome = Number(ev.competitorId) === Number(hId);
-                    mappedEvents.push({
-                      type: isGoal ? 'Goal' : 'Card',
-                      card: isRed ? 'Red' : (isYellow ? 'Yellow' : undefined),
-                      isHome,
-                      time: Number(ev.gameTime) || 0,
-                      timeStr: ev.gameTimeDisplay || String(ev.gameTime || ''),
-                      ownGoal: Boolean(ev.isOwnGoal),
-                      nameStr: pName,
-                      player: { name: pName }
-                    });
-                  }
-                  if (mappedEvents.length > 0 || !fotmobPayload) {
-                    const payload = JSON.stringify({
-                      general: { matchId },
-                      header: {
-                        teams: [
-                          { id: game.homeCompetitor?.id, name: game.homeCompetitor?.name, score: game.homeCompetitor?.score },
-                          { id: game.awayCompetitor?.id, name: game.awayCompetitor?.name, score: game.awayCompetitor?.score }
-                        ],
-                        status: {
-                          finished: game.statusGroup === 4,
-                          started: game.statusGroup === 3 || game.statusGroup === 4,
-                          ongoing: game.statusGroup === 3,
-                          liveTime: { short: game.gameTimeDisplay || game.statusText || '' }
-                        }
-                      },
-                      content: {
-                        matchFacts: {
-                          events: { events: mappedEvents }
-                        }
+            }
+            return { game, mappedEvents };
+          };
+
+          // Fallback para 365scores /web/game/ quando FotMob não possuir eventos ou falhar
+          if (!fotmobHasScorers && matchId && /^\d+$/.test(matchId)) {
+            try {
+              const res365 = await fetch365GameEvents(matchId);
+              if (res365) {
+                const { game, mappedEvents } = res365;
+                if (mappedEvents.length > 0 || !fotmobPayload) {
+                  const payloadObj = {
+                    general: { matchId },
+                    header: {
+                      teams: [
+                        { id: game.homeCompetitor?.id, name: game.homeCompetitor?.name, score: game.homeCompetitor?.score },
+                        { id: game.awayCompetitor?.id, name: game.awayCompetitor?.name, score: game.awayCompetitor?.score }
+                      ],
+                      status: {
+                        finished: game.statusGroup === 4,
+                        started: game.statusGroup === 3 || game.statusGroup === 4,
+                        ongoing: game.statusGroup === 3,
+                        liveTime: { short: game.gameTimeDisplay || game.statusText || '' }
                       }
-                    });
-                    if (mappedEvents.length > 0) {
-                      apiResponseCache.set(cacheKey, { body: payload, ts: Date.now() });
-                      res.statusCode = 200;
-                      res.end(payload);
-                      return;
+                    },
+                    content: {
+                      matchFacts: {
+                        events: { events: mappedEvents }
+                      }
                     }
-                    fotmobPayload = JSON.parse(payload);
+                  };
+                  if (mappedEvents.length > 0) {
+                    const payload = JSON.stringify(payloadObj);
+                    fotmobHasScorers = true;
+                    apiResponseCache.set(cacheKey, { body: payload, ts: Date.now() });
+                    res.statusCode = 200;
+                    res.end(payload);
+                    return;
                   }
+                  fotmobPayload = payloadObj;
                 }
               }
             } catch {}
           }
 
-          // Fallback ESPN Soccer Scoreboard por nome dos times caso FotMob/365scores não tenham retornado eventos de gol
+          // Fallback ESPN Soccer Scoreboard por nome dos times caso FotMob/365scores não tenham retornado eventos
           if (!fotmobHasScorers && homeHint && awayHint) {
             try {
-              const nh = normalizeFotmobTeamKey(homeHint);
-              const na = normalizeFotmobTeamKey(awayHint);
               const espnResp = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard', {
                 signal: AbortSignal.timeout(4000)
               });
@@ -2305,9 +2391,9 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
                   const ch = comps.find((c: any) => c.homeAway === 'home');
                   const ca = comps.find((c: any) => c.homeAway === 'away');
                   if (!ch || !ca) return false;
-                  const eh = normalizeFotmobTeamKey(ch.team?.displayName || ch.team?.shortDisplayName || '');
-                  const ea = normalizeFotmobTeamKey(ca.team?.displayName || ca.team?.shortDisplayName || '');
-                  return eh && ea && (eh.includes(nh) || nh.includes(eh)) && (ea.includes(na) || na.includes(ea));
+                  const hCand = ch.team?.displayName || ch.team?.shortDisplayName || '';
+                  const aCand = ca.team?.displayName || ca.team?.shortDisplayName || '';
+                  return areFotmobTeamsMatch(hCand, homeHint) && areFotmobTeamsMatch(aCand, awayHint);
                 });
                 const comp = matchedEv?.competitions?.[0];
                 if (comp && Array.isArray(comp.details) && comp.details.length > 0) {
@@ -2317,8 +2403,9 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
                     const pName = d?.athletesInvolved?.[0]?.displayName || d?.athletesInvolved?.[0]?.shortName || '';
                     const minStr = String(d?.clock?.displayValue || '').replace(/'/g, '').trim();
                     const isHome = String(d?.team?.id || '') === String(ch?.team?.id || '');
-                    const isYellow = d?.yellowCard === true || d?.type?.id === '94';
-                    const isRed = d?.redCard === true || d?.type?.id === '4';
+                    const typeTxt = String(d?.type?.text || '').toLowerCase();
+                    const isRed = d?.redCard === true || d?.type?.id === '4' || d?.type?.id === '93' || typeTxt.includes('red card');
+                    const isYellow = !isRed && (d?.yellowCard === true || d?.type?.id === '94' || typeTxt.includes('yellow card'));
                     const isGoal = d?.scoringPlay === true || (!isYellow && !isRed);
                     return {
                       type: isGoal ? 'Goal' : 'Card',
@@ -2347,6 +2434,50 @@ export function registerFotmobAndMediaProxy(middlewares: any) {
                         }
                       },
                       content: { matchFacts: { events: { events: espnEvents } } }
+                    });
+                    apiResponseCache.set(cacheKey, { body: payload, ts: Date.now() });
+                    res.statusCode = 200;
+                    res.end(payload);
+                    return;
+                  }
+                }
+              }
+            } catch {}
+
+            // Fallback 365scores allscores por nome dos times caso matchId seja do FotMob TV Guide
+            try {
+              const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).split('/');
+              const brDateStr = `${parts[0]}/${parts[1]}/${parts[2]}`;
+              const r365List = await fetch(`https://webws.365scores.com/web/games/allscores/?appTypeId=5&langId=31&timezoneName=America/Sao_Paulo&userCountryId=21&sports=1&startDate=${encodeURIComponent(brDateStr)}&endDate=${encodeURIComponent(brDateStr)}`, {
+                signal: AbortSignal.timeout(4500),
+                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+              });
+              if (r365List.ok) {
+                const d365: any = await r365List.json();
+                const hit365 = (d365?.games || []).find((g: any) =>
+                  g && g.sportId === 1 &&
+                  areFotmobTeamsMatch(g.homeCompetitor?.name || '', homeHint) &&
+                  areFotmobTeamsMatch(g.awayCompetitor?.name || '', awayHint)
+                );
+                if (hit365?.id && String(hit365.id) !== matchId) {
+                  const res365 = await fetch365GameEvents(String(hit365.id));
+                  if (res365 && res365.mappedEvents.length > 0) {
+                    const { game, mappedEvents } = res365;
+                    const payload = JSON.stringify({
+                      general: { matchId },
+                      header: {
+                        teams: [
+                          { id: game.homeCompetitor?.id, name: game.homeCompetitor?.name, score: game.homeCompetitor?.score },
+                          { id: game.awayCompetitor?.id, name: game.awayCompetitor?.name, score: game.awayCompetitor?.score }
+                        ],
+                        status: {
+                          finished: game.statusGroup === 4,
+                          started: game.statusGroup === 3 || game.statusGroup === 4,
+                          ongoing: game.statusGroup === 3,
+                          liveTime: { short: game.gameTimeDisplay || game.statusText || '' }
+                        }
+                      },
+                      content: { matchFacts: { events: { events: mappedEvents } } }
                     });
                     apiResponseCache.set(cacheKey, { body: payload, ts: Date.now() });
                     res.statusCode = 200;

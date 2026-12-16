@@ -4680,7 +4680,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
       display: none !important;
   }
   .tv-scoreboard-container {
-      bottom: 58px !important;
+      bottom: 136px !important;
       left: 50% !important;
       width: min(96vw, 370px) !important;
       max-width: 370px !important;
@@ -4693,7 +4693,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   }
   .tv-scoreboard-container.show,
   .tv-scoreboard-container.active {
-      bottom: 58px !important;
+      bottom: 136px !important;
       left: 50% !important;
       transform-origin: bottom center !important;
       transform: translateX(-50%) translateY(0) scale(0.66) !important;
@@ -6585,7 +6585,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   }
   .tv-scoreboard-container {
     display: none;
-    bottom: 58px !important;
+    bottom: 136px !important;
     top: auto !important;
     left: 50% !important;
     width: min(96vw, 370px) !important;
@@ -6599,7 +6599,7 @@ body:has(#siteAberturaOverlay:not(.fade-out)) .tv-scoreboard-container,
   .tv-scoreboard-container.show,
   .tv-scoreboard-container.active {
     display: flex !important;
-    bottom: 58px !important;
+    bottom: 136px !important;
     top: auto !important;
     left: 50% !important;
     transform: translateX(-50%) translateY(0) scale(0.66) !important;

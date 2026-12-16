@@ -476,6 +476,7 @@ export default function App() {
           <div className="tv-bottom-meta-row">
             <div className="tv-time-bar" id="tvTime">AO VIVO</div>
             <div className="tv-goals-bottom-bar" id="tvGoalsBottomBar" />
+            <div className="tv-scoreboard-events-row" id="tvScoreboardEventsRow" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px', maxHeight: '36px', overflowY: 'auto' }} />
           </div>
         </div>
       </div>

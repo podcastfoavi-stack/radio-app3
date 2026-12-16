@@ -10986,22 +10986,14 @@ export function initRadioRuntime() {
     const waText = encodeURIComponent('Olá! Estou ouvindo a Rádio Brasil Líder FM 87,9 e quero pedir uma música!');
 
     toastEl.innerHTML = `
-      <div class="listener-toast-header">
+      <div class="listener-toast-header listener-toast-only">
         <span class="listener-toast-badge">
-          <i class="fa-solid fa-headphones-simple"></i> Novo ouvinte
+          <i class="fa-solid fa-headphones-simple"></i> Mais um ouvinte conectado
         </span>
         <button type="button" class="listener-toast-close" aria-label="Fechar aviso" id="closeListenerToastBtn">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="listener-toast-track" title="${escapeDailyHtml(`${singerText} — ${songText}`)}">
-        <span class="listener-toast-kicker">${escapeDailyHtml(kickerText)}</span>
-        <span class="listener-toast-singer">${escapeDailyHtml(singerText)}</span>
-        <span class="listener-toast-song">${escapeDailyHtml(songText)}</span>
-      </div>
-      <a class="listener-toast-cta" href="https://wa.me/5511964773750?text=${waText}" target="_blank" rel="noopener noreferrer">
-        <i class="fa-brands fa-whatsapp"></i> Pedir música
-      </a>
     `;
 
     const closeBtn = $('closeListenerToastBtn');
@@ -14386,6 +14378,29 @@ export function initRadioRuntime() {
           <span class="tv-bottom-goal-player tv-scorer-player-text">${escapeDailyHtml(validatedPlayer)}</span>
         </div>
       `;
+    }
+
+    const eventsRow = $('tvScoreboardEventsRow');
+    if (eventsRow) {
+      const foundMatch = (cachedTvGuideList || []).find((m: any) =>
+        (m.id === opts.homeName || normalizeTeamName(m.homeName) === cleanHome)
+      );
+      const mId = foundMatch?.id || '';
+      const cacheDets = (mId ? window.matchDetailsCache?.[mId]?.details : null) || foundMatch?.details || [];
+      const allEvents = Array.isArray(cacheDets) ? cacheDets : [];
+      if (allEvents.length > 0) {
+        eventsRow.innerHTML = allEvents.map((ev: any) => {
+          const icon = ev.isGoal ? '⚽' : (ev.isRed ? '🟥' : (ev.isYellow ? '🟨' : (ev.isAnulado ? '✖' : '')));
+          if (!icon) return '';
+          const pName = cleanScorerPlayerNameOnly(ev.player || ev.nameStr || 'Jogador');
+          const minText = ev.minute || '';
+          const colorBg = ev.isGoal ? 'rgba(0,156,59,0.18)' : (ev.isRed ? 'rgba(220,38,38,0.18)' : 'rgba(234,179,8,0.18)');
+          const colorText = ev.isGoal ? '#22c55e' : (ev.isRed ? '#ef4444' : '#f59e0b');
+          return `<div class="tv-scoreboard-ev-pill" style="background:${colorBg}; color:${colorText}; border:1px solid ${colorText}; padding:2px 6px; border-radius:4px; font-size:9px; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><span>${icon}</span><span>${escapeDailyHtml(pName)}</span>${minText ? `<strong style="margin-left:2px; opacity:0.9;">${minText}</strong>` : ''}</div>`;
+        }).filter(Boolean).join('');
+      } else {
+        eventsRow.innerHTML = `<div class="tv-scoreboard-ev-pill" style="background:rgba(0,156,59,0.18); color:#22c55e; border:1px solid #22c55e; padding:2px 6px; border-radius:4px; font-size:9px; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><span>⚽</span><span>${escapeDailyHtml(validatedPlayer)}</span></div>`;
+      }
     }
 
     isTvScoreboardOrBallActive = true;
